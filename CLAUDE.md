@@ -1,0 +1,40 @@
+# Legendary Kombat: notes for Claude
+
+Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends: a landscape phone game in plain JavaScript and canvas, for the Purple Hippo Arcade. Built on the shared Kombat Engine, it holds only its own content. Andy designs, Claude codes. The work happens in the claude.ai project "Kombat", alongside Muncie Kombat, POTUS Kombat and the engine. The full design is the project doc `claude/cryptid-kombat-full-design.md` (written when the game was still called Cryptid Kombat).
+
+## Working with Andy
+
+- Wait for Andy's go before coding. Design first: pitch options (tap choices with a "none of these" reroll work well on his phone), agree, then build. A direct request to change or fix something counts as the go for that change.
+- No em-dashes anywhere: code comments, commit messages, README, in-game text and replies.
+- Never guess. If a legend's detail, a sound or real-phone play can't be confirmed, say so.
+- Commit and push straight to `main` (Andy's standing permission).
+- Keep `README.md` (Progress section included) and the project doc up to date.
+- Finish with a short plain-language summary of what changed in play, what was tested and what wasn't.
+
+## Layout
+
+- `js/fighters.js`, `js/stages.js`, `js/fatalities.js`, `js/config.js`. Bosses (`js/bosses.js`) come in a later phase.
+- `engine/` is a pinned copy of Kombat Engine (version in `engine/VERSION`). Never edit it here. Change the engine in `andyshearsphd/kombat-engine`, then copy a release in with that repo's `tools/sync.sh <path to this repo>`, test, commit, and update the engine README's "Games on this engine" table.
+- `voice/` holds the announcer clips. `python3 tools/make_voice.py` rebuilds them all; `tools/make_voice.py "line" "line wins"` rebuilds only the named clips. Needs espeak-ng and ffmpeg. Rerun after adding a fighter.
+- `tools/make_icon.py icons/icon-512.png <port>` draws the home screen icon from a served copy of the game (then scale it down to 192 and 180).
+
+## Every change
+
+- Bump the cache stamp on the script and css tags in `index.html` (`?v=` numbers) so phones fetch the new files.
+- Run `node --check` on edited JS files.
+
+## Testing
+
+- Serve the repo (`python3 -m http.server`) and use Playwright Chromium at 844x390 (phone landscape). Watch for page errors.
+- `?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` jumps into a fight.
+- `window.MK_P1AI = 1` (computer plays you), `window.MK_NOAI = 1` (opponent stands still), `window.MK_SPEED = n` (fast forward). `MK.startFatality(MK.p1, MK.p2, '<id>')` plays one fatality.
+- Real-phone play can't be checked from here; say so. `?perf=1` shows the engine's speed meter.
+
+## Standing design decisions
+
+- All-American roster (Puerto Rico counts). The Kraken is the one outsider, as a secret boss.
+- Left out on purpose: Indigenous sacred beings (Wendigo, Skinwalker, Thunderbird, Ogopogo); the Silver Bridge collapse; the Pope Lick trestle, trains, luring and falls; the Alamo.
+- Never name real private witnesses (Fresno, Lizard Man, Loveland sightings).
+- John Henry's satire aims at the machine and the bosses, never at him. Kit Carson's roasts the dime-novel myth, never the Navajo campaign or Native people. No Casey Jones fatality re-stages his real 1900 wreck.
+- The robot announcer voice is for the announcer only.
+- Engine options in use are set in `js/config.js`; check there before assuming a default.
