@@ -22,7 +22,7 @@ PRONOUNCE = {'dogman': 'dog man', 'mothman': 'moth man', 'pecos': 'pay cuss'}
 SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish it': (98, 10)}
 
 # fighters (and, once there are bosses, js/bosses.js)
-src = ''.join(open(os.path.join(ROOT, 'js', f)).read() for f in ('fighters.js', 'bosses.js') if os.path.exists(os.path.join(ROOT, 'js', f)))
+src = ''.join(open(os.path.join(ROOT, 'js', f)).read() for f in ('fighters.js', 'fighters2.js', 'bosses.js') if os.path.exists(os.path.join(ROOT, 'js', f)))
 names = list(dict.fromkeys(n for i, n in re.findall(r"id: '(\w+)', name: '([^']+)', short:", src)))
 lines = FIXED + [n.lower() for n in names] + [n.lower() + ' wins' for n in names]
 

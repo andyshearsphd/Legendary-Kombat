@@ -1,0 +1,251 @@
+// Legendary Kombat: arenas for phases 2 and 3 (nine home haunts and the two boss stages).
+// js/stages.js merges these in and gives every arena the same darker, more gothic finish.
+'use strict';
+const MORESTAGES = (() => {
+  const { R, PI, H, AWX, BW, FY, rand, rr, shade, setSeed, vg, hgf, glow, speckle, grime, wall, stones, win, stars, clouds, fog, vignette, pfloor, treeline, tree, moon, lamp } = STAGES.kit;
+  const sign = (B, x, y, w, h, txt, bg = '#e8dcb8', fg = '#2a1a10', size = 9) => { B.fillStyle = bg; B.fillRect(x, y, w, h); B.fillStyle = fg; B.font = size + 'px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText(txt, x + w / 2, y + h / 2 + size * 0.38); };
+  const moss = (B, n, y0, y1, c) => { for (let i = 0; i < n; i++) { const x = rr(0, BW), y = rr(y0, y1); B.strokeStyle = c; B.lineWidth = 0.8; B.beginPath(); B.moveTo(x, y); B.quadraticCurveTo(x + rr(-3, 3), y + 10, x + rr(-2, 2), y + rr(14, 30)); B.stroke(); } };
+  const water = (F, y, h, c1, c2) => { vg(F, 0, y, AWX, h, [c1, c2]); for (let i = 0; i < 80; i++) { F.fillStyle = `rgba(200,220,220,${rr(0.05, 0.2)})`; F.fillRect(rr(0, AWX), rr(y, y + h), rr(4, 18), 0.8); } };
+  const cypress = (B, x, base, h) => { B.fillStyle = '#1a1e14'; B.beginPath(); B.moveTo(x - h * 0.12, base); B.quadraticCurveTo(x - h * 0.03, base - h * 0.3, x - h * 0.02, base - h); B.lineTo(x + h * 0.02, base - h); B.quadraticCurveTo(x + h * 0.03, base - h * 0.3, x + h * 0.12, base); B.fill();
+    for (let k = 0; k < 4; k++) { B.fillStyle = k % 2 ? '#1e2a18' : '#162214'; B.beginPath(); B.ellipse(x + rr(-14, 14), base - h * (0.55 + k * 0.12), h * 0.18, h * 0.07, 0, 0, PI * 2); B.fill(); } moss(B, 6, base - h * 0.7, base - h * 0.45, 'rgba(120,130,100,0.5)'); };
+
+  // ---------- MOCA GOAT FARM: Moca, Puerto Rico. Goat pens on a tropical night, drained goats ----------
+  function moca(B, F) {
+    vg(B, 0, 0, BW, H, ['#060410', '#120c1e', '#1e1424', '#22181a']);
+    setSeed(101); stars(B, 120, 90); moon(B, 1040, 38, 15, '#e8dcc8');
+    // royal palms and the hills
+    B.fillStyle = '#0e140e'; B.beginPath(); B.moveTo(0, 120); B.quadraticCurveTo(320, 80, 640, 110); B.quadraticCurveTo(960, 70, BW, 115); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
+    for (const x of [80, 300, 520, 860, 1150]) { B.strokeStyle = '#1a1410'; B.lineWidth = 4; B.beginPath(); B.moveTo(x, 186); B.quadraticCurveTo(x + 6, 120, x + 2, 70); B.stroke(); for (let i = 0; i < 7; i++) { const a = -PI / 2 + (i - 3) * 0.5; B.strokeStyle = '#122014'; B.lineWidth = 3; B.beginPath(); B.moveTo(x + 2, 70); B.quadraticCurveTo(x + 2 + Math.cos(a) * 20, 70 + Math.sin(a) * 12, x + 2 + Math.cos(a) * 34, 76 + Math.sin(a) * 6 + 10); B.stroke(); } }
+    // the barn and the pens, a slat fence
+    wall(B, 620, 110, 150, 76, '#5a2a22'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = 625; x < 770; x += 6) B.fillRect(x, 110, 0.8, 76);
+    B.fillStyle = '#3a1a14'; B.beginPath(); B.moveTo(612, 112); B.lineTo(695, 76); B.lineTo(778, 112); B.fill(); win(B, 680, 140, 26, 46, false);
+    for (let x = 0; x < BW; x += 14) { B.fillStyle = '#4a3a2a'; B.fillRect(x, 160, 3, 26); } B.fillStyle = '#4a3a2a'; B.fillRect(0, 166, BW, 3); B.fillRect(0, 178, BW, 3);
+    // the goats on the ground behind the fence, drained white, each with its three small holes
+    for (const x of [200, 410, 950]) { B.fillStyle = '#d8d4cc'; B.beginPath(); B.ellipse(x, 182, 16, 6, 0, 0, PI * 2); B.fill(); B.beginPath(); B.ellipse(x + 15, 179, 6, 4, 0.4, 0, PI * 2); B.fill(); B.fillStyle = '#6a0a10'; for (let i = 0; i < 3; i++) B.fillRect(x + 10 + i * 2, 177, 1.2, 1.2); }
+    fog(B, 150, 40, 'rgba(70,60,90,0.35)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a2e22', '#1e1810', { rows: 8 });
+    setSeed(102); for (let i = 0; i < 120; i++) { F.fillStyle = 'rgba(60,80,40,0.5)'; const x = rr(0, AWX), y = rr(FY, H); F.fillRect(x, y - 3, 1, 3); }
+  }
+
+  // ---------- SKUNK APE COUNTRY: the Big Cypress swamp near Ochopee, Florida. Cypress, an airboat, gators ----------
+  function skunkape(B, F) {
+    vg(B, 0, 0, BW, H, ['#04080a', '#0a1414', '#121c16', '#14201a']);
+    setSeed(111); stars(B, 60, 60); moon(B, 300, 40, 13, '#d8e0c8');
+    for (let i = 0; i < 16; i++) cypress(B, rr(0, BW), 176, rr(80, 150));
+    fog(B, 120, 70, 'rgba(110,140,110,0.3)');
+    water(B, 172, 18, '#0e1a16', '#08100c');
+    // an airboat tied up, the big cage fan, and gator eyes in the water
+    const ax = 900; B.fillStyle = '#5a5a60'; B.fillRect(ax - 50, 168, 100, 8); B.fillStyle = '#3a3a40'; B.fillRect(ax + 30, 140, 4, 30); B.strokeStyle = '#6a6a70'; B.lineWidth = 1.4; B.beginPath(); B.arc(ax + 40, 146, 18, 0, PI * 2); B.stroke(); B.fillStyle = '#2a2a30'; B.fillRect(ax - 10, 150, 10, 18);
+    for (const x of [180, 520, 1150]) { B.fillStyle = '#1a2414'; B.beginPath(); B.ellipse(x, 176, 14, 2, 0, 0, PI * 2); B.fill(); B.fillStyle = '#c8a020'; B.fillRect(x - 4, 174, 2, 1.4); B.fillRect(x + 1, 174, 2, 1.4); }
+    vignette(B, BW);
+    pfloor(F, 'plain', '#2a2a1a', '#141408', { rows: 8, wet: true });
+    setSeed(112); for (let i = 0; i < 40; i++) { F.fillStyle = 'rgba(80,100,60,0.4)'; F.beginPath(); F.ellipse(rr(0, AWX), rr(FY + 4, H), rr(6, 14), rr(1.5, 3), 0, 0, PI * 2); F.fill(); }
+  }
+
+  // ---------- SCAPE ORE SWAMP: Browntown, near Bishopville, South Carolina. A night road by the swamp, a chewed-up car ----------
+  function scapeore(B, F) {
+    vg(B, 0, 0, BW, H, ['#040408', '#0a0c12', '#121612', '#161a12']);
+    setSeed(121); stars(B, 80, 70);
+    for (let i = 0; i < 12; i++) cypress(B, rr(0, BW), 168, rr(70, 120));
+    fog(B, 130, 50, 'rgba(90,110,90,0.32)');
+    // the 1985 sedan pulled off on the shoulder, fender chewed, headlights still on
+    const cx = 430; B.fillStyle = '#5a1a18'; B.beginPath(); B.moveTo(cx - 70, 180); B.lineTo(cx - 66, 162); B.lineTo(cx - 36, 160); B.lineTo(cx - 22, 146); B.lineTo(cx + 30, 146); B.lineTo(cx + 46, 160); B.lineTo(cx + 74, 162); B.lineTo(cx + 76, 180); B.closePath(); B.fill();
+    B.fillStyle = 'rgba(160,190,210,0.25)'; B.fillRect(cx - 18, 149, 22, 10); B.fillRect(cx + 7, 149, 22, 10);
+    B.fillStyle = '#0a0a0a'; for (const x of [cx - 46, cx + 50]) { B.beginPath(); B.arc(x, 180, 9, 0, PI * 2); B.fill(); }
+    B.fillStyle = '#040404'; B.beginPath(); B.moveTo(cx + 54, 162); B.lineTo(cx + 60, 168); B.lineTo(cx + 56, 172); B.lineTo(cx + 64, 176); B.lineTo(cx + 74, 170); B.lineTo(cx + 74, 162); B.fill();
+    glow(B, cx + 80, 168, 40, 'rgba(255,250,210,0.35)', 1); B.fillStyle = 'rgba(255,250,210,0.12)'; B.beginPath(); B.moveTo(cx + 76, 166); B.lineTo(BW, 140); B.lineTo(BW, 190); B.closePath(); B.fill();
+    sign(B, 900, 150, 60, 24, 'SCAPE ORE', '#2a5a2a', '#e8e8e0', 8); B.fillStyle = '#3a3a3a'; B.fillRect(928, 174, 3, 14);
+    vignette(B, BW);
+    // the road: cracked asphalt with a faded center line
+    pfloor(F, 'plain', '#2a2a2c', '#141416', { rows: 8 });
+    for (let x = 0; x < AWX; x += 60) { F.fillStyle = 'rgba(220,200,80,0.45)'; F.fillRect(x, FY + 20, 30, 2); }
+    speckle(F, 0, FY, AWX, H - FY, 1200, 0.4, 0.06);
+  }
+
+  // ---------- VAN METER MINE: Van Meter, Iowa, 1903. The brick works, lanterns, a mob with rifles. Pit: the mine shaft ----------
+  function vanmeter(B, F) {
+    vg(B, 0, 0, BW, H, ['#060408', '#120c10', '#1e1414', '#241812']);
+    setSeed(131); stars(B, 80, 60); clouds(B, 20, 70, 10, 'rgba(14,10,16,0.75)', 'rgba(160,140,130,0.18)', 1);
+    // the brick works: kilns, a smokestack
+    for (const [x, w, h] of [[80, 160, 90], [300, 120, 70], [860, 200, 100]]) { wall(B, x, 186 - h, w, h, '#6a3020'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 186 - h; r < 186; r += 5) { B.fillRect(x, r, w, 0.8); } for (let i = 0; i < 3; i++) win(B, x + 16 + i * (w - 40) / 2, 186 - h + 20, 14, 18, i === 1); }
+    B.fillStyle = '#4a2018'; B.fillRect(960, 20, 22, 70); B.fillStyle = '#2a1410'; B.fillRect(956, 16, 30, 6);
+    // the mine headframe, timber
+    const hx = 640; B.strokeStyle = '#3a2a1a'; B.lineWidth = 4; B.beginPath(); B.moveTo(hx - 50, 186); B.lineTo(hx, 70); B.lineTo(hx + 50, 186); B.moveTo(hx - 30, 140); B.lineTo(hx + 30, 140); B.stroke(); B.fillStyle = '#5a5a60'; B.beginPath(); B.arc(hx, 76, 10, 0, PI * 2); B.fill();
+    // the mob: a line of silhouettes with rifles and lanterns
+    for (let i = 0; i < 12; i++) { const x = 380 + i * 40 + (i > 5 ? 120 : 0), y = 186; if (Math.abs(x - hx) < 60) continue; B.fillStyle = '#0a0808'; B.fillRect(x - 5, y - 30, 10, 30); B.beginPath(); B.arc(x, y - 34, 5, 0, PI * 2); B.fill(); B.fillRect(x - 7, y - 40, 14, 3); R.line(B, x + 4, y - 26, x + 14, y - 46, '#0a0808', 1.6); if (i % 3 === 0) glow(B, x - 8, y - 18, 8, 'rgba(255,180,80,0.8)', 1); }
+    fog(B, 150, 40, 'rgba(80,60,50,0.3)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a2a1e', '#1a120c', { rows: 8 });
+    for (let i = 0; i < 30; i++) { F.fillStyle = 'rgba(140,60,40,0.5)'; F.fillRect(rr(0, AWX), rr(FY + 4, H), 6, 3); }
+    F.fillStyle = '#050403'; F.beginPath(); F.ellipse(AWX / 2, FY + 3, 70, 6, 0, 0, PI * 2); F.fill(); F.strokeStyle = '#3a2a1a'; F.lineWidth = 2; F.strokeRect(AWX / 2 - 60, FY - 1, 120, 7);
+  }
+
+  // ---------- LITTLE MIAMI BRIDGE: Loveland, Ohio. Night, rain, headlights, a guardrail above the river ----------
+  function loveland(B, F) {
+    vg(B, 0, 0, BW, H, ['#04060a', '#0a1018', '#10161e', '#121a1e']);
+    setSeed(141); treeline(B, 120, 50, '#0a100c', 30, 60);
+    water(B, 150, 40, '#0c161e', '#060a10');
+    // the old bridge's trusses across the back
+    B.strokeStyle = '#2a2e34'; B.lineWidth = 2.4; for (let x = -20; x < BW; x += 60) { B.beginPath(); B.moveTo(x, 150); B.lineTo(x + 30, 110); B.lineTo(x + 60, 150); B.stroke(); } B.fillStyle = '#2a2e34'; B.fillRect(0, 108, BW, 4); B.fillRect(0, 148, BW, 4);
+    // headlights coming across, the guardrail
+    glow(B, 220, 160, 50, 'rgba(255,250,220,0.4)', 1); glow(B, 260, 160, 50, 'rgba(255,250,220,0.4)', 1);
+    for (let x = 0; x < BW; x += 40) { B.fillStyle = '#5a5e64'; B.fillRect(x, 170, 3, 16); } B.fillStyle = '#7a7e84'; B.fillRect(0, 172, BW, 5); B.fillStyle = 'rgba(255,255,255,0.18)'; B.fillRect(0, 172, BW, 1);
+    sign(B, 1010, 120, 70, 18, 'LOVELAND', '#2a5a2a', '#e8e8e0', 8);
+    vignette(B, BW);
+    pfloor(F, 'plain', '#262a2e', '#121416', { rows: 8, wet: true });
+    for (let x = 0; x < AWX; x += 60) { F.fillStyle = 'rgba(230,230,230,0.35)'; F.fillRect(x, FY + 22, 30, 2); }
+  }
+
+  // ---------- JOHNNY APPLESEED PARK: Fort Wayne, Indiana. Orchard rows, festival tents, the riverbank, his grave ----------
+  function appleseed(B, F) {
+    vg(B, 0, 0, BW, H, ['#06040a', '#120c18', '#1a1418', '#1c1812']);
+    setSeed(151); stars(B, 80, 60); moon(B, 160, 36, 13, '#e8dcc8');
+    // gnarled apple trees in rows, bare-ish, with a few red apples
+    for (let i = 0; i < 9; i++) { const x = 60 + i * 140 + rr(-20, 20); B.strokeStyle = '#1e140c'; B.lineWidth = 4; B.beginPath(); B.moveTo(x, 186); B.quadraticCurveTo(x - 6, 150, x + 4, 120); B.stroke(); for (let k = 0; k < 6; k++) { const a = -PI / 2 + rr(-1.2, 1.2); B.lineWidth = 2; B.beginPath(); B.moveTo(x + 4, 125); B.quadraticCurveTo(x + Math.cos(a) * 20, 110 + Math.sin(a) * 10, x + Math.cos(a) * 40, 100 + Math.sin(a) * 26); B.stroke(); }
+      B.fillStyle = 'rgba(30,40,24,0.85)'; B.beginPath(); B.ellipse(x + 4, 104, 40, 22, 0, 0, PI * 2); B.fill(); for (let k = 0; k < 5; k++) { B.fillStyle = '#7a1414'; B.beginPath(); B.arc(x + rr(-30, 34), rr(94, 120), 2.2, 0, PI * 2); B.fill(); } }
+    // the festival tents, closed for the night
+    for (const x of [380, 760]) { B.fillStyle = '#5a4a3a'; B.beginPath(); B.moveTo(x - 50, 186); B.lineTo(x, 136); B.lineTo(x + 50, 186); B.fill(); B.fillStyle = 'rgba(0,0,0,0.3)'; B.beginPath(); B.moveTo(x, 136); B.lineTo(x + 50, 186); B.lineTo(x + 10, 186); B.fill(); }
+    // the grave on the little hill, an iron fence round it
+    B.fillStyle = '#16140e'; B.beginPath(); B.ellipse(1060, 186, 90, 22, 0, PI, 0); B.fill(); B.fillStyle = '#6a6660'; B.fillRect(1052, 152, 16, 18); B.strokeStyle = '#2a2a2e'; B.lineWidth = 1; for (let x = 1020; x < 1100; x += 6) { B.beginPath(); B.moveTo(x, 172); B.lineTo(x, 158); B.stroke(); }
+    fog(B, 150, 40, 'rgba(90,80,100,0.3)'); vignette(B, BW);
+    pfloor(F, 'plain', '#2a2a1a', '#14140a', { rows: 8 });
+    setSeed(152); for (let i = 0; i < 30; i++) { F.fillStyle = '#5a1010'; F.beginPath(); F.arc(rr(0, AWX), rr(FY + 4, H), 2, 0, PI * 2); F.fill(); }
+  }
+
+  // ---------- POPE LICK CREEK: Louisville, Kentucky. Woods and the creek bank, nothing else ----------
+  function popelick(B, F) {
+    vg(B, 0, 0, BW, H, ['#040306', '#0c0a10', '#12100e', '#16140e']);
+    setSeed(161); clouds(B, 10, 80, 10, 'rgba(10,8,12,0.8)', 'rgba(120,110,120,0.15)', 1); moon(B, 700, 34, 12, '#c8c0b0');
+    for (let i = 0; i < 26; i++) { const x = rr(0, BW), h = rr(80, 160); B.strokeStyle = '#0c0a08'; B.lineWidth = rr(3, 7); B.beginPath(); B.moveTo(x, 190); B.quadraticCurveTo(x + rr(-8, 8), 190 - h * 0.5, x + rr(-6, 6), 190 - h); B.stroke(); for (let k = 0; k < 4; k++) { B.lineWidth = 1.2; B.beginPath(); const y = 190 - h * (0.5 + k * 0.12); B.moveTo(x, y); B.lineTo(x + rr(-30, 30), y - rr(10, 30)); B.stroke(); } }
+    fog(B, 130, 70, 'rgba(110,100,110,0.35)');
+    water(B, 172, 16, '#0e1210', '#060806');
+    for (let i = 0; i < 5; i++) { B.fillStyle = '#2a2622'; B.beginPath(); B.ellipse(rr(0, BW), 180, rr(14, 30), 5, 0, 0, PI * 2); B.fill(); }
+    vignette(B, BW);
+    pfloor(F, 'plain', '#2a2218', '#120e08', { rows: 8 });
+    setSeed(162); for (let i = 0; i < 80; i++) { F.fillStyle = shade('#4a3018', rr(-0.3, 0.2)); F.beginPath(); F.ellipse(rr(0, AWX), rr(FY + 2, H), rr(2, 4), rr(1, 2), rr(0, 3), 0, PI * 2); F.fill(); }
+  }
+
+  // ---------- TAOS PLAZA: Taos, New Mexico. Adobe walls, fur-trade goods, the mountains ----------
+  function taos(B, F) {
+    vg(B, 0, 0, BW, H, ['#080610', '#1a1220', '#2a1c20', '#2e2018']);
+    setSeed(171); stars(B, 140, 80); moon(B, 1000, 34, 14, '#f0e4c8');
+    B.fillStyle = '#16121a'; B.beginPath(); B.moveTo(0, 110); B.lineTo(200, 60); B.lineTo(380, 100); B.lineTo(600, 46); B.lineTo(820, 96); B.lineTo(1040, 64); B.lineTo(BW, 100); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
+    // adobe fronts with vigas (roof beams) sticking out, a portal walkway, strings of chiles
+    for (const [x, w, h] of [[30, 220, 80], [270, 180, 64], [470, 240, 90], [730, 200, 70], [950, 280, 84]]) {
+      B.fillStyle = '#6a4a34'; B.beginPath(); B.moveTo(x, 186); B.lineTo(x, 186 - h + 4); B.quadraticCurveTo(x + 2, 186 - h, x + 8, 186 - h); B.lineTo(x + w - 8, 186 - h); B.quadraticCurveTo(x + w - 2, 186 - h, x + w, 186 - h + 4); B.lineTo(x + w, 186); B.fill();
+      B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(x, 186 - h * 0.4, w, h * 0.4);
+      for (let i = x + 10; i < x + w - 6; i += 18) { B.fillStyle = '#3a2414'; B.fillRect(i, 186 - h + 8, 5, 4); }
+      win(B, x + w * 0.3, 186 - h + 24, 16, 18, (x / 10) % 2 === 1); B.fillStyle = '#2a1a10'; B.fillRect(x + w * 0.6, 186 - 34, 18, 34);
+      for (let k = 0; k < 2; k++) { const cx2 = x + 20 + k * (w - 40); for (let j = 0; j < 7; j++) { B.fillStyle = '#7a1010'; B.beginPath(); B.ellipse(cx2, 186 - h + 22 + j * 4, 2, 2.4, 0, 0, PI * 2); B.fill(); } }
+    }
+    // furs stacked for trade
+    for (let i = 0; i < 4; i++) { B.fillStyle = ['#4a3020', '#5a4028', '#3a2818', '#6a4a30'][i]; B.beginPath(); B.ellipse(660, 182 - i * 5, 22 - i * 2, 4, 0, 0, PI * 2); B.fill(); }
+    fog(B, 160, 30, 'rgba(110,80,70,0.25)'); vignette(B, BW);
+    pfloor(F, 'plain', '#5a4030', '#2a1c12', { rows: 8 });
+    speckle(F, 0, FY, AWX, H - FY, 1400, 0.45, 0.08);
+  }
+
+  // ---------- CANTON ROUNDHOUSE: Canton, Mississippi. The Illinois Central roundhouse, the turntable, engines steaming ----------
+  function canton(B, F) {
+    vg(B, 0, 0, BW, H, ['#060608', '#101014', '#1a1816', '#1e1a14']);
+    setSeed(181); clouds(B, 10, 90, 12, 'rgba(20,18,20,0.75)', 'rgba(150,140,130,0.16)', 1);
+    // the brick roundhouse with its arched stall doors
+    wall(B, 0, 80, BW, 106, '#4a2a1e'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 80; r < 186; r += 5) B.fillRect(0, r, BW, 0.8);
+    for (let x = 40; x < BW; x += 150) {
+      B.fillStyle = '#0a0808'; B.beginPath(); B.moveTo(x, 186); B.lineTo(x, 120); B.quadraticCurveTo(x + 50, 90, x + 100, 120); B.lineTo(x + 100, 186); B.fill();
+      // a locomotive's nose and headlamp in every other stall
+      if ((x / 150 | 0) % 2 === 0) { B.fillStyle = '#1a1a1e'; B.beginPath(); B.arc(x + 50, 150, 26, 0, PI * 2); B.fill(); glow(B, x + 50, 134, 14, 'rgba(255,230,160,0.8)', 1); B.fillStyle = '#c8b040'; B.fillRect(x + 42, 160, 16, 5); B.fillStyle = '#e8d8a0'; B.font = '6px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('382', x + 50, 164.6); }
+    }
+    sign(B, 500, 86, 280, 18, 'ILLINOIS CENTRAL RAILROAD', '#1a1a1e', '#e8d8a0', 10);
+    fog(B, 140, 50, 'rgba(160,150,140,0.28)'); vignette(B, BW);
+    // the turntable pit edge and the radiating rails
+    pfloor(F, 'plain', '#2a2620', '#12100c', { rows: 8 });
+    for (let i = -6; i <= 6; i++) { F.strokeStyle = 'rgba(150,150,160,0.5)'; F.lineWidth = 1.4; F.beginPath(); F.moveTo(AWX / 2 + i * 30, FY); F.lineTo(AWX / 2 + i * 120, H); F.stroke(); }
+    F.strokeStyle = '#4a4a50'; F.lineWidth = 3; F.beginPath(); F.ellipse(AWX / 2, H + 40, 380, 80, 0, PI, 0); F.stroke();
+  }
+
+  // ---------- NEWELL'S FARM, OCTOBER 1869: Cardiff, New York. The well dig, the canvas tent, the line of paying gawkers ----------
+  function newell(B, F) {
+    vg(B, 0, 0, BW, H, ['#080810', '#14141c', '#1e1c1a', '#201c14']);
+    setSeed(191); stars(B, 60, 40); clouds(B, 20, 70, 10, 'rgba(14,14,18,0.7)', 'rgba(170,160,150,0.18)', 1);
+    treeline(B, 140, 40, '#14140e', 26, 50);
+    // the big exhibition tent, lit from inside, the sign over the flap
+    const tx = 640; B.fillStyle = '#8a7a60'; B.beginPath(); B.moveTo(tx - 200, 186); B.lineTo(tx - 160, 110); B.lineTo(tx, 70); B.lineTo(tx + 160, 110); B.lineTo(tx + 200, 186); B.fill();
+    B.fillStyle = 'rgba(255,200,120,0.22)'; B.beginPath(); B.moveTo(tx - 30, 186); B.lineTo(tx, 120); B.lineTo(tx + 30, 186); B.fill(); B.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = -4; i <= 4; i++) { B.beginPath(); B.moveTo(tx, 70); B.lineTo(tx + i * 46, 186); B.lineTo(tx + i * 46 + 3, 186); B.fill(); }
+    sign(B, tx - 110, 96, 220, 20, 'THE CARDIFF GIANT  50 CENTS', '#e8dcb8', '#5a0a0a', 10);
+    // the line of gawkers in top hats and bonnets
+    for (let i = 0; i < 14; i++) { const x = 60 + i * 26 + (i > 7 ? 520 : 0), y = 186; B.fillStyle = i % 3 ? '#16120e' : '#1e1820'; B.fillRect(x - 5, y - 26, 10, 26); B.beginPath(); B.arc(x, y - 30, 4.6, 0, PI * 2); B.fill(); if (i % 2) B.fillRect(x - 4, y - 42, 8, 9); else { B.beginPath(); B.ellipse(x, y - 33, 6, 3, 0, PI, 0); B.fill(); } }
+    // the well diggers' windlass
+    B.strokeStyle = '#3a2a1a'; B.lineWidth = 3; B.beginPath(); B.moveTo(1080, 186); B.lineTo(1080, 150); B.moveTo(1140, 186); B.lineTo(1140, 150); B.moveTo(1076, 152); B.lineTo(1144, 152); B.stroke();
+    fog(B, 150, 40, 'rgba(110,100,90,0.3)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a2e22', '#1a140c', { rows: 8 });
+    // the empty grave he came up out of
+    F.fillStyle = '#0a0806'; F.fillRect(AWX / 2 - 70, FY - 2, 140, 8); F.fillStyle = '#4a3a2a'; for (let i = 0; i < 14; i++) { F.beginPath(); F.ellipse(AWX / 2 - 90 + i * 14, FY + 4, 8, 4, 0, 0, PI * 2); F.fill(); }
+  }
+
+  // ---------- RED RIVER SAWMILL: the Red River Lumber Company. Belts, the log carriage, sawdust. Pit: the saw ----------
+  function sawmill(B, F) {
+    vg(B, 0, 0, BW, H, ['#0a0606', '#160e0a', '#22160e', '#26180c']);
+    setSeed(201);
+    // the mill shed: timber posts, stacked pine, belts running to pulleys overhead
+    for (let x = 0; x < BW; x += 120) { B.fillStyle = '#2a1a10'; B.fillRect(x, 30, 10, 156); }
+    B.fillStyle = '#1e140c'; B.fillRect(0, 26, BW, 10);
+    for (let i = 0; i < 6; i++) { const x = 100 + i * 200; B.fillStyle = '#4a4a50'; B.beginPath(); B.arc(x, 50, 12, 0, PI * 2); B.fill(); B.strokeStyle = '#1a1410'; B.lineWidth = 3; B.beginPath(); B.moveTo(x - 10, 50); B.lineTo(x - 30, 186); B.moveTo(x + 10, 50); B.lineTo(x - 10, 186); B.stroke(); }
+    for (let k = 0; k < 4; k++) for (let i = 0; i < 9; i++) { B.fillStyle = shade('#6a4a28', rr(-0.15, 0.1)); B.beginPath(); B.arc(900 + i * 14 + (k % 2) * 7, 180 - k * 12, 7, 0, PI * 2); B.fill(); B.fillStyle = '#c8a070'; B.beginPath(); B.arc(900 + i * 14 + (k % 2) * 7, 180 - k * 12, 4, 0, PI * 2); B.fill(); }
+    sign(B, 320, 60, 320, 22, 'RED RIVER LUMBER CO.', '#7a1a10', '#e8d8a0', 13);
+    // the log carriage with a huge log on it
+    B.fillStyle = '#3a3a40'; B.fillRect(120, 160, 260, 8); B.fillStyle = '#5a3a1e'; B.beginPath(); B.ellipse(250, 146, 120, 16, 0, 0, PI * 2); B.fill(); B.fillStyle = '#c89a60'; B.beginPath(); B.ellipse(370, 146, 6, 16, 0, 0, PI * 2); B.fill();
+    glow(B, 640, 120, 160, 'rgba(255,150,60,0.12)', 1);
+    vignette(B, BW);
+    pfloor(F, 'plain', '#4a3420', '#22160c', { rows: 8 });
+    speckle(F, 0, FY, AWX, H - FY, 2400, 0.6, 0.1);
+    // the saw slot in the floor, the blade's teeth just showing
+    F.fillStyle = '#050302'; F.fillRect(AWX / 2 - 80, FY - 1, 160, 7); F.fillStyle = '#9aa0a8'; for (let x = AWX / 2 - 70; x < AWX / 2 + 70; x += 8) { F.beginPath(); F.moveTo(x, FY + 2); F.lineTo(x + 4, FY - 3); F.lineTo(x + 8, FY + 2); F.fill(); }
+  }
+
+  // ---------- the scenes under the two new pits ----------
+  function belowShaft(g, W, t) {
+    vg(g, 0, 0, W, H, ['#020202', '#080604', '#0c0806']);
+    // the timbered shaft walls, a lantern far below, rails of the mine car at the bottom
+    for (const x of [W * 0.25, W * 0.75]) { g.fillStyle = '#2a1e14'; g.fillRect(x - 8, 0, 16, H); }
+    for (let y = 10; y < H; y += 36) { g.fillStyle = '#3a2a1a'; g.fillRect(W * 0.25, y, W * 0.5, 6); }
+    g.fillStyle = '#1a140e'; g.fillRect(0, 0, W * 0.25 - 8, H); g.fillRect(W * 0.75 + 8, 0, W, H);
+    const gr = g.createRadialGradient(W * 0.6, 200, 0, W * 0.6, 200, 60); gr.addColorStop(0, 'rgba(255,170,80,0.5)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.fillRect(W * 0.6 - 60, 140, 120, 100);
+    g.fillStyle = '#2a2a2e'; g.fillRect(W * 0.25, 210, W * 0.5, 30); g.fillStyle = '#5a5a60'; g.fillRect(W * 0.25, 210, W * 0.5, 2);
+  }
+  function belowSaw(g, W, t) {
+    vg(g, 0, 0, W, H, ['#0a0404', '#160806', '#200c08']);
+    // under the mill floor: the great circular saw spinning in the dark
+    const cx = W / 2, cy = 214, r = 80;
+    g.save(); g.translate(cx, cy); g.rotate(t * 14);
+    g.fillStyle = '#7a8088'; g.beginPath(); for (let i = 0; i < 48; i++) { const a = i / 48 * PI * 2, rr2 = i % 2 ? r : r + 8; g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } g.closePath(); g.fill();
+    g.fillStyle = '#4a5058'; g.beginPath(); g.arc(0, 0, r * 0.6, 0, PI * 2); g.fill(); g.fillStyle = '#2a2a30'; g.beginPath(); g.arc(0, 0, 10, 0, PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(-r, -1, r * 2, 2); g.restore();
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(220,180,120,0.6)'; g.fillRect((i * 37 + t * 200) % W, (i * 53 + t * 90) % 150, 2, 2); }
+  }
+
+  function live(g, id, t) {
+    if (id === 'vanmeter') { const x = 640 + Math.sin(t * 0.7) * 300, y = 50 + Math.sin(t * 1.3) * 10; g.fillStyle = 'rgba(255,250,200,0.5)'; g.beginPath(); g.arc(x, y, 3, 0, PI * 2); g.fill(); }
+    if (id === 'canton') for (let i = 0; i < 6; i++) { const y = 120 - ((t * 18 + i * 20) % 100); g.fillStyle = `rgba(190,190,195,${0.3 * y / 120})`; g.beginPath(); g.arc(90 + i * 3 + Math.sin(t + i) * 4, y, 6 + (120 - y) * 0.1, 0, PI * 2); g.fill(); }
+    if (id === 'sawmill') for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(220,180,120,0.4)'; g.fillRect((i * 67 + t * 30) % BW, (i * 41 + t * 20) % 180, 1.4, 1.4); }
+    if (id === 'loveland') for (let i = 0; i < 30; i++) { g.strokeStyle = 'rgba(180,190,210,0.25)'; g.lineWidth = 0.6; const x = (i * 43 + t * 200) % BW, y = (i * 71 + t * 400) % 190; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y + 7); g.stroke(); }
+  }
+
+  return {
+    defs: {
+      moca: { name: 'MOCA GOAT FARM', draw: moca, tune: 5 },
+      skunkape: { name: 'SKUNK APE COUNTRY', draw: skunkape, tune: 6 },
+      scapeore: { name: 'SCAPE ORE SWAMP', draw: scapeore, tune: 7 },
+      vanmeter: { name: 'VAN METER MINE', draw: vanmeter, pit: 'mineshaft', tune: 4 },
+      loveland: { name: 'LITTLE MIAMI BRIDGE', draw: loveland, tune: 1 },
+      appleseed: { name: 'JOHNNY APPLESEED PARK', draw: appleseed, tune: 9 },
+      popelick: { name: 'POPE LICK CREEK', draw: popelick, tune: 5 },
+      taos: { name: 'TAOS PLAZA', draw: taos, tune: 3 },
+      canton: { name: 'CANTON ROUNDHOUSE', draw: canton, tune: 8 },
+      newell: { name: "NEWELL'S FARM 1869", draw: newell, tune: 7, bossOnly: true },
+      sawmill: { name: 'RED RIVER SAWMILL', draw: sawmill, pit: 'sawpit', tune: 10, bossOnly: true },
+    },
+    rotation: ['moca', 'skunkape', 'scapeore', 'vanmeter', 'loveland', 'appleseed', 'popelick', 'taos', 'canton'],
+    below: { mineshaft: belowShaft, sawpit: belowSaw },
+    live,
+  };
+})();

@@ -162,7 +162,7 @@
     const rock = (x, y, w, h, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - w, y + h * 0.3); g.quadraticCurveTo(x - w * 0.9, y - h * 0.6, x - w * 0.2, y - h); g.quadraticCurveTo(x + w * 0.6, y - h * 1.05, x + w, y - h * 0.1); g.quadraticCurveTo(x + w * 0.9, y + h * 0.4, x, y + h * 0.45); g.closePath(); g.fill(); g.fillStyle = 'rgba(200,210,230,0.16)'; g.beginPath(); g.ellipse(x - w * 0.2, y - h * 0.75, w * 0.5, h * 0.18, -0.1, 0, PI * 2); g.fill(); };
     rock(W * 0.5, 214, 60, 18, '#4a4844'); rock(W * 0.5 - 76, 222, 28, 11, '#3a3a38'); rock(W * 0.5 + 80, 220, 32, 13, '#42403c');
   }
-  function drawBelow(g, W, t, kind) { if (kind === 'crater') return belowCrater(g, W, t); return belowRiver(g, W, t); }
+  function drawBelow(g, W, t, kind) { if (MORESTAGES.below[kind]) return MORESTAGES.below[kind](g, W, t); if (kind === 'crater') return belowCrater(g, W, t); return belowRiver(g, W, t); }
 
   // ---------- live touches on top of the backdrops ----------
   function live(g, id, t) {
@@ -178,6 +178,25 @@
     bigbend: { name: 'BIG BEND TUNNEL', draw: bigbend, pit: 'greenbrier', tune: 2 },
     deadwood: { name: 'DEADWOOD 1876', draw: deadwood, tune: 3 },
   };
-  const ROTATION = ['bluff', 'tnt', 'bigbend', 'deadwood'];
-  STAGES.define({ defs: DEFS, fallback: 'bluff', rotation: ROTATION, single: ROTATION, live, drawBelow });
+  Object.assign(DEFS, MORESTAGES.defs);
+  const ROTATION = ['bluff', 'tnt', 'bigbend', 'deadwood'].concat(MORESTAGES.rotation);
+
+  // the gothic finish on every arena: a cold violet cast, deeper shadows round the edges, a little mist on the floor
+  for (const id in DEFS) {
+    const draw = DEFS[id].draw;
+    DEFS[id].draw = (B, F) => {
+      draw(B, F);
+      B.fillStyle = 'rgba(26,10,40,0.2)'; B.fillRect(0, 0, BW, H);
+      let gr = B.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0.35)'); gr.addColorStop(0.5, 'rgba(0,0,0,0)'); B.fillStyle = gr; B.fillRect(0, 0, BW, H);
+      F.fillStyle = 'rgba(14,6,22,0.18)'; F.fillRect(0, 0, AWX, H);
+      gr = F.createLinearGradient(0, FY - 4, 0, FY + 16); gr.addColorStop(0, 'rgba(150,140,170,0.18)'); gr.addColorStop(1, 'rgba(150,140,170,0)'); F.fillStyle = gr; F.fillRect(0, FY - 4, AWX, 20);
+    };
+  }
+  // bats crossing every sky now and then
+  function bats(g, t) {
+    for (let i = 0; i < 4; i++) { const ph = (t * 0.06 + i * 0.27) % 1; if (ph > 0.35) continue; const x = ph / 0.35 * (BW + 80) - 40, y = 30 + i * 18 + Math.sin(t * 2 + i) * 8, f = Math.sin(t * 20 + i) * 3;
+      g.fillStyle = '#020104'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 4, y - 3 - f, x - 8, y + f * 0.5); g.quadraticCurveTo(x - 4, y - 1, x, y + 2); g.quadraticCurveTo(x + 4, y - 1, x + 8, y + f * 0.5); g.quadraticCurveTo(x + 4, y - 3 - f, x, y); g.fill(); }
+  }
+  const live2 = (g, id, t, info) => { live(g, id, t, info); MORESTAGES.live(g, id, t); bats(g, t); };
+  STAGES.define({ defs: DEFS, fallback: 'bluff', rotation: ROTATION, single: ROTATION.concat(['newell', 'sawmill']), live: live2, drawBelow });
 })();

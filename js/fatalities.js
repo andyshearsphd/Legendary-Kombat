@@ -441,5 +441,9 @@ FATAL.add(K => {
   S.crater = pitFall('crater', 206, 'clang');
   // BIG BEND TUNNEL: off the railbed and down onto the rocks of the Greenbrier River
   S.greenbrier = pitFall('greenbrier', 198, 'thud');
+  // VAN METER MINE: down the shaft onto the mine-car rails
+  S.mineshaft = pitFall('mineshaft', 206, 'clang');
+  // RED RIVER SAWMILL: down through the slot onto the spinning saw
+  S.sawpit = pitFall('sawpit', 140, 'slash');
   return S;
-}, { noCenter: ['crater', 'greenbrier'] });
+}, { noCenter: ['crater', 'greenbrier', 'mineshaft', 'sawpit'] });

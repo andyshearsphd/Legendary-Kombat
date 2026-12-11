@@ -4,31 +4,7 @@
 const ROSTER = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, eyesF, vNeck, belt, frontTail } = KIT;
 
-  // ---------- shared bits ----------
-  const BUCK = '#a8865a', BUCKD = '#7a5c38', LEATHER = '#4a2e18';
-  // a prop held in the front hand, pointing along the forearm
-  function held(g, J, len, draw) {
-    const A = J.AF, a = Math.atan2(A.wr[1] - A.el[1], A.wr[0] - A.el[0]);
-    g.save(); g.translate(A.wr[0], A.wr[1]); g.rotate(a); draw(g, len); g.restore();
-  }
-  // a wide-brimmed hat in profile, sitting on a humanHead (crown height, brim width, color, band)
-  function hat(g, c, crown = 9, brim = 13, band = null, dent = true) {
-    g.fillStyle = sh(c, -0.25); g.beginPath(); g.ellipse(2, -21.5, brim, 2.4, -0.06, 0, PI * 2); g.fill();
-    g.beginPath(); g.moveTo(-7, -21.5); g.quadraticCurveTo(-7.6, -21.5 - crown, -2, -21.5 - crown - 1); g.quadraticCurveTo(dent ? 3 : 4, -21.5 - crown + (dent ? 2 : 0), 8, -21.5 - crown - 0.6); g.quadraticCurveTo(11, -21.5 - crown, 10.6, -21.5); g.closePath();
-    fillLit(g, c, 2, -21.5 - crown / 2, 10, 0.2, -0.5);
-    if (band) { g.fillStyle = band; g.beginPath(); g.moveTo(-7.2, -23.5); g.lineTo(10.7, -23.5); g.lineTo(10.7, -21.8); g.lineTo(-7.2, -21.8); g.fill(); }
-    g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.ellipse(4, -21.8, brim * 0.6, 0.8, -0.06, 0, PI * 2); g.fill();
-  }
-  // the same hat seen head on
-  function hatF(g, c, crown = 9, brim = 15, band = null) {
-    g.fillStyle = sh(c, -0.3); g.beginPath(); g.ellipse(0, -22, brim, 2.6, 0, 0, PI * 2); g.fill();
-    g.beginPath(); g.moveTo(-8.4, -22); g.quadraticCurveTo(-9, -22 - crown, -3, -22 - crown - 1); g.quadraticCurveTo(0, -22 - crown + 2, 3, -22 - crown - 1); g.quadraticCurveTo(9, -22 - crown, 8.4, -22); g.closePath(); fillLit(g, c, 0, -22 - crown / 2, 10, 0.2, -0.5);
-    if (band) { g.fillStyle = band; g.fillRect(-8.6, -24.6, 17.2, 2.2); }
-  }
-  // fringe hanging off a buckskin edge, from a to b
-  function fringeLine(g, a, b, n, len, c) { g.strokeStyle = c; g.lineWidth = 0.8; for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 0.6, y + len); g.stroke(); } }
-  // hair: a mane of long strokes falling from the back of the head
-  function mane(g, c, x0, y0, len, n, seed, w = 6) { R.srand(seed); for (let i = 0; i < n; i++) { const x = x0 + (R.rr() - 0.5) * w, l = len * (0.7 + R.rr() * 0.5); R.line(g, x, y0 + R.rr() * 3, x - 2 - R.rr() * 3, y0 + l, i % 3 ? c : sh(c, 0.18), 1.6 + R.rr()); } }
+  const { held, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // =====================================================================================
   // ANNIE OAKLEY: Darke County, Ohio. Five feet tall, fringed buckskin, medals on her chest, rifle.
@@ -90,22 +66,7 @@ const ROSTER = (() => {
     mat: { torso: 'fur', armU: 'fur', armL: 'fur', legU: 'fur', legL: 'fur', neck: 'fur' }, bicep: 0.35, calf: 0.3,
     stats: { speed: 0.92, power: 1.12, weight: 1.25 },
     torsoDetail(g, d, st, L) { g.fillStyle = 'rgba(30,14,6,0.35)'; g.beginPath(); g.ellipse(d.belly * 0.4, -L * 0.5, d.belly * 0.45, L * 0.35, 0, 0, PI * 2); g.fill(); strokes(g, 0, -L * 0.5, d.belly, L * 0.5, 90, 12, 1.5, 3.5, 0.3, 0.15); },
-    head(g, st) {
-      const jaw = st.jaw || 0;
-      // the conical crest and the shaggy skull
-      g.beginPath(); g.moveTo(-9, -2); g.bezierCurveTo(-12, -14, -8, -30, 0, -33); g.bezierCurveTo(6, -30, 10, -22, 11, -15); g.quadraticCurveTo(12, -6, 8, 0); g.quadraticCurveTo(0, 3, -9, -2); g.closePath();
-      fillLit(g, BF, 0, -16, 16, 0.2, -0.6); g.save(); g.clip(); strokes(g, 0, -16, 12, 16, 160, 3, 1.9, 3.4, 0.35, 0.2); g.restore();
-      fringe(g, 0, -12, 11, 13, PI * 0.4, PI * 1.3, 20, BFD, 3, 4);
-      // the bare, dark face: heavy brow ridge, flat wide nose, protruding mouth
-      g.beginPath(); g.moveTo(3, -19); g.quadraticCurveTo(12, -20, 13.5, -14); g.quadraticCurveTo(15, -10, 14, -7); g.quadraticCurveTo(15.5, -4, 14, -1.5); g.quadraticCurveTo(9, 1.5, 4, -1); g.quadraticCurveTo(2, -9, 3, -19); g.closePath();
-      fillLit(g, BFS, 9, -10, 10, 0.18, -0.6);
-      R.line(g, 4, -16.6, 14, -16.2, '#1e120a', 2.4);
-      g.fillStyle = '#140a06'; g.beginPath(); g.ellipse(13.4, -9.6, 1.4, 0.9, 0.3, 0, PI * 2); g.fill();
-      eye(g, 10.2, -13.8, 1.2, st, { iris: '#2a1406', socket: 'rgba(0,0,0,0.5)', white: '#c8a878' });
-      if (jaw > 0.1) { g.fillStyle = '#3a0a08'; g.beginPath(); g.ellipse(11.5, -3.6 + jaw, 2.6, 1 + jaw * 2.4, 0, 0, PI * 2); g.fill(); for (const x of [10, 12.8]) R.poly(g, [[x, -4.2], [x + 0.8, -4.2], [x + 0.4, -2.4]], '#e8dcc0'); }
-      else if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(12, -3.6, 1.6, 1.2, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a0010'; g.fillRect(11.4, -2.8, 1.2, 5); }
-      else R.line(g, 9.5, -4, 14, -3.6, 'rgba(10,4,2,0.9)', 1);
-    },
+    head(g, st) { apeHead(g, st, { fur: BF, dark: BFD, face: BFS }); },
     sp1: { kind: 'proj', name: 'EQUIPMENT TOSS', proj: { kind: 'equipment' } },
     sp2: { kind: 'leap', name: 'FOOTPRINT STOMP', mod: { fx: 'trip', dmg: 13, word: 'STOMP!' } },
     sp3: { kind: 'proj', name: 'APE CANYON ROCKS', proj: { kind: 'apecanyon' } },
@@ -383,6 +344,8 @@ const ROSTER = (() => {
   };
   const PORTRAIT = { bigfoot: [0.4, 0.95, 0.9], mothman: [0.45, 1.0, 0.95], jersey: [0.4, 0.95, 0.95], dogman: [0.4, 0.95, 0.95] };
 
-  const FIGHTERS = [annie, bigfoot, calamity, dogman, jersey, henry, mothman, pecos];
-  return KIT.roster(FIGHTERS, [], { front: FRONT, portrait: PORTRAIT });
+  // phases 2 and 3 (js/fighters2.js) join the select screen in alphabetical order; the bosses come from js/bosses.js
+  const FIGHTERS = [annie, bigfoot, calamity, dogman, jersey, henry, mothman, pecos].concat(MORE.list).sort((a, b) => a.name.localeCompare(b.name));
+  Object.assign(FRONT, MORE.FRONT, BOSSDEFS.FRONT); Object.assign(PORTRAIT, MORE.PORTRAIT, BOSSDEFS.PORTRAIT);
+  return KIT.roster(FIGHTERS, BOSSDEFS.list, { front: FRONT, portrait: PORTRAIT });
 })();

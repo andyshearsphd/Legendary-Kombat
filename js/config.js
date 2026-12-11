@@ -13,7 +13,7 @@ window.GAME = {
       "• The violence is cartoon violence, a parody of Mortal Kombat, and nothing more.",
       "• Real places, but no real witnesses: nobody who reported a sighting is named in the game.",
       '',
-      "*Music:* every tune is an original, written for this game.",
+      "*Music:* traditional American folk tunes, all in the public domain: Poor Wayfaring Stranger, Pretty Polly, In the Pines, John Henry (an African American work song), Streets of Laredo, Omie Wise, The House Carpenter, Down in the Willow Garden, Tom Dooley, Casey Jones (first sung by Wallace Saunders), Sweet Betsy from Pike and O Death.",
       '',
       "*Why it exists:* I made this to learn how to build with AI, and purely for fun. I'm not making money from this, I don't really intend to, that's not the point.",
       "That said, I'm looking for work, so if it gave you a laugh, a cup of coffee would be much appreciated. Find me on Cash App as *AndyShears1*.",
@@ -21,15 +21,22 @@ window.GAME = {
       "A *Purple Hippo Arcade* game, built on the Kombat Engine.",
     ],
   },
-  ladderGoal: 'THE LAST LEGEND',
+  ladderGoal: 'THE RED RIVER',
   gongVol: 0.7,
   ladderKeep: true,
   endingLine: 'THE WOODS ARE QUIET NOW. FOR NOW.',
   mascot: 'bigfoot',
+  oneEye: true,                                          // engine 1.16: side-profile faces show one eye
   // the title screen: a night forest on a trail camera, glowing eyes in the trees, Bigfoot and Mothman on either side
   titleScene(g, W, H, t) {
     const R = RIG, PI = Math.PI, FL = STAGES.FLOOR;
-    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#02060a'); gr.addColorStop(0.6, '#08140e'); gr.addColorStop(1, '#0c1a10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#04020a'); gr.addColorStop(0.6, '#0a0c12'); gr.addColorStop(1, '#0c140e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // a low crescent moon behind the pines, with a ring of haze
+    gr = g.createRadialGradient(W * 0.72, 92, 4, W * 0.72, 92, 70); gr.addColorStop(0, 'rgba(220,210,190,0.22)'); gr.addColorStop(1, 'rgba(220,210,190,0)'); g.fillStyle = gr; g.fillRect(W * 0.72 - 70, 22, 140, 140);
+    g.fillStyle = '#e8e0c8'; g.beginPath(); g.arc(W * 0.72, 92, 16, 0, PI * 2); g.fill(); g.fillStyle = '#04020a'; g.beginPath(); g.arc(W * 0.72 + 6, 88, 15, 0, PI * 2); g.fill();
+    // bats crossing the sky
+    for (let i = 0; i < 6; i++) { const x = ((t * (26 + i * 7) + i * 97) % (W + 60)) - 30, y = 40 + ((i * 37) % 60) + Math.sin(t * 3 + i) * 6, f = Math.sin(t * 18 + i * 2) * 3;
+      g.fillStyle = '#020104'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 4, y - 3 - f, x - 8, y + f * 0.5); g.quadraticCurveTo(x - 4, y - 1, x, y + 2); g.quadraticCurveTo(x + 4, y - 1, x + 8, y + f * 0.5); g.quadraticCurveTo(x + 4, y - 3 - f, x, y); g.fill(); }
     // three ranks of pines, darker toward the front
     let sd = 7; const rr = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
     for (const [base, c, n, hh] of [[150, '#0e2016', 22, 70], [175, '#08160e', 16, 100], [205, '#030806', 10, 140]]) {
@@ -52,12 +59,13 @@ window.GAME = {
       g.restore();
     }
     // the trail camera's green night-vision cast, scan lines and its stamp
-    g.fillStyle = 'rgba(40,120,60,0.12)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(40,110,60,0.1)'; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
     gr = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const sec = Math.floor(t) % 60, min = 13 + Math.floor(t / 60) % 47;
     g.font = '10px monospace'; g.textAlign = 'right'; g.fillStyle = 'rgba(230,240,230,0.85)';
-    g.fillText(`CAM 03  10-20-1967  03:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}  41°F`, W - 10, 16);
+    g.font = '8px monospace'; g.textAlign = 'left';
+    g.fillText(`CAM 03  10-20-1967  03:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`, 10, 28);
     if (Math.sin(t * 4) > 0) { g.fillStyle = '#e02020'; g.beginPath(); g.arc(14, 13, 3.4, 0, PI * 2); g.fill(); g.textAlign = 'left'; g.fillStyle = 'rgba(230,240,230,0.85)'; g.fillText('REC', 21, 16); }
     g.textAlign = 'left';
   },
@@ -85,31 +93,50 @@ window.GAME = {
   voiceClips: 'voice/',
   voice: { pitch: 0.7, rate: 0.95, prefer: /Daniel|Fred|Alex|Google US English|Male/i, radio: true },
 
-  // ---------- music: original tunes written for this game (spooky synth, minor keys). Note lengths are in sixteenths ----------
+  // ---------- music: traditional American folk tunes, all public domain, set down from memory for the engine's synth ----------
+  // Melodies only, no lyrics. Note lengths are in sixteenths; one chord per bar. follow keeps the chords with the melody.
   tunes: [
-    // Trail Cam: a slow creeping line in A minor
-    { name: 'Trail Cam', bpm: 112, chords: 'Am Am F E Am Am Dm E',
-      notes: 'A4/3 C5/1 E5/4 D5/2 C5/2 B4/4 A4/3 C5/1 E5/4 A5/4 r/4 F5/3 E5/1 D5/4 C5/4 B4/2 G#4/2 E4/4 r/4 E5/4 ' +
-        'A4/3 C5/1 E5/4 D5/2 C5/2 B4/4 C5/3 D5/1 E5/4 G5/2 F5/2 E5/4 D5/3 C5/1 D5/4 F5/4 A5/4 G#5/4 E5/4 B4/4 r/4' },
-    // Pine Barrens: a quick, jittery figure in D minor
-    { name: 'Pine Barrens', bpm: 140, chords: 'Dm Dm Bb A Dm Dm Gm A',
-      notes: 'D5/2 F5/2 A5/2 F5/2 D5/2 F5/2 A5/2 D6/2 C6/2 A5/2 F5/2 A5/2 C6/2 A5/2 F5/2 C5/2 Bb4/2 D5/2 F5/2 Bb5/4 A5/2 G5/2 F5/2 E5/2 C#5/2 E5/2 A5/4 G5/2 F5/2 E5/2 ' +
-        'D5/2 F5/2 A5/2 F5/2 D5/2 F5/2 A5/2 D6/2 E6/2 D6/2 C6/2 A5/2 F5/4 A5/4 G5/2 Bb5/2 D6/2 Bb5/2 G5/4 F5/2 G5/2 A5/4 E5/4 C#5/4 r/4' },
-    // Steel Driving: a heavy work-song stomp in E minor, hammer on the beat
-    { name: 'Steel Driving', bpm: 100, chords: 'Em Em Am Em Em C B Em',
-      notes: 'E4/4 G4/2 A4/2 B4/4 r/4 B4/2 A4/2 G4/2 E4/2 D4/4 E4/4 A4/4 C5/2 B4/2 A4/4 G4/4 E4/4 G4/2 B4/2 E5/4 r/4 ' +
-        'E5/2 D5/2 B4/2 G4/2 A4/4 B4/4 C5/4 B4/2 A4/2 G4/4 E4/4 B4/4 A4/2 G4/2 F#4/4 D#4/4 E4/8 r/8' },
-    // Deadwood: a lonesome minor waltz feel in G minor
-    { name: 'Deadwood', bpm: 120, chords: 'Gm Gm Cm D Gm Gm Eb D',
-      notes: 'G4/4 Bb4/4 D5/8 C5/4 Bb4/4 A4/8 G4/4 Eb5/4 D5/4 C5/4 D5/4 C5/4 Bb4/4 A4/4 F#4/4 A4/4 D5/8 ' +
-        'G4/4 Bb4/4 D5/8 F5/4 Eb5/4 D5/8 Eb5/4 D5/4 C5/4 Bb4/4 A4/4 G4/4 F#4/4 A4/4 G4/8 r/8' },
+    // 0. Pretty Polly: the Appalachian murder ballad
+    { name: 'Pretty Polly', bpm: 132, follow: true, chords: 'Dm C Dm Dm Dm C Dm Dm',
+      notes: 'D5/4 C5/2 A4/2 D5/4 C5/2 A4/2 G4/2 A4/2 C5/4 C5/4 r/4 D5/4 F5/4 E5/2 D5/2 C5/4 D5/12 r/4 A4/2 C5/2 D5/4 D5/4 F5/4 E5/4 D5/2 C5/2 A4/4 G4/4 A4/4 C5/4 A4/2 G4/2 F4/4 D4/12 r/4' },
+    // 1. In the Pines
+    { name: 'In the Pines', bpm: 116, follow: true, chords: 'Em Em C B Em C B Em',
+      notes: 'B4/4 B4/4 A4/2 G4/2 E4/4 B4/4 B4/4 A4/2 G4/2 E4/4 G4/2 A4/2 B4/4 D5/4 B4/4 B4/4 A4/4 F#4/8 E5/4 D5/4 B4/4 A4/4 G4/4 A4/4 B4/8 A4/4 G4/4 F#4/4 D#4/4 E4/12 r/4' },
+    // 2. John Henry: the steel-driving man's song, from the African American work-song tradition
+    { name: 'John Henry', bpm: 120, follow: true, chords: 'Em Em Am Em Em B Em Em',
+      notes: 'E4/2 G4/2 B4/4 B4/4 A4/2 G4/2 B4/4 B4/4 G4/8 A4/2 C5/2 E5/4 E5/4 D5/2 C5/2 B4/12 r/4 E5/4 D5/4 B4/4 G4/4 A4/4 B4/4 F#4/8 G4/4 A4/2 G4/2 E4/4 D4/4 E4/12 r/4' },
+    // 3. Streets of Laredo: the dying cowboy
+    { name: 'Streets of Laredo', bpm: 104, follow: true, chords: 'D A A D D A A D',
+      notes: 'A4/2 D5/2 D5/4 D5/2 E5/2 F#5/4 E5/4 D5/4 C#5/8 A4/2 C#5/2 E5/4 E5/2 F#5/2 G5/4 F#5/12 r/4 A5/4 F#5/4 D5/4 F#5/4 E5/4 C#5/4 A4/8 B4/4 C#5/4 E5/4 C#5/4 D5/12 r/4' },
+    // 4. Omie Wise: an 1808 drowning in the Deep River, North Carolina
+    { name: 'Omie Wise', bpm: 124, follow: true, chords: 'Am G Am Em Am G Am Am',
+      notes: 'E4/2 A4/2 A4/4 C5/4 B4/2 A4/2 G4/4 E4/4 G4/8 A4/2 C5/2 D5/4 E5/4 D5/2 C5/2 B4/12 r/4 E5/4 D5/2 C5/2 A4/4 C5/4 D5/4 B4/4 G4/8 A4/4 C5/2 B4/2 G4/4 E4/4 A4/12 r/4' },
+    // 5. The House Carpenter: the devil comes back for his old love
+    { name: 'The House Carpenter', bpm: 108, follow: true, chords: 'Em D Em D Em D Em Em',
+      notes: 'E4/4 B4/4 B4/4 A4/4 B4/4 D5/4 B4/4 A4/4 G4/4 A4/4 B4/4 G4/4 E4/4 D4/4 E4/8 B4/4 D5/4 E5/4 D5/4 B4/4 A4/4 G4/4 A4/4 B4/4 G4/4 E4/4 D4/4 E4/12 r/4' },
+    // 6. Down in the Willow Garden
+    { name: 'Down in the Willow Garden', bpm: 100, follow: true, chords: 'G G C D G C D G',
+      notes: 'D4/4 G4/4 G4/4 A4/4 B4/6 A4/2 G4/8 E4/4 G4/4 A4/4 B4/4 A4/12 r/4 D5/4 D5/4 B4/4 G4/4 E5/6 D5/2 B4/8 A4/4 B4/4 A4/4 F#4/4 G4/12 r/4' },
+    // 7. Tom Dooley: an 1866 North Carolina murder and hanging
+    { name: 'Tom Dooley', bpm: 112, follow: true, chords: 'Em Em D D Em Em D Em',
+      notes: 'B4/4 B4/2 B4/2 D5/4 E5/4 G5/4 E5/4 D5/8 A4/4 A4/2 A4/2 B4/4 D5/4 E5/12 r/4 B4/4 B4/2 B4/2 D5/4 E5/4 G5/4 E5/4 D5/4 B4/4 A4/4 B4/4 D5/4 B4/4 E4/12 r/4' },
+    // 8. Casey Jones: the 1909 song (first made up by Wallace Saunders, a roundhouse worker)
+    { name: 'Casey Jones', bpm: 136, follow: true, chords: 'G G D D D D D G',
+      notes: 'D5/4 B4/4 G4/4 B4/4 D5/6 E5/2 D5/8 C5/4 A4/4 F#4/4 A4/4 C5/12 r/4 C5/4 C5/4 B4/4 A4/4 A4/4 F#4/4 D4/8 A4/4 B4/4 C5/4 A4/4 B4/12 r/4' },
+    // 9. Sweet Betsy from Pike: the gold-rush trail song
+    { name: 'Sweet Betsy from Pike', bpm: 128, follow: true, chords: 'G G C D G C D G',
+      notes: 'D4/4 G4/4 G4/4 G4/4 A4/4 B4/4 G4/8 C5/4 C5/4 B4/4 A4/4 A4/12 r/4 B4/4 D5/4 D5/4 D5/4 E5/4 D5/4 B4/8 A4/4 B4/4 A4/4 F#4/4 G4/12 r/4' },
+    // 10. O Death: Death and a dying man bargaining
+    { name: 'O Death', bpm: 96, follow: true, chords: 'Am Am G Am Am G Am Am',
+      notes: 'A4/4 C5/4 A4/8 A4/4 C5/4 A4/8 D5/2 E5/2 D5/4 C5/4 A4/4 C5/4 A4/4 G4/4 A4/4 E5/4 E5/4 D5/4 C5/4 D5/4 C5/4 A4/4 G4/4 A4/4 C5/4 D5/2 C5/2 A4/4 A4/12 r/4' },
   ],
-  menuTune: { name: 'Sighting', bpm: 84, chords: 'Am F Dm E Am F E Am',
-    notes: 'E5/8 C5/4 A4/4 F5/8 C5/8 D5/4 F5/4 A5/4 F5/4 E5/8 G#4/8 ' +
-      'E5/8 C5/4 A4/4 F5/4 E5/4 D5/4 C5/4 B4/4 G#4/4 B4/4 E5/4 A4/12 r/4' },
-  endingTune: { name: 'Last Legend', bpm: 104, chords: 'C G Am F C G F C',
-    notes: 'C5/4 E5/4 G5/4 E5/4 D5/4 G5/4 B5/8 A5/4 G5/4 E5/4 C5/4 F5/4 A5/4 C6/8 ' +
-      'C6/4 B5/4 G5/4 E5/4 D5/4 B4/4 G4/8 A4/4 C5/4 F5/4 E5/4 C5/16' },
+  // the title screen and menus: Poor Wayfaring Stranger, slow
+  menuTune: { name: 'Poor Wayfaring Stranger', bpm: 76, follow: true, chords: 'Dm Dm Gm Dm Dm Dm Gm Dm F C Dm A F C Gm Dm',
+    notes: 'A4/2 D5/6 D5/4 F5/4 E5/4 D5/4 C5/4 A4/4 D5/6 C5/2 A4/4 G4/4 A4/12 r/4 A4/2 D5/6 D5/4 F5/4 E5/4 D5/4 C5/4 A4/4 D5/6 C5/2 A4/4 G4/4 D5/12 r/4 ' +
+      'F5/4 F5/4 G5/4 A5/4 A5/4 G5/4 F5/4 E5/4 F5/6 E5/2 D5/4 C5/4 A4/12 r/4 F5/4 F5/4 G5/4 A5/4 A5/4 G5/4 F5/4 E5/4 D5/6 C5/2 A4/4 G4/4 D5/12 r/4' },
+  // the ending: O Death, slower
+  endingTune: { name: 'O Death (slow)', bpm: 72, follow: true, chords: 'Am Am G Am Am G Am Am',
+    notes: 'A4/4 C5/4 A4/8 A4/4 C5/4 A4/8 D5/2 E5/2 D5/4 C5/4 A4/4 C5/4 A4/4 G4/4 A4/4 E5/4 E5/4 D5/4 C5/4 D5/4 C5/4 A4/4 G4/4 A4/4 C5/4 D5/2 C5/2 A4/4 A4/12 r/4' },
 
   // ---------- projectiles ----------
   projectiles: {
@@ -137,6 +164,70 @@ window.GAME = {
     // John Henry: drives the hammer into the ground, a wave of broken rock along the floor
     rockburst: { speed: 300, y: 8, low: true, trip: true, dmg: 10, w: 22, h: 14, fx: 'trip', cool: 1.7, sfx: 'thud', hitSfx: 'crunch', word: 'ROCK BURST!',
       draw(g, p, s, t) { for (let i = 0; i < 5; i++) { const x = -s * i * 6, h = 10 - i * 1.6 + Math.sin(t * 30 + i) * 2; g.fillStyle = i % 2 ? '#6a625a' : '#8a827a'; g.beginPath(); g.moveTo(x - 5, 6); g.lineTo(x - 2, 6 - h); g.lineTo(x + 3, 6 - h * 0.7); g.lineTo(x + 5, 6); g.closePath(); g.fill(); } g.fillStyle = 'rgba(160,150,130,0.4)'; g.beginPath(); g.ellipse(-s * 10, 4, 18, 4, 0, 0, Math.PI * 2); g.fill(); } },
+    // Skunk Ape: a belch of swamp gas that catches fire in midair
+    swampgas: { speed: 260, y: 96, fire: true, dmg: 9, w: 18, h: 14, fx: 'knock', cool: 1.7, sfx: 'fart', hitSfx: 'fire', word: 'SWAMP GAS!',
+      draw(g, p, s, t) { const lit = t > 0.25; for (let i = 0; i < 5; i++) { const r = 5 + i * 1.6; g.fillStyle = lit ? `rgba(255,${120 + i * 20},30,${0.7 - i * 0.1})` : `rgba(120,160,60,${0.6 - i * 0.1})`; g.beginPath(); g.arc(-s * i * 4 + Math.sin(t * 20 + i) * 2, Math.cos(t * 17 + i) * 2, r, 0, Math.PI * 2); g.fill(); } } },
+    // Skunk Ape: hurls a live alligator
+    gator: { speed: 300, vy: -260, grav: 700, dmg: 12, w: 30, h: 10, fx: 'knock', launch: [240, -280], life: 2, cool: 2.0, sfx: 'whoosh', hitSfx: 'chomp', word: 'GATOR TOSS!',
+      draw(g, p, s, t) { g.scale(s, 1); g.rotate(Math.sin(t * 9) * 0.15); g.fillStyle = '#3a4a2a'; g.beginPath(); g.moveTo(-26, 2); g.quadraticCurveTo(-10, -6, 8, -4); g.lineTo(22, -2); g.lineTo(24, 1); g.lineTo(8, 3); g.quadraticCurveTo(-10, 5, -26, 2); g.fill();
+        g.fillStyle = '#2a3a1e'; for (let i = 0; i < 6; i++) g.fillRect(-20 + i * 5, -5, 2, 2); g.fillStyle = '#e8e0c8'; for (let i = 0; i < 4; i++) g.fillRect(10 + i * 3, 0, 1, 1.6); g.fillStyle = '#c8a020'; g.fillRect(9, -4, 1.6, 1.2);
+        g.fillStyle = '#3a4a2a'; for (const x of [-14, 2]) { g.fillRect(x, 3, 2, 4 + Math.sin(t * 20 + x) * 2); } } },
+    // Jackalope: unscrews its antlers and flings them like boomerangs
+    antlers: { speed: 320, y: 70, boomerang: true, turn: 0.5, dmg: 7, w: 14, h: 12, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'punch', word: 'SCREW-ON ANTLERS!',
+      draw(g, p, s, t) { g.rotate(t * 14); g.strokeStyle = '#e8dcc0'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(-3, -2, -1, -10); g.moveTo(-1.8, -2); g.lineTo(5, -6); g.moveTo(-2, -6); g.lineTo(-8, -9); g.stroke(); } },
+    // Jackalope: a tossed whiskey bottle, and the foe staggers
+    whiskey: { speed: 280, vy: -300, grav: 820, dmg: 6, w: 6, h: 12, fx: 'daze', life: 1.6, cool: 1.7, sfx: 'whoosh', hitSfx: 'shatter', word: 'WHISKEY LURE!',
+      draw(g, p, s, t) { g.rotate(t * 10); g.fillStyle = 'rgba(120,70,20,0.9)'; g.fillRect(-3, -4, 6, 10); g.fillRect(-1.2, -9, 2.4, 5); g.fillStyle = '#e8dcc0'; g.fillRect(-3, 0, 6, 3); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-2, -3, 1, 8); } },
+    // Van Meter Visitor: catches the doctor's five bullets and fires them back
+    fiveshots: { speed: 600, y: 84, burst: { n: 5, gap: 0.08, jitter: 14 }, dmg: 2.4, w: 5, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch', word: 'FIVE SHOTS BACK!', life: 0.8,
+      draw(g, p, s, t) { RIG.line(g, -s * 9, 0, 0, 0, 'rgba(255,250,200,0.5)', 1.2); RIG.ball(g, 0, 0, 1.8, '#b8a070'); } },
+    // Loveland Frogman: a shower of sparks off the wand
+    sparks: { speed: 380, y: 86, burst: { n: 4, gap: 0.07, jitter: 16 }, dmg: 2.6, w: 8, h: 8, fx: 'stun', cool: 1.5, sfx: 'pew', hitSfx: 'punch', word: 'SPARK WAND!', life: 0.9,
+      draw(g, p, s, t) { for (let i = 0; i < 5; i++) { const a = t * 30 + i * 1.3; g.fillStyle = i % 2 ? '#fff4a0' : '#a0d8ff'; g.fillRect(Math.cos(a) * 4 - s * i * 3, Math.sin(a) * 4, 1.6, 1.6); } } },
+    // Davy Crockett: Old Betsy, a long-range rifle shot
+    betsy: { speed: 720, y: 96, dmg: 9, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: 'OLD BETSY!', life: 1.2,
+      draw(g, p, s, t) { RIG.line(g, -s * 16, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
+    // Johnny Appleseed: rapid-fire hard little cider apples
+    apples: { speed: 380, y: 88, burst: { n: 4, gap: 0.11, jitter: 18 }, dmg: 2.8, w: 7, h: 7, fx: 'stun', cool: 1.6, sfx: 'whoosh', hitSfx: 'thud', word: 'APPLE BARRAGE!', life: 1,
+      draw(g, p, s, t) { g.rotate(t * 9); RIG.ball(g, 0, 0, 3.6, '#a8241a'); RIG.ball(g, -1, -1, 1.2, 'rgba(255,200,180,0.5)'); RIG.line(g, 0, -3.4, 0.6, -5.4, '#4a2a10', 0.8); } },
+    // Kit Carson: a steel beaver trap skidded along the floor that snaps the foe's ankle
+    beavertrap: { speed: 220, y: 4, low: true, trip: true, dmg: 9, w: 16, h: 8, fx: 'slow', cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'SNAP!',
+      draw(g, p, s, t) { g.strokeStyle = '#6a6a70'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#4a4a50'; for (let i = -7; i <= 7; i += 2) g.fillRect(i, -3, 1, 2); RIG.line(g, -9, 0, -s * 20, 1, '#5a5a60', 0.8); } },
+    // Kit Carson: a long, steady rifle shot
+    trapperrifle: { speed: 680, y: 92, dmg: 8, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: "TRAPPER'S RIFLE!", life: 1.2,
+      draw(g, p, s, t) { RIG.line(g, -s * 14, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
+    // Casey Jones: the whippoorwill whistle, so shrill it stuns
+    whistle: { speed: 340, y: 100, dmg: 6, w: 20, h: 26, fx: 'stun', cool: 1.6, sfx: 'horn', hitSfx: 'punch', word: 'WHIPPOORWILL!',
+      draw(g, p, s, t) { for (let i = 0; i < 3; i++) { g.strokeStyle = `rgba(230,240,255,${0.8 - i * 0.22})`; g.lineWidth = 2; g.beginPath(); g.arc(-s * i * 7, 0, 7 + i * 5, s > 0 ? -0.9 : Math.PI - 0.9, s > 0 ? 0.9 : Math.PI + 0.9); g.stroke(); } } },
+    // Casey Jones: a shovelful of burning coal from the firebox
+    coal: { speed: 300, vy: -220, grav: 640, spread: [-340, -220, -100], fire: true, dmg: 3.6, w: 7, h: 7, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'fire', word: 'HOT COAL!', life: 1.4,
+      draw(g, p, s, t) { RIG.ball(g, 0, 0, 3.4, '#1a1010'); g.fillStyle = Math.sin(t * 30) > 0 ? '#ff7020' : '#ffb040'; g.fillRect(-1.4, -1.4, 2.8, 2.8); } },
+    // the Cardiff Giant: breaks off a gypsum slab and hurls it
+    slab: { speed: 260, vy: -280, grav: 720, dmg: 12, w: 18, h: 14, fx: 'knock', launch: [240, -300], life: 2, cool: 1.9, sfx: 'whoosh', hitSfx: 'crunch', word: 'GYPSUM SLAB!',
+      draw(g, p, s, t) { g.rotate(t * 5 * s); g.fillStyle = '#c8bea8'; g.beginPath(); g.moveTo(-12, -8); g.lineTo(10, -10); g.lineTo(12, 6); g.lineTo(-10, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(80,70,56,0.35)'; g.fillRect(-8, -2, 16, 2); } },
+    // the Cardiff Giant: Barnum's obviously fake copy lumbers across for one swing
+    barnum: { speed: 150, y: 0, dmg: 13, w: 30, h: 120, fx: 'knock', launch: [260, -360], life: 3, cool: 2.6, sfx: 'thud', hitSfx: 'thud', word: "BARNUM'S COPY!",
+      draw(g, p, s, t) { const b = Math.sin(t * 6) * 3; g.save(); g.scale(s, 1); g.globalAlpha = 0.92;
+        g.fillStyle = '#e8e4dc'; g.fillRect(-10, -60 + b, 20, 42); g.fillRect(-9, -18, 7, 18 + b); g.fillRect(2, -18, 7, 18 - b); g.beginPath(); g.arc(0, -70 + b, 10, 0, Math.PI * 2); g.fill();
+        g.fillRect(-18, -56 + b, 8, 30); g.fillRect(10, -56 + b, 8, 30);
+        g.fillStyle = '#2a2a2a'; g.fillRect(2, -73 + b, 2, 2); g.fillRect(6, -73 + b, 2, 2); g.fillRect(2, -66 + b, 7, 1);
+        g.fillStyle = '#e8d070'; g.fillRect(-8, -48 + b, 14, 8); g.fillStyle = '#3a1a08'; g.font = '6px Anton, Impact, sans-serif'; g.fillText('10c', -6, -42 + b);
+        g.restore(); } },
+    // Paul Bunyan: Babe the Blue Ox stampedes across the arena
+    babe: { speed: 360, y: 0, dmg: 14, w: 50, h: 60, fx: 'knock', launch: [320, -380], life: 3, cool: 2.4, sfx: 'thud', hitSfx: 'big', word: 'BABE!',
+      draw(g, p, s, t) { const r = Math.sin(t * 18), B = '#4a6aa8', BD = '#2a4478'; g.save(); g.scale(s, 1);
+        for (const [x, a] of [[-24, r], [-16, -r], [14, r], [22, -r]]) { g.save(); g.translate(x, -22); g.rotate(a * 0.5); g.fillStyle = BD; g.fillRect(-2.6, 0, 5.2, 22); g.fillStyle = '#1a1410'; g.fillRect(-3, 19, 6, 3); g.restore(); }
+        g.fillStyle = B; g.beginPath(); g.ellipse(0, -32, 30, 15, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(30, -38, 11, 9, 0.3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#8aa0c8'; g.beginPath(); g.ellipse(39, -34, 5, 4, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#e8e0c8'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(26, -46); g.quadraticCurveTo(22, -56, 30, -60); g.moveTo(30, -46); g.quadraticCurveTo(36, -56, 44, -54); g.stroke();
+        g.fillStyle = '#d82018'; g.fillRect(32, -42, 2.4, 2); g.fillStyle = 'rgba(200,200,210,0.6)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(46 + i * 4, -36 + Math.sin(t * 30 + i), 2, 0, Math.PI * 2); g.fill(); }
+        g.restore(); } },
+    // Paul Bunyan: Timber! A whole pine comes down on the foe
+    timber: { sky: { count: 1, spread: 0, delay: 0.5, gap: 0, speed: 560 }, dmg: 15, w: 26, h: 40, fx: 'knock', cool: 2.2, sfx: 'creak', hitSfx: 'big', word: 'TIMBER!',
+      draw(g, p, s, t) { g.fillStyle = '#4a2a14'; g.fillRect(-4, -40, 8, 60); g.fillStyle = '#163020'; for (let i = 0; i < 5; i++) { const w = 6 + i * 4; g.beginPath(); g.moveTo(0, -60 + i * 9); g.lineTo(-w, -46 + i * 9); g.lineTo(w, -46 + i * 9); g.closePath(); g.fill(); } } },
+    // Paul Bunyan: Blue Snow, the blizzard that turned Babe blue, slows the foe
+    bluesnow: { speed: 220, y: 90, dmg: 6, w: 34, h: 60, fx: 'slow', cool: 2.0, sfx: 'whoosh', hitSfx: 'punch', word: 'BLUE SNOW!', life: 2,
+      draw(g, p, s, t) { for (let i = 0; i < 26; i++) { const x = ((i * 37 + t * 80 * s) % 40) - 20, y = ((i * 53 + t * 60) % 60) - 30; g.fillStyle = i % 3 ? 'rgba(140,170,255,0.9)' : 'rgba(220,230,255,0.9)'; g.fillRect(x, y, 2, 2); } } },
   },
 
   // ---------- victory poses (front view) ----------
@@ -173,6 +264,46 @@ window.GAME = {
       calamity: { fp: t => t < 0.6 ? { aR: [2.6, 0.4], aL: [0.3, 0.2] } : t < 1.4 ? { aR: [1.2, 0.2], aL: [0.3, 0.2], head: -0.1 } : { aR: [2.4, 2.3], aL: [0.3, 0.2] },
         fx(f, t) { if (once(f, 'c', t, 0.6)) SFX.slash(); if (once(f, 's', t, 1.0)) { const h = fj(f, 'head'); FX.puff(h[0] + 6, h[1] + 4, 'rgba(200,190,150,0.7)', 2, 1); } if (once(f, 'h', t, 1.5)) bubble(f, "MA'AM'S FINE.", 'white'); },
         draw(g, f, t) { if (t > 0.5 && t < 1.0) { const h = fj(f, 'handR'); g.strokeStyle = '#3a2410'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(h[0], h[1]); g.bezierCurveTo(h[0] + 30, h[1] - 30, h[0] + 50, h[1] + 10, h[0] + 70, h[1] - 6); g.stroke(); } } },
+      // licks its fangs and hisses
+      chupa: { fp: t => ({ aR: [0.7, 1.4], aL: [0.7, 1.4], head: 0.15, jaw: Math.sin(t * 8) > 0 ? 0.6 : 0, squat: 0.3 }),
+        fx(f, t) { if (once(f, 'h', t, 0.6)) { SFX.hiss(); bubble(f, 'HSSSSSS...', 'blood'); } } },
+      // scratches his armpit, sniffs, grins; the flies circle
+      skunkape: { fp: t => ({ aR: [2.6, 2.6], aL: [0.3, 0.4], head: t > 1.2 ? -0.1 : 0.2, sway: Math.sin(t * 10) * 0.03 }),
+        fx(f, t) { if (once(f, 's', t, 1.2)) { SFX.sniff(); bubble(f, '*SNIFF*', 'white'); } if (Math.random() < 0.2) { const h = fj(f, 'head'); FX.puff(h[0] + rnd(-20, 20), h[1] + rnd(0, 40), 'rgba(120,150,60,0.25)', 1, 2); } } },
+      // thumps a hind foot and strikes a postcard pose
+      jackalope: { fp: t => ({ aR: [2.4, 0.4], aL: [0.4, 0.4], liftR: t < 1.2 ? Math.max(0, Math.sin(t * 22)) * 4 : 0, head: -0.05 }),
+        fx(f, t) { if (once(f, 'p', t, 1.3)) { SFX.thud(); bubble(f, 'GREETINGS FROM DOUGLAS'); } } },
+      // takes a bite out of a car fender
+      lizard: { fp: t => ({ aR: [1.4, 1.2], aL: [1.4, 1.2], head: 0.25, jaw: t > 0.6 && t < 2 ? Math.abs(Math.sin(t * 9)) : 0 }),
+        fx(f, t) { if (once(f, 'c', t, 0.8)) { SFX.crunch(); bubble(f, '*CRUNCH*', 'white'); } },
+        draw(g, f, t) { const h = fj(f, 'handR'); g.fillStyle = '#7a1a1a'; g.beginPath(); g.moveTo(h[0] - 14, h[1] - 6); g.quadraticCurveTo(h[0], h[1] - 14, h[0] + 14, h[1] - 6); g.lineTo(h[0] + 14, h[1] + 2); g.lineTo(h[0] - 14, h[1] + 2); g.fill(); g.fillStyle = '#c8ccd4'; g.fillRect(h[0] - 14, h[1], 28, 2); if (t > 0.8) { g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(h[0] + 4, h[1] - 9, 5, 0, PI * 2); g.fill(); } } },
+      // bleats and stamps a hoof
+      popelick: { fp: t => ({ aR: [0.6, 0.6], aL: [0.6, 0.6], head: -0.3, jaw: t > 0.5 && t < 1.5 ? 1 : 0, liftL: Math.max(0, Math.sin(t * 8)) * 5 }),
+        fx(f, t) { if (once(f, 'b', t, 0.5)) { SFX.yelp(); bubble(f, 'BAAAAAH!', 'blood'); } } },
+      // the horn flashes like a searchlight sweeping the town
+      vanmeter: { fp: t => ({ aR: [2.0, 0.2], aL: [2.0, 0.2], head: -0.1 + Math.sin(t * 1.6) * 0.3 }),
+        draw(g, f, t) { const h = fj(f, 'head'), a = -PI / 2 + Math.sin(t * 1.6) * 0.9; g.fillStyle = 'rgba(255,250,200,0.22)'; g.beginPath(); g.moveTo(h[0], h[1] - 30); g.lineTo(h[0] + Math.cos(a - 0.15) * 300, h[1] - 30 + Math.sin(a - 0.15) * 300); g.lineTo(h[0] + Math.cos(a + 0.15) * 300, h[1] - 30 + Math.sin(a + 0.15) * 300); g.closePath(); g.fill(); } },
+      // raises the wand, a shower of sparks
+      frogman: { fp: t => ({ aR: [3.0, 0.1], aL: [0.4, 0.3], head: -0.2, jaw: t > 1 ? 0.5 : 0 }),
+        fx(f, t) { if (Math.random() < 0.6) { const h = fj(f, 'handR'); FX.spark(h[0], h[1] - 10, Math.random() < 0.5 ? '#fff4a0' : '#a0d8ff', 2); } if (once(f, 'r', t, 1)) { SFX.chirp(); bubble(f, 'RIBBIT.', 'white'); } } },
+      // tips his coonskin cap, grins
+      crockett: { fp: t => ({ aR: t > 0.6 && t < 1.8 ? [2.5, 2.2] : [0.4, 0.3], aL: [0.4, 0.3], head: t > 0.6 && t < 1.8 ? 0.2 : 0 }),
+        fx(f, t) { if (once(f, 'g', t, 1.0)) bubble(f, 'BE SURE YOU ARE RIGHT.'); } },
+      // takes a bite of an apple, plants the core
+      appleseed: { fp: t => ({ aR: t < 1.4 ? [2.1, 2.0] : [0.8, 0.2], aL: [0.4, 0.3], head: t < 1.4 ? 0.1 : 0.4, jaw: t > 0.5 && t < 1.2 ? Math.abs(Math.sin(t * 10)) * 0.5 : 0 }),
+        fx(f, t) { if (once(f, 'b', t, 0.6)) SFX.crunch(); if (once(f, 'p', t, 1.7)) { const h = fj(f, 'handR'); FX.dust(h[0], FLOOR, 6); bubble(f, 'GROW.', 'white'); } },
+        draw(g, f, t) { if (t < 1.6) { const h = fj(f, 'handR'); R.ball(g, h[0], h[1] - 3, 4, '#a8241a'); if (t > 0.6) { g.fillStyle = '#f0e8c8'; g.fillRect(h[0] - 2, h[1] - 7, 3, 4); } } } },
+      // strikes the pose from his own dime-novel cover
+      carson: { fp: t => ({ aR: [2.2, 0.6], aL: [1.2, 1.0], head: -0.15, sway: 0.06 }),
+        fx(f, t) { if (once(f, 'd', t, 0.8)) bubble(f, 'AS SEEN IN 100 DIME NOVELS'); } },
+      // checks his pocket watch, nods, two whistle toots
+      casey: { fp: t => ({ aR: [1.4, 1.8], aL: [0.4, 0.3], head: t < 1.2 ? 0.35 : t < 1.6 ? 0.1 : 0 }),
+        fx(f, t) { if (once(f, 'w1', t, 1.6)) SFX.horn(); if (once(f, 'w2', t, 2.0)) { SFX.horn(); bubble(f, 'ON THE ADVERTISED.'); } },
+        draw(g, f, t) { if (t < 1.6) { const h = fj(f, 'handR'); R.ball(g, h[0], h[1] - 2, 3.4, '#d8b048'); R.ball(g, h[0], h[1] - 2, 2.4, '#f0e8d0'); } } },
+      // stands still as stone, as found
+      cardiff: { fp: t => ({ aR: [0.1, 0], aL: [0.1, 0], head: 0 }), fx(f, t) { if (once(f, 'c', t, 1)) bubble(f, 'GENUINE PETRIFIED MAN', 'white'); } },
+      // shoulders his axe
+      bunyan: { fp: t => ({ aR: [2.7, 1.2], aL: [0.4, 0.3], head: -0.05 }), fx(f, t) { if (once(f, 'b', t, 0.9)) { SFX.thud(); bubble(f, 'TIMBER.', 'white'); } } },
     };
   },
 };
