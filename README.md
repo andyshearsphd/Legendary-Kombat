@@ -1,28 +1,35 @@
 # Legendary Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.16.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.17.0 in `engine/`), with this game's content in `js/`.
 
 The title screen is a night forest seen through a trail camera (timestamp and REC light in the corner, eyes blinking in the trees), with Bigfoot and Mothman squaring off. Left alone for 20 seconds it plays a CPU vs CPU demo fight. DIFFICULTY sets EASY, NORMAL or HARD, and ABOUT says what the game is and why it exists. The announcer talks like a late-night paranormal call-in show over a crackling radio: FINISH IT!, CONFIRMED SIGHTING (flawless), NEXT SIGHTING, DOPPELGANGER (mirror match) and PACK HUNT (endurance). The music is public-domain American folk.
 
 ## Progress
 
-**Phases 1 to 3 are built:** 19 fighters, 2 bosses, 15 arenas (4 with stage-fatality pits), 32 fatalities plus the bosses' own, victory poses for everyone, and 12 public-domain folk tunes. The ladder (YOUR DESTINY: "20 FIGHTS TO THE RED RIVER") is 15 random opponents, a mirror match, two endurance rounds, the Cardiff Giant and Paul Bunyan.
+**The full roster is built:** all 24 fighters, 2 bosses, 19 arenas (6 with stage-fatality pits), 41 fatalities plus the bosses' own, victory poses for everyone, and 12 public-domain folk tunes. The ladder (YOUR DESTINY: "20 FIGHTS TO THE RED RIVER") is 15 random opponents, a mirror match, two endurance rounds, the Cardiff Giant and Paul Bunyan.
 
 Everything has a darker, more gothic finish than phase 1: a cold violet cast and deeper shadows on every arena, mist along the floor, bats crossing the sky, and a crescent moon on the title screen. Side-profile faces show one eye (engine 1.16 `oneEye`).
 
-### Fighters (19 of 24, plus 2 bosses)
+### Fighters (24 of 24, plus 2 bosses)
+
+Five of them use new engine bodies (engine 1.17): the Beast of Busco, Champ and the Hodag walk on all fours and rear up to attack, the Flatwoods Monster floats with no legs under its skirt, and the Fresno Nightcrawler has no arms, so both buttons kick.
 
 The select screen is alphabetical.
 
 | Fighter | From | Specials | Fatalities |
 | --- | --- | --- | --- |
 | Annie Oakley | Darke County, Ohio | Riddled Card, Jig Kick, Clay Pigeons | Mirror Shot |
+| Beast of Busco | Fulk Lake, Churubusco, Indiana | Snapper, Shell Spin, Dam Break | Turtle Soup, Miss Turtle Days |
 | Bigfoot | Bluff Creek, California | Equipment Toss, Footprint Stomp, Ape Canyon Rocks | Hide and Seek, Bigfoot Daze |
 | Calamity Jane | Deadwood, Dakota Territory | Six-Gun, Saloon Chair, Bullwhip | Mount Moriah |
 | Casey Jones | Canton, Mississippi | Whippoorwill Whistle, Cannonball Rush, Hot Coal Shovel | Coupling |
+| Champ | Lake Champlain, Vermont and New York | Bulwagga Bay Surge, Neck Whip, Hump Dive | The 1977 Photo, Sighting Board |
 | Chupacabra | Moca, Puerto Rico | Spine Volley, Mangy Mutt Rush, Three Holes | Juice Box, Mange |
 | Davy Crockett | Tennessee | Old Betsy, Bowie Knife, Bear Hug | Go to Texas |
 | Dogman | Northern Michigan | Howl, Mauling, Fetch | Chew Toy |
+| Flatwoods Monster | Braxton County, West Virginia | Noxious Mist, Meteor Drop, Hiss | Abduction, Under the Skirt |
+| Fresno Nightcrawler | Fresno, California | Security Cam Shuffle, Stilt Kick, Baby Nightcrawler | Wear Them |
+| Hodag | Rhinelander, Wisconsin | Spike Volley, Nostril Smoke, Tail Spears | White Bulldog Sunday, Dynamite |
 | Jackalope | Douglas, Wyoming | Screw-On Antlers, Antler Charge, Whiskey Lure | Mounted, Wish You Were Here |
 | Jersey Devil | Pine Barrens, New Jersey | Leeds Screech, Rooftop Hoofprints, Tail Thrash | Thirteenth Child, Up the Chimney |
 | John Henry | Big Bend Tunnel, West Virginia | Ten-Pound Hammer, Steel Driver, Rock Burst | Blasting Charge, Hammer Ring |
@@ -41,9 +48,9 @@ The select screen is alphabetical.
 | Cardiff Giant (sub-boss) | Newell's Farm 1869 | Gypsum Slab, Petrified Stomp, Barnum's Copy | Exhibit | Souvenirs |
 | Paul Bunyan (final boss) | Red River Sawmill | Babe Charge, Timber!, Blue Snow | Log Split | Red River |
 
-Still to come (they need new engine bodies): Beast of Busco, Champ, Hodag, Flatwoods Monster and the Fresno Nightcrawler. Also the third fatality for most fighters, the secret Kraken boss, and arenas for Leeds Point, Fulk Lake, Bulwagga Bay, Flatwoods Hill, the Oneida County Fair, the Wild West Show and Pecos River Canyon.
+Still to come: the third fatality for most fighters, the secret Kraken boss, and arenas for Leeds Point, the Wild West Show and Pecos River Canyon. Body ideas on hold are in the project doc `claude/legendary-kombat-future-bodies.md`.
 
-### Arenas (15)
+### Arenas (19)
 
 | Arena | Real place | Pit | Tune |
 | --- | --- | --- | --- |
@@ -60,6 +67,10 @@ Still to come (they need new engine bodies): Beast of Busco, Champ, Hodag, Flatw
 | Pope Lick Creek | Louisville, Kentucky (woods and creek only) | No | The House Carpenter |
 | Taos Plaza | Taos, New Mexico | No | Streets of Laredo |
 | Canton Roundhouse | Canton, Mississippi | No | Casey Jones |
+| Fulk Lake | Churubusco, Indiana | Yes: the lake | Down in the Willow Garden |
+| Bulwagga Bay | Port Henry, New York | Yes: Lake Champlain | The House Carpenter |
+| Flatwoods Hill 1952 | Braxton County, West Virginia | No | O Death |
+| Oneida County Fair 1896 | Rhinelander, Wisconsin | No | Sweet Betsy from Pike |
 | Newell's Farm 1869 (boss) | Cardiff, New York | No | Tom Dooley |
 | Red River Sawmill (boss) | The Red River Lumber Company | Yes: the saw | O Death |
 
@@ -72,9 +83,9 @@ Twelve traditional American folk tunes, all public domain, written into the engi
 ## Files
 
 - `js/parts.js`: drawing parts shared by the roster (hats, fringe, held props, ape heads).
-- `js/fighters.js`, `js/fighters2.js`: the roster (bodies, heads, moves). `js/bosses.js`: the Cardiff Giant and Paul Bunyan.
+- `js/fighters.js`, `js/fighters2.js`, `js/fighters3.js` (the new-body fighters): the roster (bodies, heads, moves). `js/bosses.js`: the Cardiff Giant and Paul Bunyan.
 - `js/stages.js`, `js/stages2.js`: the arenas, the scenes under the pits, and the gothic finish.
-- `js/fatalities.js`, `js/fatalities2.js`: fatality scripts, stage fatalities, and the bosses' fatalities and death scenes.
+- `js/fatalities.js`, `js/fatalities2.js`, `js/fatalities3.js`: fatality scripts, stage fatalities, and the bosses' fatalities and death scenes.
 - `js/config.js`: titles, announcer, music, projectiles, victory poses and engine options.
 - `voice/`: announcer clips, built by `tools/make_voice.py`. `icons/`: home screen icons, drawn by `tools/make_icon.py`.
 - `engine/`: pinned copy of the Kombat Engine. Don't edit it here.

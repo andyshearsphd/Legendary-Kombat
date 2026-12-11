@@ -13,7 +13,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 
 ## Layout
 
-- `js/parts.js` (shared drawing parts), `js/fighters.js` + `js/fighters2.js` (roster), `js/bosses.js`, `js/stages.js` + `js/stages2.js` (arenas, gothic finish), `js/fatalities.js` + `js/fatalities2.js`, `js/config.js`. `extras/original-tunes.html` keeps the phase 1 original tunes.
+- `js/parts.js` (shared drawing parts), `js/fighters.js` + `js/fighters2.js` + `js/fighters3.js` (roster; fighters3 holds the four-legged, floating and legs-only bodies), `js/bosses.js`, `js/stages.js` + `js/stages2.js` (arenas, gothic finish), `js/fatalities.js` + `js/fatalities2.js` + `js/fatalities3.js`, `js/config.js`. `extras/original-tunes.html` keeps the phase 1 original tunes.
 - `engine/` is a pinned copy of Kombat Engine (version in `engine/VERSION`). Never edit it here. Change the engine in `andyshearsphd/kombat-engine`, then copy a release in with that repo's `tools/sync.sh <path to this repo>`, test, commit, and update the engine README's "Games on this engine" table.
 - `voice/` holds the announcer clips. `python3 tools/make_voice.py` rebuilds them all; `tools/make_voice.py "line" "line wins"` rebuilds only the named clips. Needs espeak-ng and ffmpeg. Rerun after adding a fighter.
 - `tools/make_icon.py icons/icon-512.png <port>` draws the home screen icon from a served copy of the game (then scale it down to 192 and 180).
@@ -34,7 +34,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 
 - All-American roster (Puerto Rico counts). The Kraken is the one outsider, as a secret boss.
 - Left out on purpose: Indigenous sacred beings (Wendigo, Skinwalker, Thunderbird, Ogopogo); the Silver Bridge collapse; the Pope Lick trestle, trains, luring and falls; the Alamo.
-- Never name real private witnesses (Fresno, Lizard Man, Loveland sightings).
+- Never name real private witnesses (Fresno, Lizard Man, Loveland sightings, the 1977 Champ photographer). Champ's photo fatality is THE 1977 PHOTO for that reason.
 - John Henry's satire aims at the machine and the bosses, never at him. Kit Carson's roasts the dime-novel myth, never the Navajo campaign or Native people. No Casey Jones fatality re-stages his real 1900 wreck.
 - The robot announcer voice is for the announcer only.
 - The look is gothic: every arena gets the shared dark finish in `js/stages.js`. Side-profile faces show one eye (`GAME.oneEye`).

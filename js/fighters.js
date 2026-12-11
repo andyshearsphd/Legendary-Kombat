@@ -345,7 +345,7 @@ const ROSTER = (() => {
   const PORTRAIT = { bigfoot: [0.4, 0.95, 0.9], mothman: [0.45, 1.0, 0.95], jersey: [0.4, 0.95, 0.95], dogman: [0.4, 0.95, 0.95] };
 
   // phases 2 and 3 (js/fighters2.js) join the select screen in alphabetical order; the bosses come from js/bosses.js
-  const FIGHTERS = [annie, bigfoot, calamity, dogman, jersey, henry, mothman, pecos].concat(MORE.list).sort((a, b) => a.name.localeCompare(b.name));
-  Object.assign(FRONT, MORE.FRONT, BOSSDEFS.FRONT); Object.assign(PORTRAIT, MORE.PORTRAIT, BOSSDEFS.PORTRAIT);
+  const FIGHTERS = [annie, bigfoot, calamity, dogman, jersey, henry, mothman, pecos].concat(MORE.list, MORE3.list).sort((a, b) => a.name.localeCompare(b.name));
+  Object.assign(FRONT, MORE.FRONT, MORE3.FRONT, BOSSDEFS.FRONT); Object.assign(PORTRAIT, MORE.PORTRAIT, MORE3.PORTRAIT, BOSSDEFS.PORTRAIT);
   return KIT.roster(FIGHTERS, BOSSDEFS.list, { front: FRONT, portrait: PORTRAIT });
 })();

@@ -202,6 +202,92 @@ const MORESTAGES = (() => {
     F.fillStyle = '#050302'; F.fillRect(AWX / 2 - 80, FY - 1, 160, 7); F.fillStyle = '#9aa0a8'; for (let x = AWX / 2 - 70; x < AWX / 2 + 70; x += 8) { F.beginPath(); F.moveTo(x, FY + 2); F.lineTo(x + 4, FY - 3); F.lineTo(x + 8, FY + 2); F.fill(); }
   }
 
+  // ---------- FULK LAKE: Churubusco, Indiana. The lakeshore, Turtle Days banners, a Hoosier crowd. Pit: the lake ----------
+  function fulk(B, F) {
+    vg(B, 0, 0, BW, H, ['#060610', '#0e1018', '#141a18', '#161c14']);
+    setSeed(221); stars(B, 80, 60); moon(B, 920, 36, 14, '#e8e0c8');
+    treeline(B, 128, 40, '#0e140e', 24, 50);
+    water(B, 132, 40, '#101c1e', '#0a1214');
+    // a farm pump and pipe at the water's edge, from the 1949 hunt
+    B.fillStyle = '#3a3a40'; B.fillRect(1040, 140, 30, 30); B.fillStyle = '#2a2a30'; B.fillRect(1000, 160, 120, 5); B.fillRect(1060, 120, 4, 22);
+    sign(B, 260, 112, 240, 22, 'TURTLE DAYS', '#c8a030', '#3a1a08', 14);
+    for (const x of [262, 498]) { B.fillStyle = '#3a3a3a'; B.fillRect(x - 2, 112, 3, 60); }
+    // the crowd on the bank: lawn chairs and ball caps
+    for (let i = 0; i < 16; i++) { const x = 40 + i * 70 + rr(-10, 10), y = 186; B.fillStyle = ['#2a2a4a', '#4a2a2a', '#2a4a2a', '#4a4a2a'][i % 4]; B.fillRect(x - 6, y - 26, 12, 26); B.fillStyle = '#c8a088'; B.beginPath(); B.arc(x, y - 30, 4.6, 0, PI * 2); B.fill(); B.fillStyle = ['#a81c1c', '#1c3aa8', '#e8e8e8', '#2a2a2a'][i % 4]; B.fillRect(x - 5, y - 35, 10, 3); B.fillRect(x, y - 34, 7, 2); }
+    fog(B, 140, 40, 'rgba(100,110,110,0.32)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a3022', '#1a140c', { rows: 8 });
+    // the lake at the back edge of the dock
+    F.fillStyle = '#0c1416'; F.fillRect(AWX / 2 - 90, FY - 2, 180, 8); F.fillStyle = 'rgba(160,190,190,0.25)'; for (let i = 0; i < 8; i++) F.fillRect(AWX / 2 - 80 + i * 20, FY, 10, 1);
+  }
+
+  // ---------- BULWAGGA BAY: Port Henry, New York, on Lake Champlain. The shore, the sightings billboard, tourists. Pit: the lake ----------
+  function bulwagga(B, F) {
+    vg(B, 0, 0, BW, H, ['#04060c', '#0a1018', '#0e1618', '#121812']);
+    setSeed(231); stars(B, 80, 60); clouds(B, 20, 70, 10, 'rgba(12,14,20,0.7)', 'rgba(150,160,170,0.16)', 1);
+    // the Adirondacks across the water, the lake
+    B.fillStyle = '#0c1014'; B.beginPath(); B.moveTo(0, 110); B.lineTo(240, 80); B.lineTo(520, 104); B.lineTo(820, 70); B.lineTo(BW, 100); B.lineTo(BW, 130); B.lineTo(0, 130); B.fill();
+    water(B, 128, 50, '#0c161c', '#060c10');
+    // humps on the water, far out
+    for (const [x, r] of [[700, 7], [722, 9], [744, 6]]) { B.fillStyle = '#0a1210'; B.beginPath(); B.ellipse(x, 140, r, r * 0.6, 0, PI, 0); B.fill(); }
+    // the sightings billboard, its list of names left blank
+    const bx = 220; B.fillStyle = '#2a2a2e'; B.fillRect(bx + 10, 120, 4, 66); B.fillRect(bx + 200, 120, 4, 66);
+    sign(B, bx, 60, 214, 22, 'CHAMP SIGHTINGS', '#e8e4d8', '#1a3a4a', 13); B.fillStyle = '#d8d4c8'; B.fillRect(bx, 82, 214, 40);
+    B.fillStyle = 'rgba(30,40,50,0.6)'; for (let i = 0; i < 6; i++) B.fillRect(bx + 10, 88 + i * 6, 120 + (i * 37) % 70, 2);
+    // tourists with cameras on the shore
+    for (let i = 0; i < 6; i++) { const x = 820 + i * 60, y = 186; B.fillStyle = '#16141a'; B.fillRect(x - 5, y - 28, 10, 28); B.beginPath(); B.arc(x, y - 32, 4.6, 0, PI * 2); B.fill(); B.fillStyle = '#3a3a3e'; B.fillRect(x - 10, y - 32, 6, 4); }
+    fog(B, 130, 50, 'rgba(110,120,130,0.3)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a3a34', '#1a1a16', { rows: 8 });
+    setSeed(232); for (let i = 0; i < 120; i++) { F.fillStyle = shade('#6a6a64', rr(-0.3, 0.1)); F.beginPath(); F.ellipse(rr(0, AWX), rr(FY + 2, H), rr(1.5, 4), rr(1, 2.4), 0, 0, PI * 2); F.fill(); }
+    F.fillStyle = '#0a1216'; F.fillRect(AWX / 2 - 90, FY - 2, 180, 8);
+  }
+
+  // ---------- FLATWOODS HILL: Braxton County, West Virginia, 1952. Night, glowing mist, a farm fence, the burning light on the hill ----------
+  function flatwoods(B, F) {
+    vg(B, 0, 0, BW, H, ['#040408', '#0a0a12', '#0e1012', '#10120e']);
+    setSeed(241); stars(B, 120, 90);
+    B.fillStyle = '#0c100c'; B.beginPath(); B.moveTo(0, 150); B.quadraticCurveTo(400, 70, 760, 110); B.quadraticCurveTo(1000, 130, BW, 120); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
+    for (let i = 0; i < 10; i++) tree(B, rr(0, BW), rr(120, 160), rr(30, 60), '#0a0e0a');
+    // the pulsing light on the hilltop where the "meteor" came down
+    glow(B, 620, 96, 60, 'rgba(255,110,60,0.45)', 1); B.fillStyle = 'rgba(255,170,100,0.9)'; B.beginPath(); B.arc(620, 96, 4, 0, PI * 2); B.fill();
+    // a split-rail farm fence
+    for (let x = 0; x < BW; x += 60) { B.strokeStyle = '#2a2018'; B.lineWidth = 3; B.beginPath(); B.moveTo(x, 186); B.lineTo(x, 160); B.stroke(); B.lineWidth = 2; B.beginPath(); B.moveTo(x, 166); B.lineTo(x + 62, 170); B.moveTo(x, 176); B.lineTo(x + 62, 179); B.stroke(); }
+    // the sickly mist the witnesses described, low and green
+    fog(B, 140, 60, 'rgba(110,160,110,0.32)'); fog(B, 170, 30, 'rgba(140,190,140,0.28)'); vignette(B, BW);
+    pfloor(F, 'plain', '#22281e', '#10140c', { rows: 8 });
+    setSeed(242); for (let i = 0; i < 160; i++) { F.fillStyle = 'rgba(70,100,50,0.5)'; const x = rr(0, AWX), y = rr(FY, H); F.fillRect(x, y - 4, 1, 4); }
+  }
+
+  // ---------- ONEIDA COUNTY FAIR 1896: Rhinelander, Wisconsin. The midway, a dark exhibit tent, crowds paying to see the Hodag ----------
+  function oneida(B, F) {
+    vg(B, 0, 0, BW, H, ['#080610', '#140e1a', '#1c1418', '#1e1812']);
+    setSeed(251); stars(B, 70, 50);
+    treeline(B, 120, 40, '#0e120e', 26, 56);
+    // strings of lanterns over the midway
+    for (let k = 0; k < 2; k++) { B.strokeStyle = 'rgba(40,30,20,0.9)'; B.lineWidth = 1; B.beginPath(); for (let x = 0; x <= BW; x += 20) B.lineTo(x, 50 + k * 18 + Math.sin(x / BW * PI * 4) * 10); B.stroke(); for (let x = 10; x < BW; x += 40) glow(B, x, 52 + k * 18 + Math.sin(x / BW * PI * 4) * 10, 6, k ? 'rgba(255,120,80,0.8)' : 'rgba(255,210,120,0.8)', 1); }
+    // the exhibit tent, dark inside, a barker's sign
+    const tx = 640; B.fillStyle = '#5a2a22'; B.beginPath(); B.moveTo(tx - 180, 186); B.lineTo(tx - 150, 116); B.lineTo(tx, 80); B.lineTo(tx + 150, 116); B.lineTo(tx + 180, 186); B.fill();
+    B.fillStyle = 'rgba(255,220,180,0.15)'; for (let i = -3; i <= 3; i++) { B.beginPath(); B.moveTo(tx, 80); B.lineTo(tx + i * 52, 186); B.lineTo(tx + i * 52 + 14, 186); B.fill(); }
+    B.fillStyle = '#050304'; B.beginPath(); B.moveTo(tx - 30, 186); B.lineTo(tx, 130); B.lineTo(tx + 30, 186); B.fill();
+    for (const dx of [-5, 5]) { B.fillStyle = '#ffd030'; B.fillRect(tx + dx - 1.5, 160, 3, 2); }
+    sign(B, tx - 120, 98, 240, 22, 'SEE THE HODAG  10 CENTS', '#e8dcb8', '#5a0a0a', 11);
+    // the midway crowd
+    for (let i = 0; i < 16; i++) { const x = 40 + i * 76 + rr(-10, 10), y = 186; if (Math.abs(x - tx) < 190) continue; B.fillStyle = i % 2 ? '#16121a' : '#1e1612'; B.fillRect(x - 5, y - 28, 10, 28); B.beginPath(); B.arc(x, y - 32, 4.6, 0, PI * 2); B.fill(); if (i % 3 === 0) B.fillRect(x - 4, y - 44, 8, 9); else { B.beginPath(); B.ellipse(x, y - 35, 6, 3, 0, PI, 0); B.fill(); } }
+    fog(B, 150, 40, 'rgba(110,90,90,0.28)'); vignette(B, BW);
+    pfloor(F, 'plain', '#3a2e20', '#1a140a', { rows: 8 });
+    speckle(F, 0, FY, AWX, H - FY, 1600, 0.5, 0.08);
+  }
+
+  // the lake bottom, for the stage fatalities at Fulk Lake and Bulwagga Bay
+  function belowLake(g, W, t) {
+    vg(g, 0, 0, W, H, ['#0a1a1c', '#081214', '#040a0a']);
+    for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(160,200,200,${0.06 + i * 0.01})`; g.beginPath(); g.moveTo(W * (0.1 + i * 0.15), 0); g.lineTo(W * (0.14 + i * 0.15), 0); g.lineTo(W * (0.2 + i * 0.15) + Math.sin(t + i) * 10, H); g.lineTo(W * (0.12 + i * 0.15), H); g.fill(); }
+    for (let i = 0; i < 14; i++) { const x = (i * 59) % W, y = H - ((t * 40 + i * 37) % H); g.strokeStyle = 'rgba(200,230,230,0.4)'; g.lineWidth = 0.8; g.beginPath(); g.arc(x, y, 2 + (i % 3), 0, PI * 2); g.stroke(); }
+    vg(g, 0, 200, W, 40, ['#1a1a10', '#0e0e08']);
+    for (let i = 0; i < 12; i++) { g.strokeStyle = 'rgba(40,70,30,0.9)'; g.lineWidth = 2; const x = 20 + i * W / 12; g.beginPath(); g.moveTo(x, 210); g.quadraticCurveTo(x + Math.sin(t * 2 + i) * 8, 170, x + Math.sin(t * 1.5 + i) * 6, 130 + (i % 4) * 10); g.stroke(); }
+    // something large and dark down here too
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(W * 0.8 + Math.sin(t * 0.4) * 30, 150, 60, 18, 0, 0, PI * 2); g.fill();
+  }
+
   // ---------- the scenes under the two new pits ----------
   function belowShaft(g, W, t) {
     vg(g, 0, 0, W, H, ['#020202', '#080604', '#0c0806']);
@@ -241,11 +327,15 @@ const MORESTAGES = (() => {
       popelick: { name: 'POPE LICK CREEK', draw: popelick, tune: 5 },
       taos: { name: 'TAOS PLAZA', draw: taos, tune: 3 },
       canton: { name: 'CANTON ROUNDHOUSE', draw: canton, tune: 8 },
+      fulk: { name: 'FULK LAKE', draw: fulk, pit: 'fulklake', tune: 6 },
+      bulwagga: { name: 'BULWAGGA BAY', draw: bulwagga, pit: 'champlain', tune: 5 },
+      flatwoods: { name: 'FLATWOODS HILL 1952', draw: flatwoods, tune: 10 },
+      oneida: { name: 'ONEIDA COUNTY FAIR 1896', draw: oneida, tune: 9 },
       newell: { name: "NEWELL'S FARM 1869", draw: newell, tune: 7, bossOnly: true },
       sawmill: { name: 'RED RIVER SAWMILL', draw: sawmill, pit: 'sawpit', tune: 10, bossOnly: true },
     },
-    rotation: ['moca', 'skunkape', 'scapeore', 'vanmeter', 'loveland', 'appleseed', 'popelick', 'taos', 'canton'],
-    below: { mineshaft: belowShaft, sawpit: belowSaw },
+    rotation: ['moca', 'skunkape', 'scapeore', 'vanmeter', 'loveland', 'appleseed', 'popelick', 'taos', 'canton', 'fulk', 'bulwagga', 'flatwoods', 'oneida'],
+    below: { mineshaft: belowShaft, sawpit: belowSaw, fulklake: belowLake, champlain: belowLake },
     live,
   };
 })();

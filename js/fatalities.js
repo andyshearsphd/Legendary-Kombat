@@ -445,5 +445,8 @@ FATAL.add(K => {
   S.mineshaft = pitFall('mineshaft', 206, 'clang');
   // RED RIVER SAWMILL: down through the slot onto the spinning saw
   S.sawpit = pitFall('sawpit', 140, 'slash');
+  // FULK LAKE and BULWAGGA BAY: down to the lake bottom, among the weeds
+  S.fulklake = pitFall('fulklake', 210, 'thud');
+  S.champlain = pitFall('champlain', 210, 'thud');
   return S;
-}, { noCenter: ['crater', 'greenbrier', 'mineshaft', 'sawpit'] });
+}, { noCenter: ['crater', 'greenbrier', 'mineshaft', 'sawpit', 'fulklake', 'champlain'] });

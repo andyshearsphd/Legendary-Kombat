@@ -228,6 +228,18 @@ window.GAME = {
     // Paul Bunyan: Blue Snow, the blizzard that turned Babe blue, slows the foe
     bluesnow: { speed: 220, y: 90, dmg: 6, w: 34, h: 60, fx: 'slow', cool: 2.0, sfx: 'whoosh', hitSfx: 'punch', word: 'BLUE SNOW!', life: 2,
       draw(g, p, s, t) { for (let i = 0; i < 26; i++) { const x = ((i * 37 + t * 80 * s) % 40) - 20, y = ((i * 53 + t * 60) % 60) - 30; g.fillStyle = i % 3 ? 'rgba(140,170,255,0.9)' : 'rgba(220,230,255,0.9)'; g.fillRect(x, y, 2, 2); } } },
+    // Beast of Busco: the dam bursts and a surge of pumped lake water floods across
+    dambreak: { speed: 280, y: 10, low: true, dmg: 11, w: 40, h: 30, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'splat', word: 'DAM BREAK!',
+      draw(g, p, s, t) { for (let i = 0; i < 4; i++) { const h = 22 - i * 4 + Math.sin(t * 14 + i) * 3; g.fillStyle = i % 2 ? 'rgba(60,90,90,0.85)' : 'rgba(90,130,120,0.85)'; g.beginPath(); g.moveTo(-s * i * 10 - 16, 8); g.quadraticCurveTo(-s * i * 10, 8 - h * 1.4, -s * i * 10 + s * 14, 8); g.fill(); } g.fillStyle = 'rgba(220,235,230,0.7)'; for (let i = 0; i < 6; i++) g.fillRect(s * 6 - i * s * 6, -14 + Math.sin(t * 20 + i) * 3, 2, 2); } },
+    // Flatwoods Monster: calls down a fiery meteor like the light the boys saw in 1952
+    meteor: { sky: { count: 1, spread: 0, delay: 0.5, gap: 0, speed: 600 }, fire: true, dmg: 13, w: 18, h: 18, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'boom', word: 'METEOR DROP!',
+      draw(g, p, s, t) { const gr = g.createLinearGradient(0, -40, 0, 8); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, 'rgba(255,140,40,0.9)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-6, -40); g.lineTo(6, -40); g.lineTo(8, 0); g.lineTo(-8, 0); g.fill(); RIG.ball(g, 0, 2, 7, '#3a2a20'); g.fillStyle = '#ffb040'; g.beginPath(); g.arc(0, 2, 4, 0, Math.PI * 2); g.fill(); } },
+    // Flatwoods Monster: a loud hiss that blasts the foe backward
+    hiss: { speed: 300, y: 110, dmg: 7, w: 26, h: 40, fx: 'knock', push: 1, cool: 1.7, sfx: 'hiss', hitSfx: 'punch', word: 'HSSSSSS!',
+      draw(g, p, s, t) { for (let i = 0; i < 4; i++) { g.strokeStyle = `rgba(150,230,170,${0.7 - i * 0.15})`; g.lineWidth = 1.6; g.beginPath(); for (let y = -18; y <= 18; y += 3) g.lineTo(-s * i * 6 + Math.sin(y * 0.6 + t * 30 + i) * 3, y); g.stroke(); } } },
+    // Fresno Nightcrawler: the little one scuttles out and kicks the foe's shins
+    babycrawler: { speed: 200, y: 0, low: true, trip: true, dmg: 8, w: 12, h: 30, fx: 'trip', cool: 2.0, sfx: 'squeak', hitSfx: 'kick', word: 'BABY NIGHTCRAWLER!', life: 3,
+      draw(g, p, s, t) { const r = Math.sin(t * 16); RIG.line(g, -2, -24, -2 + r * 5, 0, '#e8e8e4', 2.2); RIG.line(g, 2, -24, 2 - r * 5, 0, '#e8e8e4', 2.2); RIG.ball(g, 0, -28, 4.4, '#f0f0ec'); g.fillStyle = 'rgba(200,220,200,0.2)'; g.beginPath(); g.arc(0, -16, 16, 0, Math.PI * 2); g.fill(); } },
   },
 
   // ---------- victory poses (front view) ----------
@@ -304,6 +316,24 @@ window.GAME = {
       cardiff: { fp: t => ({ aR: [0.1, 0], aL: [0.1, 0], head: 0 }), fx(f, t) { if (once(f, 'c', t, 1)) bubble(f, 'GENUINE PETRIFIED MAN', 'white'); } },
       // shoulders his axe
       bunyan: { fp: t => ({ aR: [2.7, 1.2], aL: [0.4, 0.3], head: -0.05 }), fx(f, t) { if (once(f, 'b', t, 0.9)) { SFX.thud(); bubble(f, 'TIMBER.', 'white'); } } },
+      // rears up and snaps at a passing Turtle Days banner
+      busco: { fp: t => ({ aR: [1.0, 0.8], aL: [1.0, 0.8], head: -0.2, jaw: Math.sin(t * 6) > 0.3 ? 1 : 0 }),
+        fx(f, t) { if (once(f, 's', t, 0.8)) { SFX.chomp(); bubble(f, 'SNAP!', 'white'); } },
+        draw(g, f, t) { const x = f.x - 120 + t * 60; g.fillStyle = '#c8a030'; g.fillRect(x, f.y - 190, 80, 16); g.fillStyle = '#3a1a08'; g.font = '9px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('TURTLE DAYS', x + 40, f.y - 179); } },
+      // rises into the famous long-neck pose; a camera flash goes off
+      champ: { fp: t => ({ aR: [0.6, 0.6], aL: [0.6, 0.6], head: -0.1 }),
+        fx(f, t) { if (once(f, 'f', t, 1.0)) { SFX.ding(); game.flash = 0.2; bubble(f, '*CLICK*', 'white'); } } },
+      // smoke curls from its nostrils; it gnaws a bulldog collar
+      hodag: { fp: t => ({ aR: [1.6, 1.6], aL: [1.2, 1.4], head: 0.2, jaw: Math.abs(Math.sin(t * 7)) * 0.7 }),
+        fx(f, t) { if (once(f, 'g', t, 0.7)) { SFX.gnaw(); bubble(f, 'IT IS SUNDAY.', 'blood'); } if (Math.random() < 0.3) { const h = fj(f, 'head'); FX.puff(h[0] + rnd(-6, 6), h[1] - 6, 'rgba(150,150,150,0.4)', 1, 3); } },
+        draw(g, f, t) { const h = fj(f, 'handR'); g.strokeStyle = '#7a1a10'; g.lineWidth = 2.4; g.beginPath(); g.arc(h[0], h[1] - 4, 7, 0, PI * 2); g.stroke(); for (let i = 0; i < 5; i++) { const a = i * 1.25; R.ball(g, h[0] + Math.cos(a) * 7, h[1] - 4 + Math.sin(a) * 7, 1.2, '#c8ccd4'); } } },
+      // glows brighter and hums
+      flatwoods: { fp: t => ({ aR: [0.9, 1.2], aL: [0.9, 1.2], head: 0 }),
+        fx(f, t) { if (once(f, 'h', t, 0.5)) { SFX.hiss(); bubble(f, 'MMMMMMMMMM', 'white'); } },
+        draw(g, f, t) { const h = fj(f, 'head'), gr = g.createRadialGradient(h[0], h[1] - 18, 4, h[0], h[1] - 18, 90); gr.addColorStop(0, `rgba(255,170,80,${0.35 + Math.sin(t * 6) * 0.1})`); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.fillRect(h[0] - 90, h[1] - 108, 180, 180); } },
+      // one slow, smug strut across the screen
+      nightcrawler: { fp: t => ({ aR: [0, 0], aL: [0, 0], head: 0, sway: Math.sin(t * 3) * 0.04, liftR: Math.max(0, Math.sin(t * 3)) * 10, liftL: Math.max(0, -Math.sin(t * 3)) * 10 }),
+        fx(f, t) { if (once(f, 's', t, 1.2)) bubble(f, 'CAUGHT ON CAMERA', 'white'); } },
     };
   },
 };
