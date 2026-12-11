@@ -80,12 +80,49 @@ const BOSSDEFS = (() => {
     fatals: [{ id: 'bunyan_split', name: 'LOG SPLIT' }],
   };
 
+  // =====================================================================================
+  // ADOLF HITLER (practice opponent, single match only): never playable, never on the ladder. He's here to be beaten.
+  // A brown party shirt with a plain red armband (no insignia), a side-parted fringe, the toothbrush mustache, jackboots.
+  // =====================================================================================
+  const AH_S = '#e0b8a0', BROWN = '#6a5a3a';
+  const hitler = {
+    id: 'hitler', name: 'ADOLF HITLER', short: 'HITLER', him: 'HIM', k: 0.97, term: 'PRACTICE OPPONENT',
+    bio: 'Not a legend. Not a fighter. Practice your moves and fatalities on him.',
+    d: dims({ shW: 14, chest: 13.5, belly: 11, back: 10.5, thighR: 6.6, shR: 5 }),
+    col: { torso: BROWN, armU: BROWN, armL: BROWN, cuff: '#5a4a2e', hand: AH_S, legU: '#3a3226', legL: '#0e0c0a', foot: '#0a0a0a', neck: AH_S },
+    mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'cloth' },
+    // very weak and easy: hits soft, falls apart, barely fights back and never blocks
+    stats: { speed: 0.86, power: 0.42, weight: 0.82, frail: 1.8 },
+    cpuLvl: 0.04, aiStyle: { noBlock: true },
+    torsoDetail(g, d, st, L) {
+      // shirt pockets, a tie, a belt and shoulder strap; the armband is drawn on the arm below
+      R.line(g, d.chest * 0.75, -L * 0.98, d.chest * 0.7, -L * 0.55, '#3a2a1a', 2.2);
+      for (const x of [d.chest * 0.2, -d.back * 0.4]) { g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 0.8; g.strokeRect(x - 3, -L * 0.82, 6, 6); }
+      R.line(g, -d.back * 0.6, -L * 1.0, d.chest * 0.5, -L * 0.1, '#2a1e12', 1.4);
+      R.line(g, -d.back, -L * 0.06, d.chest, -L * 0.1, '#2a1e12', 2.6);
+    },
+    backHand(g, d, J) { const A = J.AB, m = R.lerp2(A.s0, A.el, 0.55); g.fillStyle = '#b81c1c'; g.beginPath(); g.arc(m[0], m[1], 4.2 * d.k, 0, PI * 2); g.fill(); },
+    head(g, st) {
+      humanHead(g, st, {
+        skin: AH_S, chin: 1.2, nose: 1.4, eyeC: '#3a4a6a', browC: 'rgba(30,20,14,0.95)', cleanJaw: 1,
+        back(g) { g.beginPath(); g.ellipse(-3, -16, 10.6, 10.6, 0, 0, PI * 2); fillLit(g, '#1a1410', -3, -16, 11, 0.15, -0.6); },
+        // the fringe combed down across the forehead
+        front(g) { g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(-6, -26); g.quadraticCurveTo(6, -27, 9, -16); g.quadraticCurveTo(5, -20, -2, -21); g.closePath(); g.fill(); },
+        beard(g) { g.fillStyle = '#1a1410'; g.fillRect(9.4, -7.6, 3, 2.2); },
+        mouth(g) { if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.6, -4.4, 1.6, 1.3, 0, 0, PI * 2); g.fill(); return; } R.line(g, 9.2, -4.6, 11.6, -4.4, 'rgba(110,40,30,0.9)', 0.8); },
+      });
+    },
+    sp1: { kind: 'flurry', name: 'TANTRUM', mod: { word: 'TANTRUM!' } },
+    fatals: [],
+  };
+
   const FRONT = {
+    hitler: { head(g, st) { humanFront(g, st, { skin: AH_S, w: 8, chin: 1.2, eyeC: '#3a4a6a', back(g) { g.fillStyle = '#1a1410'; g.beginPath(); g.ellipse(0, -17, 10, 10, 0, 0, PI * 2); g.fill(); }, front(g) { g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(-8, -25); g.quadraticCurveTo(4, -26, 8, -16); g.quadraticCurveTo(2, -20, -8, -20); g.closePath(); g.fill(); g.fillRect(-2, -7.8, 4, 2.2); } }); } },
     cardiff: { head(g, st) { humanFront(g, st, { skin: GY, w: 8.8, chin: 2, eyeC: GYL, back(g) { g.fillStyle = GY; g.beginPath(); g.ellipse(0, -16, 10, 11, 0, 0, PI * 2); g.fill(); } }); } },
     bunyan: { head(g, st) { humanFront(g, st, { skin: PB_S, w: 9, chin: 2, eyeC: '#3a4a6a', back(g) { g.fillStyle = '#1a120c'; g.beginPath(); g.ellipse(0, -16, 10.4, 11, 0, 0, PI * 2); g.fill(); },
       front(g) { g.fillStyle = '#1a120c'; g.beginPath(); g.moveTo(-8, -8); g.quadraticCurveTo(-8, 8, 0, 9); g.quadraticCurveTo(8, 8, 8, -8); g.quadraticCurveTo(4, -4, 0, -5); g.quadraticCurveTo(-4, -4, -8, -8); g.fill();
         g.beginPath(); g.ellipse(0, -22, 11, 7, 0, PI, 0); g.closePath(); g.fillStyle = '#2a3a6a'; g.fill(); g.fillStyle = '#1a2448'; g.fillRect(-11, -23, 22, 2.4); } }); } },
   };
   const PORTRAIT = { cardiff: [0.5, 0.7, 0.75], bunyan: [0.5, 0.7, 0.72] };
-  return { list: [cardiff, bunyan], FRONT, PORTRAIT };
+  return { list: [cardiff, bunyan], extras: [hitler], FRONT, PORTRAIT };
 })();

@@ -36,6 +36,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 - Left out on purpose: Indigenous sacred beings (Wendigo, Skinwalker, Thunderbird, Ogopogo); the Silver Bridge collapse; the Pope Lick trestle, trains, luring and falls; the Alamo.
 - Never name real private witnesses (Fresno, Lizard Man, Loveland sightings, the 1977 Champ photographer). Champ's photo fatality is THE 1977 PHOTO for that reason.
 - John Henry's satire aims at the machine and the bosses, never at him. Kit Carson's roasts the dime-novel myth, never the Navajo campaign or Native people. No Casey Jones fatality re-stages his real 1900 wreck.
+- The practice opponent is Adolf Hitler (single match only, in `js/bosses.js` as an extra): never playable, never on the ladder, barely fights back. No swastikas or other Nazi insignia anywhere; his armband is plain red.
 - The robot announcer voice is for the announcer only.
 - The look is gothic: every arena gets the shared dark finish in `js/stages.js`. Side-profile faces show one eye (`GAME.oneEye`).
 - Music is public-domain American folk only, melodies with no lyrics. Credit John Henry as an African American work song and Casey Jones to Wallace Saunders.

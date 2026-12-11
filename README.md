@@ -48,6 +48,8 @@ The select screen is alphabetical.
 | Cardiff Giant (sub-boss) | Newell's Farm 1869 | Gypsum Slab, Petrified Stomp, Barnum's Copy | Exhibit | Souvenirs |
 | Paul Bunyan (final boss) | Red River Sawmill | Babe Charge, Timber!, Blue Snow | Log Split | Red River |
 
+**Practice opponent:** Adolf Hitler, in single match only. He's never playable and never on the ladder, he barely fights back and never blocks, and he's there to practice moves and test fatalities on. His brown shirt has a plain red armband with no insignia.
+
 Still to come: the third fatality for most fighters, the secret Kraken boss, and arenas for Leeds Point, the Wild West Show and Pecos River Canyon. Body ideas on hold are in the project doc `claude/legendary-kombat-future-bodies.md`.
 
 ### Arenas (19)
