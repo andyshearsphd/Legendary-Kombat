@@ -314,28 +314,105 @@ FATAL.add(K => {
   };
 
   // ---------- DAVY CROCKETT: Go to Texas ----------
-  // "You may all go to hell, and I will go to Texas." Kicks the foe off screen; a map follows them to a splat in Texas.
+  // "You may all go to hell, and I will go to Texas." Kicks the foe off screen; they fly across an engraved map
+  // (real boundaries and rivers from js/map-texas.js) from west Tennessee to a splat in Texas.
+  const SERIF = 'Georgia, "Times New Roman", serif';
+  let mapCache = null;
+  function texasMap(W, H) {
+    if (mapCache && mapCache.W === W) return mapCache;
+    const M = window.LK_MAP_TX, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), sc = Math.min((H - 66) / M.h, (W - 40) / M.w), mw = M.w * sc, mh = M.h * sc, ox = (W - mw) / 2, oy = 40;   // clear of the health bars above and the pause button below
+    const path = (L, close) => { g.beginPath(); for (const l of L) { g.moveTo(ox + l[0] * sc, oy + l[1] * sc); for (let i = 2; i < l.length; i += 2) g.lineTo(ox + l[i] * sc, oy + l[i + 1] * sc); if (close) g.closePath(); } };
+    const INK = '#3a2a1a', PAPER = '#e6d6ae', LAND = '#ecdfba';
+    // the sheet: aged paper, darker toward the edges
+    g.fillStyle = '#cdb98a'; g.fillRect(0, 0, W, H);
+    const vg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.62); vg.addColorStop(0, 'rgba(240,226,190,0.9)'); vg.addColorStop(1, 'rgba(120,90,50,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(110,80,40,${0.04 + (i % 5) * 0.012})`; g.fillRect((i * 137.5) % W, (i * 71.3) % H, 1 + (i % 3), 1); }
+    for (const [x, y, r] of [[W * 0.14, H * 0.8, 18], [W * 0.88, H * 0.22, 13]]) { g.strokeStyle = 'rgba(130,90,40,0.18)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0.4, 5.6); g.stroke(); }
+    // the map body, clipped to its neatline
+    g.save(); g.beginPath(); g.rect(ox, oy, mw, mh); g.clip();
+    g.fillStyle = PAPER; g.fillRect(ox, oy, mw, mh);
+    // water lining: rings of fine ink following the coast, as engravers did
+    g.lineJoin = 'round';
+    for (let k = 7; k >= 1; k--) { path(M.land); g.lineWidth = k * 2.4; g.strokeStyle = 'rgba(70,80,90,0.32)'; g.stroke(); g.lineWidth = k * 2.4 - 1.1; g.strokeStyle = PAPER; g.stroke(); }
+    path(M.land, true); g.fillStyle = LAND; g.fill('evenodd');
+    // hand-colored washes: Tennessee in green, Texas in rose, each with a stronger ribbon inside its border
+    for (const [L, fill, rib] of [[M.tn, 'rgba(130,160,80,0.28)', 'rgba(100,140,60,0.55)'], [M.tx, 'rgba(205,110,95,0.22)', 'rgba(190,80,70,0.5)']]) {
+      g.save(); path(L, true); g.fillStyle = fill; g.fill(); g.clip(); path(L, true); g.lineWidth = 5; g.strokeStyle = rib; g.stroke(); g.restore();
+    }
+    // graticule every 5 degrees
+    g.lineWidth = 0.5; g.strokeStyle = 'rgba(58,42,26,0.28)'; for (const gl of M.grat) { path([gl.l]); g.stroke(); }
+    // rivers, state lines (dotted, the period way) and the coast
+    g.strokeStyle = '#3e5266'; g.lineWidth = 0.8; for (const n in M.rivers) { g.lineWidth = n === 'Mississippi' || n === 'Ohio' ? 1.1 : 0.7; path(M.rivers[n]); g.stroke(); }
+    g.strokeStyle = INK; g.lineWidth = 0.8; g.setLineDash([2.2, 1.6]); path(M.borders); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 1.1; path(M.land, true); g.stroke();
+    // labels
+    const at = (k, txt, size, o = {}) => { const p = M.labels[k]; g.save(); g.translate(ox + p[0] * sc, oy + p[1] * sc); if (o.rot) g.rotate(o.rot);
+      g.font = `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${size}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = o.fill || INK;
+      const sp = o.space || 0; if (sp) { const ch = [...txt], w = ch.reduce((a, c) => a + g.measureText(c).width + sp, -sp); let x = -w / 2; g.textAlign = 'left'; for (const c of ch) { g.fillText(c, x, 0); x += g.measureText(c).width + sp; } } else g.fillText(txt, 0, 0); g.restore(); };
+    at('TEXAS', 'TEXAS', 13, { bold: true, space: 4, fill: '#6a2418' });
+    at('TENNESSEE', 'TENNESSEE', 8, { bold: true, space: 1.6, fill: '#3a5220', rot: -0.03 });
+    for (const k of ['ARKANSAS', 'LOUISIANA', 'MISSISSIPPI', 'ALABAMA', 'KENTUCKY', 'MISSOURI', 'OKLAHOMA', 'NEW MEXICO', 'GEORGIA']) at(k, k, 5.5, { space: 1, fill: 'rgba(58,42,26,0.75)' });
+    at('MEXICO', 'MEXICO', 8, { space: 3, fill: 'rgba(58,42,26,0.7)' });
+    at('GULF OF MEXICO', 'GULF OF MEXICO', 7.5, { italic: true, space: 2.2, fill: '#2e4256' });
+    at('RED R.', 'Red R.', 5.5, { italic: true, fill: '#2e4256', rot: 0.05 });
+    at('RIO GRANDE', 'Rio Grande', 5.5, { italic: true, fill: '#2e4256', rot: 0.5 });
+    at('MISSISSIPPI R.', 'Mississippi R.', 5.5, { italic: true, fill: '#2e4256', rot: -1.25 });
+    for (const k of ['NASHVILLE', 'MEMPHIS']) { const p = M.labels[k], x = ox + p[0] * sc, y = oy + p[1] * sc; g.fillStyle = INK; g.beginPath(); g.arc(x, y, 1.4, 0, PI * 2); g.fill(); g.font = `5px ${SERIF}`; g.textAlign = k === 'MEMPHIS' ? 'right' : 'left'; g.textBaseline = 'middle'; g.fillText(k === 'MEMPHIS' ? 'Memphis ' : ' Nashville', x, y + 0.5); }
+    // a compass rose in the gulf
+    { const p = M.rose, x = ox + p[0] * sc, y = oy + p[1] * sc, r = 13; g.strokeStyle = INK; g.lineWidth = 0.6; g.beginPath(); g.arc(x, y, r * 0.62, 0, PI * 2); g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * PI / 4 - PI / 2, L = i % 2 ? r * 0.55 : r, w = i % 2 ? 1.6 : 2.6; const tip = [x + Math.cos(a) * L, y + Math.sin(a) * L], l = [x + Math.cos(a - PI / 2) * w, y + Math.sin(a - PI / 2) * w], rr = [x + Math.cos(a + PI / 2) * w, y + Math.sin(a + PI / 2) * w];
+        g.fillStyle = INK; g.beginPath(); g.moveTo(x, y); g.lineTo(...l); g.lineTo(...tip); g.closePath(); g.fill(); g.fillStyle = PAPER; g.beginPath(); g.moveTo(x, y); g.lineTo(...rr); g.lineTo(...tip); g.closePath(); g.fill(); g.stroke(); }
+      g.fillStyle = INK; g.font = `bold 6px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('N', x, y - r - 0.5); }
+    // a scale of miles
+    { const u = M.mi * sc, x = ox + mw * 0.5, y = oy + mh - 10; g.fillStyle = INK; g.font = `italic 5px ${SERIF}`; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText('Scale of Miles', x, y - 3);
+      for (let i = 0; i < 3; i++) { g.fillStyle = i % 2 ? PAPER : INK; g.fillRect(x + i * 100 * u, y, 100 * u, 2.2); } g.strokeStyle = INK; g.lineWidth = 0.5; g.strokeRect(x, y, 300 * u, 2.2);
+      g.textBaseline = 'top'; g.textAlign = 'center'; g.font = `4.5px ${SERIF}`; for (let i = 0; i <= 3; i++) g.fillText(String(i * 100), x + i * 100 * u, y + 3); }
+    g.restore();
+    // the neatline: a thin inner rule and a heavy outer one, with degree ticks in the margin
+    g.strokeStyle = INK; g.lineWidth = 0.7; g.strokeRect(ox + 0.5, oy + 0.5, mw - 1, mh - 1); g.lineWidth = 2; g.strokeRect(ox - 3, oy - 3, mw + 6, mh + 6);
+    g.font = `5px ${SERIF}`; g.fillStyle = INK; g.textBaseline = 'middle';
+    for (const gl of M.grat) { const l = gl.l; if (gl.lat) { for (let i = 0; i < l.length - 2; i += 2) { const x0 = ox + l[i] * sc, x1 = ox + l[i + 2] * sc; if (x0 <= ox && x1 >= ox) { const y = oy + (l[i + 1] + (l[i + 3] - l[i + 1]) * (ox - x0) / (x1 - x0)) * sc; if (y > oy + 4 && y < oy + mh - 4) { g.textAlign = 'right'; g.fillText(gl.lat + '°', ox - 5, y); } } } }
+      else { for (let i = 0; i < l.length - 2; i += 2) { const y0 = oy + l[i + 1] * sc, y1 = oy + l[i + 3] * sc; if ((y0 - oy) * (y1 - oy) <= 0 && y0 !== y1) { const x = ox + (l[i] + (l[i + 2] - l[i]) * (oy - y0) / (y1 - y0)) * sc; if (x > ox + 6 && x < ox + mw - 6) { g.textAlign = 'center'; g.fillText(-gl.lon + '° W', x, oy - 7); } } } } }
+    // the title cartouche
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.font = `bold 13px ${SERIF}`;
+    // in the lower left corner of the map, over the Pacific side of Mexico
+    g.font = `bold 10px ${SERIF}`; const tw = g.measureText('GONE TO').width + 16, tx0 = ox + 6, ty0 = oy + mh - 33;
+    g.fillStyle = 'rgba(236,223,186,0.95)'; g.fillRect(tx0, ty0, tw, 27); g.strokeStyle = INK; g.lineWidth = 1.2; g.strokeRect(tx0, ty0, tw, 27); g.lineWidth = 0.5; g.strokeRect(tx0 + 2, ty0 + 2, tw - 4, 23);
+    g.fillStyle = INK; g.fillText('GONE TO', tx0 + tw / 2, ty0 + 8.5); g.font = `bold 11px ${SERIF}`; g.fillText('TEXAS', tx0 + tw / 2, ty0 + 19);
+    mapCache = { W, cv, x: (p => ox + p[0] * sc), y: (p => oy + p[1] * sc), sc };
+    return mapCache;
+  }
   S.crockett_texas = (s, A, V, api) => {
     const PS = api.PS, F = api.FLOOR; let fly = false;
     s.at(1.0, () => { api.sfx('kick'); api.sfx('big'); api.shake(8); fly = true; FX.blood(V.x, F - 80, 20, A.face, 1.2); });
     s.at(2.2, () => {
       api.sfx('whoosh');
-      api.scene((g, W) => {
-        const u = Math.min(1, (s.t - 2.2) / 1.8);
-        g.fillStyle = '#d8c8a0'; g.fillRect(0, 0, W, 400); g.fillStyle = 'rgba(120,90,50,0.25)'; for (let i = 0; i < 40; i++) g.fillRect((i * 97) % W, (i * 53) % 240, 30, 1);
-        // a crude old map: Tennessee to Texas, a dotted line, and the loser flying along it
-        const tn = [W * 0.68, 92], tx = [W * 0.36, 170];
-        g.strokeStyle = '#5a3a1a'; g.lineWidth = 1.4; g.strokeRect(W * 0.58, 80, W * 0.2, 24); g.beginPath(); g.moveTo(W * 0.22, 130); g.lineTo(W * 0.4, 130); g.lineTo(W * 0.42, 150); g.lineTo(W * 0.5, 160); g.lineTo(W * 0.44, 210); g.lineTo(W * 0.32, 196); g.lineTo(W * 0.22, 160); g.closePath(); g.stroke();
-        g.fillStyle = '#5a3a1a'; g.font = '11px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('TENNESSEE', W * 0.68, 96); g.fillText('TEXAS', W * 0.34, 178);
-        g.setLineDash([3, 4]); g.beginPath(); g.moveTo(...tn); g.quadraticCurveTo(W * 0.52, 30, tx[0] + (tn[0] - tx[0]) * (1 - u) * 0, tx[1]); g.stroke(); g.setLineDash([]);
-        const x = lerp(tn[0], tx[0], u), y = lerp(tn[1], tx[1], u) - Math.sin(u * PI) * 70;
-        if (u < 1) { g.fillStyle = '#8a0a10'; g.beginPath(); g.arc(x, y, 4, 0, PI * 2); g.fill(); }
-        else { g.fillStyle = '#8a0a10'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2, r = i % 2 ? 6 : 14; g.lineTo(tx[0] + Math.cos(a) * r, tx[1] + Math.sin(a) * r); } g.fill(); g.font = '16px Anton, Impact, sans-serif'; g.fillText('SPLAT', tx[0], tx[1] - 20); }
+      api.scene((g, W, H) => {
+        const m = texasMap(W, H), M = window.LK_MAP_TX, u = Math.min(1, (s.t - 2.4) / 1.6), e = u < 0 ? 0 : u;
+        g.imageSmoothingEnabled = true; g.drawImage(m.cv, 0, 0);
+        const x0 = m.x(M.home), y0 = m.y(M.home), x1 = m.x(M.splat), y1 = m.y(M.splat), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 70;
+        const pt = v => [(1 - v) * (1 - v) * x0 + 2 * (1 - v) * v * cx + v * v * x1, (1 - v) * (1 - v) * y0 + 2 * (1 - v) * v * cy + v * v * y1];
+        // a red dashed line follows the flight, as on a route map
+        g.strokeStyle = '#8a1a10'; g.lineWidth = 1.2; g.setLineDash([3, 2.5]); g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= 30; i++) { const v = e * i / 30; g.lineTo(...pt(v)); } g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#8a1a10'; g.beginPath(); g.arc(x0, y0, 2, 0, PI * 2); g.fill();
+        if (u < 1) {
+          // the foe, a tumbling little ink figure
+          const [x, y] = pt(e); g.save(); g.translate(x, y); g.rotate(s.t * 12); g.strokeStyle = '#2a1a10'; g.lineWidth = 1.3; g.lineCap = 'round';
+          g.beginPath(); g.arc(0, -5, 2.2, 0, PI * 2); g.moveTo(0, -3); g.lineTo(0, 3); g.moveTo(-3.5, -1); g.lineTo(3.5, -0.5); g.moveTo(0, 3); g.lineTo(-2.5, 7); g.moveTo(0, 3); g.lineTo(2.5, 7); g.stroke(); g.restore();
+        } else {
+          // the landing: a blot of blood with drops and a drip, soaking into the paper
+          const k = Math.min(1, (s.t - 4.0) * 4);
+          g.fillStyle = 'rgba(120,8,12,0.9)'; g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2, r = (i % 2 ? 6 : 11 + (i % 3) * 2) * k; g.lineTo(x1 + Math.cos(a) * r, y1 + Math.sin(a) * r * 0.8); } g.closePath(); g.fill();
+          for (let i = 0; i < 9; i++) { const a = i * 2.39, r = (15 + (i * 7) % 11) * k; g.beginPath(); g.arc(x1 + Math.cos(a) * r, y1 + Math.sin(a) * r * 0.8, 1 + (i % 3) * 0.6, 0, PI * 2); g.fill(); }
+          g.fillRect(x1 + 3, y1 + 4, 1.6, 4 + Math.min(10, (s.t - 4.0) * 8));
+          g.font = `bold italic 12px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#6a0a0a'; g.fillText('Arrived.', x1, y1 - 14);
+        }
       });
     });
     s.at(4.0, () => { api.sfx('splat'); api.shake(6); });
-    s.at(5.2, () => { api.scene(null); V.hidden = true; say(api, A, 'GONE TO TEXAS.', 'gold'); });
-    s.at(6.8, () => { s.done = true; });
+    s.at(5.4, () => { api.scene(null); V.hidden = true; say(api, A, 'GONE TO TEXAS.', 'gold'); });
+    s.at(7.0, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (near(s, A, V, api, 30, 0.8, 140)) { V.scriptPose = PS.dizzy(V.t); return; }
       A.scriptPose = t < 1.4 ? (PS.kick1 || PS.stance(A.t)) : PS.win(A.t);

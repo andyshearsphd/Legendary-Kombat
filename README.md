@@ -1,6 +1,6 @@
 # Legendary Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.19.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.20.0 in `engine/`), with this game's content in `js/`.
 
 The title screen is a night forest seen through a trail camera (timestamp and REC light in the corner, eyes blinking in the trees), with Bigfoot and Mothman squaring off. Left alone for 20 seconds it plays a CPU vs CPU demo fight. DIFFICULTY sets EASY, NORMAL or HARD, and ABOUT says what the game is and why it exists. The announcer talks like a late-night paranormal call-in show over a crackling radio: FINISH IT!, CONFIRMED SIGHTING (flawless), NEXT SIGHTING, DOPPELGANGER (mirror match) and PACK HUNT (endurance). The music is public-domain American folk.
 
@@ -48,9 +48,11 @@ The select screen is alphabetical.
 | Cardiff Giant (sub-boss) | Newell's Farm 1869 | Gypsum Slab, Petrified Stomp, Barnum's Copy | Exhibit | Souvenirs |
 | Paul Bunyan (final boss) | Red River Sawmill | Babe Charge, Timber!, Blue Snow | Log Split | Red River |
 
-**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling, alphabetical list of all 24 fighters and both bosses; tap one to see it standing full size beside a sentence about the real legend and a sentence about how it fights. The text lives in `js/lore.js`. Since engine 1.19 the list keeps clear of a phone notch.
+**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling, alphabetical list of all 24 fighters and both bosses; tap one to see it standing full size beside a sentence about the real legend and a sentence about how it fights. The text lives in `js/lore.js`. Since engine 1.19 the list keeps clear of a phone notch; since 1.20 the name is in headline type and every playable fighter has SINGLE MATCH and ARCADE LADDER buttons under the text to start a game with them.
 
 **Latest fixes (engine 1.19):** Mothman, the Jersey Devil and the Van Meter Visitor fly with their wings drawn behind both fighters, so wings never hide a punch. Annie Oakley, Davy Crockett and Kit Carson only draw their rifles to shoot, aimed level (Annie also for Mirror Shot); Calamity Jane's revolver shows while she fires. Casey Jones's COUPLING runs two detailed Illinois Central boxcars behind the fighters instead of over them.
+
+**GO TO TEXAS map:** Davy Crockett's fatality flies the loser across an engraved-style map drawn from real data: US Census Bureau state boundaries, Natural Earth Mexico and rivers, on an Albers equal-area projection, with water lining, hand-colored washes for Tennessee and Texas, a graticule, a compass rose and a scale of miles. The data is `js/map-texas.js`, built by `tools/build_map.js`. Borders are modern, not the 1835 ones.
 
 **Practice opponent:** Adolf Hitler, in single match only. He's never playable and never on the ladder, he barely fights back and never blocks, and he's there to practice moves and test fatalities on. His brown shirt has a plain red armband with no insignia.
 
