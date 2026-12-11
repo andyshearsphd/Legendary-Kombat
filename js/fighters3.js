@@ -204,6 +204,6 @@ const MORE3 = (() => {
   };
   FRONT.busco.behind = (g, d, G) => { g.fillStyle = SHL; g.beginPath(); g.ellipse(0, (G.sY + G.hipY) / 2, G.shx * 1.6, (G.hipY - G.sY) * 0.7, 0, 0, PI * 2); g.fill(); };
   FRONT.hodag.behind = (g, d, G, st) => frontTail(g, d, G, st, [HD, HDD], 8, 6, 4);
-  const PORTRAIT = { busco: [0.45, 0.9, 0.95], champ: [0.45, 0.7, 0.9], hodag: [0.42, 0.9, 0.95], flatwoods: [0.45, 0.75, 0.8], nightcrawler: [0.45, 0.7, 1.1] };
+  const PORTRAIT = { busco: [0.45, 0.9, 0.95], champ: [0.4, 0.82, 1.5], hodag: [0.42, 0.9, 0.95], flatwoods: [0.45, 0.75, 0.8], nightcrawler: [0.45, 0.7, 1.1] };
   return { list: [busco, champ, hodag, flatwoods, nightcrawler], FRONT, PORTRAIT };
 })();

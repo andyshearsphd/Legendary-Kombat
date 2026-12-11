@@ -1,6 +1,6 @@
 # Legendary Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.17.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.18.0 in `engine/`), with this game's content in `js/`.
 
 The title screen is a night forest seen through a trail camera (timestamp and REC light in the corner, eyes blinking in the trees), with Bigfoot and Mothman squaring off. Left alone for 20 seconds it plays a CPU vs CPU demo fight. DIFFICULTY sets EASY, NORMAL or HARD, and ABOUT says what the game is and why it exists. The announcer talks like a late-night paranormal call-in show over a crackling radio: FINISH IT!, CONFIRMED SIGHTING (flawless), NEXT SIGHTING, DOPPELGANGER (mirror match) and PACK HUNT (endurance). The music is public-domain American folk.
 
@@ -48,6 +48,8 @@ The select screen is alphabetical.
 | Cardiff Giant (sub-boss) | Newell's Farm 1869 | Gypsum Slab, Petrified Stomp, Barnum's Copy | Exhibit | Souvenirs |
 | Paul Bunyan (final boss) | Red River Sawmill | Babe Charge, Timber!, Blue Snow | Log Split | Red River |
 
+**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling, alphabetical list of all 24 fighters and both bosses; tap one to see its portrait, full body, a sentence about the real legend and a sentence about how it fights. The text lives in `js/lore.js`.
+
 **Practice opponent:** Adolf Hitler, in single match only. He's never playable and never on the ladder, he barely fights back and never blocks, and he's there to practice moves and test fatalities on. His brown shirt has a plain red armband with no insignia.
 
 Still to come: the third fatality for most fighters, the secret Kraken boss, and arenas for Leeds Point, the Wild West Show and Pecos River Canyon. Body ideas on hold are in the project doc `claude/legendary-kombat-future-bodies.md`.
@@ -88,6 +90,7 @@ Twelve traditional American folk tunes, all public domain, written into the engi
 - `js/fighters.js`, `js/fighters2.js`, `js/fighters3.js` (the new-body fighters): the roster (bodies, heads, moves). `js/bosses.js`: the Cardiff Giant and Paul Bunyan.
 - `js/stages.js`, `js/stages2.js`: the arenas, the scenes under the pits, and the gothic finish.
 - `js/fatalities.js`, `js/fatalities2.js`, `js/fatalities3.js`: fatality scripts, stage fatalities, and the bosses' fatalities and death scenes.
+- `js/lore.js`: the two sentences per character for the CHARACTERS guide.
 - `js/config.js`: titles, announcer, music, projectiles, victory poses and engine options.
 - `voice/`: announcer clips, built by `tools/make_voice.py`. `icons/`: home screen icons, drawn by `tools/make_icon.py`.
 - `engine/`: pinned copy of the Kombat Engine. Don't edit it here.

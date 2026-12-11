@@ -26,6 +26,8 @@ window.GAME = {
   ladderKeep: true,
   endingLine: 'THE WOODS ARE QUIET NOW. FOR NOW.',
   mascot: 'bigfoot',
+  lore: LORE,                                            // js/lore.js, for the CHARACTERS guide
+  bios: true,                                            // engine 1.18: CHARACTERS guide on the ABOUT page
   oneEye: true,                                          // engine 1.16: side-profile faces show one eye
   // the title screen: a night forest on a trail camera, glowing eyes in the trees, Bigfoot and Mothman on either side
   titleScene(g, W, H, t) {

@@ -13,7 +13,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 
 ## Layout
 
-- `js/parts.js` (shared drawing parts), `js/fighters.js` + `js/fighters2.js` + `js/fighters3.js` (roster; fighters3 holds the four-legged, floating and legs-only bodies), `js/bosses.js`, `js/stages.js` + `js/stages2.js` (arenas, gothic finish), `js/fatalities.js` + `js/fatalities2.js` + `js/fatalities3.js`, `js/config.js`. `extras/original-tunes.html` keeps the phase 1 original tunes.
+- `js/parts.js` (shared drawing parts), `js/fighters.js` + `js/fighters2.js` + `js/fighters3.js` (roster; fighters3 holds the four-legged, floating and legs-only bodies), `js/bosses.js`, `js/stages.js` + `js/stages2.js` (arenas, gothic finish), `js/fatalities.js` + `js/fatalities2.js` + `js/fatalities3.js`, `js/lore.js` (CHARACTERS guide text: the real legend, then the fighter in the game; a new fighter needs an entry), `js/config.js`. `extras/original-tunes.html` keeps the phase 1 original tunes.
 - `engine/` is a pinned copy of Kombat Engine (version in `engine/VERSION`). Never edit it here. Change the engine in `andyshearsphd/kombat-engine`, then copy a release in with that repo's `tools/sync.sh <path to this repo>`, test, commit, and update the engine README's "Games on this engine" table.
 - `voice/` holds the announcer clips. `python3 tools/make_voice.py` rebuilds them all; `tools/make_voice.py "line" "line wins"` rebuilds only the named clips. Needs espeak-ng and ffmpeg. Rerun after adding a fighter.
 - `tools/make_icon.py icons/icon-512.png <port>` draws the home screen icon from a served copy of the game (then scale it down to 192 and 180).
