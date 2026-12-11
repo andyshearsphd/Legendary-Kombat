@@ -45,5 +45,7 @@ const LK = (() => {
       else R.line(g, 9.5, -4, 14, -3.6, 'rgba(10,4,2,0.9)', 1);
     
   }
-  return { held, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
+  // a gun held level at the wrist, pointing straight ahead whatever the forearm is doing (for shooting specials)
+  function aim(g, J, draw) { const w = J.AF.wr; g.save(); g.translate(w[0], w[1]); draw(g); g.restore(); }
+  return { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
 })();

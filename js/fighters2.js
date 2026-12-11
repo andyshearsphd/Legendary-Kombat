@@ -3,7 +3,7 @@
 'use strict';
 const MORE = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, belt, vNeck, frontTail } = KIT;
-  const { held, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // leathery bat wings in place of arms (shared by the Van Meter Visitor; the Jersey Devil has its own)
   function batWing(col, film) {
@@ -192,7 +192,7 @@ const MORE = (() => {
   // =====================================================================================
   const VM = '#4a4a50', VMD = '#26262c', VML = '#6a6a74';
   const vanmeter = {
-    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, skull: 'goose', skullK: 1.2,
+    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, wingsBehind: true, skull: 'goose', skullK: 1.2,
     bio: "1903's bat-winged terror with a headlamp horn.",
     d: dims({ thigh: 26, shin: 28, torso: 35, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 3, shR: 6, footL: 13 }),
     col: { torso: VM, armU: VMD, hand: VMD, legU: VM, legL: VM, foot: VMD, neck: VM },
@@ -280,7 +280,8 @@ const MORE = (() => {
     },
     frontHand(g, d, J, st) {
       if (st.move === 'flurry' || st.move === 'swing') held(g, J, 4, g => { R.line(g, -2, 0, 4, 0, '#5a3418', 2.6); R.poly(g, [[4, -2], [20, -1], [24, 1], [4, 2]], '#c8ccd4'); });
-      else held(g, J, 30, (g, L) => { R.line(g, -12, 2, 2, 1, '#6a3a18', 4.2); R.line(g, 0, 0, L + 16, 0, '#2a2a30', 1.8); });
+      // Old Betsy comes out only to shoot, held level
+      else if (st.move === 'proj') aim(g, J, g => { R.line(g, -16, 3, -2, 1, '#6a3a18', 4.2); R.line(g, -2, 0, 40, 0, '#2a2a30', 1.8); });
     },
     head(g, st) {
       humanHead(g, st, {
@@ -353,7 +354,8 @@ const MORE = (() => {
       // the beaver trap hung off the belt
       g.strokeStyle = '#5a5a60'; g.lineWidth = 1.2; g.beginPath(); g.arc(-d.back * 0.5, L * 0.1, 4, 0, PI * 2); g.stroke(); R.line(g, -d.back * 0.5, -L * 0.04, -d.back * 0.5, L * 0.04, '#5a5a60', 1);
     },
-    frontHand(g, d, J, st) { held(g, J, 28, (g, L) => { R.line(g, -10, 2, 2, 1, '#5a3418', 4); R.line(g, 0, 0, L + 10, 0, '#2a2a30', 1.8); }); },
+    // the rifle comes out only for the Trapper's Rifle, held level
+    frontHand(g, d, J, st) { if (st.move === 'proj' && st.mname === "TRAPPER'S RIFLE") aim(g, J, g => { R.line(g, -14, 3, -2, 1, '#5a3418', 4); R.line(g, -2, 0, 34, 0, '#2a2a30', 1.8); }); },
     head(g, st) {
       humanHead(g, st, {
         skin: KC_S, chin: 1.4, nose: 1.2, eyeC: '#5a6a7a', browC: 'rgba(110,80,40,0.9)',

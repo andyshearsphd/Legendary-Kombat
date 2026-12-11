@@ -416,14 +416,29 @@ FATAL.add(K => {
   // Jams the foe between two rail cars and slams the coupler shut.
   S.casey_coupling = (s, A, V, api) => {
     const PS = api.PS, F = api.FLOOR; let gap = 1, roll = false;
-    const boxcar = (g, x, dir, c) => { g.fillStyle = c; g.fillRect(dir > 0 ? x : x - 200, F - 110, 200, 90); g.fillStyle = 'rgba(0,0,0,0.3)'; for (let i = 0; i < 9; i++) g.fillRect((dir > 0 ? x : x - 200) + i * 22, F - 110, 1.4, 90); g.fillStyle = '#0a0a0a'; for (const w of [30, 170]) { g.beginPath(); g.arc((dir > 0 ? x : x - 200) + w, F - 14, 12, 0, PI * 2); g.fill(); } g.fillStyle = '#3a3a40'; g.fillRect(dir > 0 ? x - 18 : x, F - 52, 18, 10); };
-    prop({ layer: 'front', draw(g) { if (!roll) return; const off = 30 + gap * 300; boxcar(g, V.x + off, 1, '#5a1a10'); boxcar(g, V.x - off, -1, '#3a2a1a'); } });
+    // an Illinois Central boxcar: planked sides, a sliding door, a roof walk, trucks with spoked wheels, and the knuckle coupler
+    // facing the loser. They run on the back layer, behind both fighters, so nobody is hidden.
+    const boxcar = (g, x, dir, c, num) => {
+      const L = 190, x0 = dir > 0 ? x : x - L, top = F - 104, bot = F - 22;
+      g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x0 + 6, F - 4, L - 12, 4);
+      g.fillStyle = c; g.fillRect(x0, top, L, bot - top);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; for (let i = 1; i < 19; i++) g.fillRect(x0 + i * 10, top, 1, bot - top);
+      g.fillStyle = 'rgba(255,220,180,0.08)'; g.fillRect(x0, top, L, 6);
+      g.fillStyle = '#2a2420'; g.fillRect(x0 - 3, top - 5, L + 6, 6); g.fillStyle = '#4a3a2a'; g.fillRect(x0 + 20, top - 8, L - 40, 3);
+      g.strokeStyle = '#1a1410'; g.lineWidth = 1.4; g.strokeRect(x0 + L / 2 - 26, top + 12, 52, bot - top - 16);
+      g.beginPath(); g.moveTo(x0 + L / 2 - 26, top + 12); g.lineTo(x0 + L / 2 + 26, bot - 4); g.moveTo(x0 + L / 2 + 26, top + 12); g.lineTo(x0 + L / 2 - 26, bot - 4); g.stroke();
+      g.fillStyle = '#e8dcb8'; g.font = '8px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('ILLINOIS CENTRAL', x0 + L * 0.22, top + 22); g.fillText(num, x0 + L * 0.82, top + 22);
+      g.fillStyle = '#1a1814'; g.fillRect(x0 + 4, bot, L - 8, 6);
+      for (const tx of [x0 + 34, x0 + L - 34]) { g.fillStyle = '#2a2a2e'; g.fillRect(tx - 22, bot + 2, 44, 8); for (const wx of [tx - 13, tx + 13]) { const a = (s.t * 10 * (1 - gap)) % (PI * 2); g.fillStyle = '#141416'; g.beginPath(); g.arc(wx, F - 9, 9, 0, PI * 2); g.fill(); g.strokeStyle = '#4a4a50'; g.lineWidth = 1; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(wx, F - 9); g.lineTo(wx + Math.cos(a + k * PI / 2) * 8, F - 9 + Math.sin(a + k * PI / 2) * 8); g.stroke(); } } }
+      const cx = dir > 0 ? x0 : x0 + L; g.fillStyle = '#3a3a40'; g.fillRect(dir > 0 ? cx - 14 : cx, F - 46, 14, 6); g.fillRect(dir > 0 ? cx - 18 : cx + 12, F - 50, 6, 14);
+    };
+    prop({ layer: 'back', draw(g) { if (!roll) return; const off = 22 + gap * 320; boxcar(g, V.x + off, 1, '#5a1a10', 'NO. 382'); boxcar(g, V.x - off, -1, '#3a2a1a', 'NO. 638'); } });
     s.at(1.0, () => { roll = true; api.sfx('train'); api.sfx('horn'); });
     s.at(2.6, () => { api.sfx('clang'); api.sfx('crunch'); api.sfx('splat'); api.shake(16); api.flash(); burst(V, api, 1.4, 30); });
     s.at(3.6, () => { api.sfx('horn'); say(api, A, 'COUPLED.', 'gold'); });
     s.at(5.6, () => { s.done = true; });
     s.tick = (t, dt) => {
-      if (t < 1.0) { walkTo(A, V.x - A.face * 140, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 1.0) { walkTo(A, V.x - A.face * 150, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }
       if (t < 2.6) { gap = Math.max(0, 1 - ease((t - 1.0) / 1.6)); V.scriptPose = PS.dizzy(V.t); A.scriptPose = PS.stance(A.t); return; }
       gap = 0; A.scriptPose = PS.win(A.t);
     };

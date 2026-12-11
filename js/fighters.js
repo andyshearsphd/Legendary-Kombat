@@ -4,7 +4,7 @@
 const ROSTER = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, eyesF, vNeck, belt, frontTail } = KIT;
 
-  const { held, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // =====================================================================================
   // ANNIE OAKLEY: Darke County, Ohio. Five feet tall, fringed buckskin, medals on her chest, rifle.
@@ -32,8 +32,11 @@ const ROSTER = (() => {
       fringeLine(g, e, c, 9, 4, BUCKD);
     },
     frontHand(g, d, J, st) {
-      // the rifle, always in hand: a long octagonal barrel and a walnut stock
-      held(g, J, 30, (g, L) => { R.line(g, -10, 2, 4, 1, '#5a3418', 4.4); R.line(g, 2, 0, L + 10, 0, '#2a2a30', 2); R.line(g, 2, -0.6, L + 10, -0.6, 'rgba(255,255,255,0.3)', 0.5); });
+      // the rifle comes out only to shoot (her shooting specials, or a fatality that sets st.gun), held level and aimed
+      const rifle = g => { R.line(g, -16, 3, -2, 1, '#5a3418', 4.4); R.line(g, -2, 0, 34, 0, '#2a2a30', 2); R.line(g, -2, -0.6, 34, -0.6, 'rgba(255,255,255,0.3)', 0.5); };
+      if (st.move === 'proj') aim(g, J, rifle);
+      // in Mirror Shot it lies back over her shoulder along the arm
+      else if (st.gun) held(g, J, 16, g => rifle(g));
     },
     head(g, st) {
       humanHead(g, st, {
@@ -98,7 +101,7 @@ const ROSTER = (() => {
       } else if (st.move === 'swing') {
         // the bullwhip, lashed out in a long curve
         held(g, J, 6, g => { R.line(g, -2, 0, 8, 0, LEATHER, 2.6); g.strokeStyle = '#3a2410'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(8, 0); g.bezierCurveTo(30, -10, 50, 8, 70, 2); g.stroke(); });
-      } else if (st.gun) held(g, J, 8, g => { g.fillStyle = '#3a3a40'; g.fillRect(0, -2, 14, 3); g.fillStyle = '#6a5a48'; g.fillRect(-2, -1, 5, 6); });
+      } else if (st.gun || st.move === 'proj') aim(g, J, g => { g.fillStyle = '#3a3a40'; g.fillRect(0, -2, 14, 3); g.fillStyle = '#6a5a48'; g.fillRect(-1, -1, 4, 6); });
     },
     head(g, st) {
       humanHead(g, st, {
@@ -161,7 +164,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const JD = '#2c2018', JDL = '#4a382a', JDW = '#3a2a22';
   const jersey = {
-    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, wings: true, skull: 'devil', skullK: 1.1,
+    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, wings: true, wingsBehind: true, skull: 'devil', skullK: 1.1,
     bio: "Mother Leeds' 13th child, still screaming about it.",
     d: dims({ thigh: 25, shin: 28, torso: 33, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 2.8, shR: 6, footL: 9, footH: 4.4 }),
     col: { torso: JD, armU: JDW, hand: JDW, legU: JD, legL: JD, foot: '#0c0808', neck: JD },
@@ -247,7 +250,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const MM = '#4a4640', MML = '#6e6860', MMD = '#24221e';
   const mothman = {
-    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, skull: 'human',
+    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, wingsBehind: true, skull: 'human',
     bio: 'Shows up right before a disaster. Today the disaster is you.',
     d: dims({ thigh: 30, shin: 30, torso: 36, neck: 1, upper: 26, fore: 28, hipW: 10, shW: 16, chest: 14, belly: 10, back: 11, thighR: 6, kneeR: 4, ankleR: 2.8, shR: 6, footL: 12 }),
     col: { torso: MM, armU: MM, hand: MMD, legU: MMD, legL: MMD, foot: '#141210', neck: MM },

@@ -292,13 +292,13 @@ FATAL.add(K => {
       if (!mirror) return;
       const h = J(A, 'handBx'); g.fillStyle = '#c8a040'; g.beginPath(); g.ellipse(h[0], h[1] - 4, 5, 7, 0, 0, PI * 2); g.fill(); g.fillStyle = '#b8d0e0'; g.beginPath(); g.ellipse(h[0], h[1] - 4, 3.6, 5.6, 0, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(h[0] - 2, h[1] - 8, 1.2, 4);
     } });
-    s.at(0.9, () => { A.face = -A.face; mirror = true; api.sfx('whoosh'); api.bubble('WATCH THIS.', A.x, F - 160, { size: 11, fill: 'white' }); });
+    s.at(0.9, () => { A.face = -A.face; mirror = true; A.st2.gun = true; api.sfx('whoosh'); api.bubble('WATCH THIS.', A.x, F - 160, { size: 11, fill: 'white' }); });
         s.at(3.0, () => {
       api.sfx('shot'); const h = J(V, 'head'), m = J(A, 'handFx'); FX.spark(m[0], m[1], '#fff0a0', 10);
       V.ro.noHead = true; headGib(V, h[0], h[1], { vx: -A.face * -300, vy: -500 }); FX.blood(h[0], h[1], 90, 0, 1.6); FX.burst(h[0], h[1], 12, ['brain', 'eye', 'skullfrag', 'tooth'], 1.1); api.shake(8); api.flash();
     });
     s.at(3.9, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); });
-    s.at(4.4, () => { api.sfx('ding'); api.bubble('BULLSEYE.', A.x, F - 170, { size: 13, fill: 'gold' }); });
+    s.at(4.4, () => { A.st2.gun = false; api.sfx('ding'); api.bubble('BULLSEYE.', A.x, F - 170, { size: 13, fill: 'gold' }); });
     s.at(6.0, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (t < 0.9) { walkTo(A, V.x - A.face * 110 * k, dt, api, 110); V.scriptPose = PS.dizzy(V.t); return; }
