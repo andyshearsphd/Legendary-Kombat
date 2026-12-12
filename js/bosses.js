@@ -92,9 +92,9 @@ const BOSSDEFS = (() => {
     d: dims({ shW: 14, chest: 13.5, belly: 11, back: 10.5, thighR: 6.6, shR: 5 }),
     col: { torso: BROWN, armU: BROWN, armL: BROWN, cuff: '#5a4a2e', hand: AH_S, legU: '#3a3226', legL: '#0e0c0a', foot: '#0a0a0a', neck: AH_S },
     mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'cloth' },
-    // very weak and easy: hits soft, falls apart, barely fights back and never blocks
+    // a practice dummy: hits soft, falls apart, and never moves, attacks or blocks (engine 1.23 aiStyle.dummy)
     stats: { speed: 0.86, power: 0.42, weight: 0.82, frail: 1.8 },
-    cpuLvl: 0.04, aiStyle: { noBlock: true },
+    cpuLvl: 0, aiStyle: { noBlock: true, dummy: true },
     torsoDetail(g, d, st, L) {
       // shirt pockets, a tie, a belt and shoulder strap; the armband is drawn on the arm below
       R.line(g, d.chest * 0.75, -L * 0.98, d.chest * 0.7, -L * 0.55, '#3a2a1a', 2.2);
