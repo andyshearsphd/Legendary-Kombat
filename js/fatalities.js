@@ -188,6 +188,7 @@ FATAL.add(K => {
     s.at(6.4, () => { s.done = true; });
     s.tick = (t, dt) => {
       rise = Math.min(1, t / 0.6);
+      A.st2.wingOpen = Math.max(0, Math.min(1, (t - 0.9) * 3));   // its back wings spread for the flight (engine 1.22)
       if (t < 1.0) { walkTo(A, V.x - A.face * 24 * k, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }
       if (t < 2.4) {
         // up into the air with the loser in its claws, over the chimney

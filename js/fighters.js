@@ -4,7 +4,7 @@
 const ROSTER = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, eyesF, vNeck, belt, frontTail } = KIT;
 
-  const { held, aim, club, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, club, trailMothWing, wingRest, backBatWings, frontBatWings, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // =====================================================================================
   // ANNIE OAKLEY: Darke County, Ohio. Five feet tall, fringed buckskin, medals on her chest, rifle.
@@ -164,24 +164,15 @@ const ROSTER = (() => {
   // =====================================================================================
   const JD = '#2c2018', JDL = '#4a382a', JDW = '#3a2a22';
   const jersey = {
-    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, wings: true, skull: 'devil', skullK: 1.1,
+    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, claws: true, skull: 'devil', skullK: 1.1,
     bio: "Mother Leeds' 13th child, still screaming about it.",
-    d: dims({ thigh: 25, shin: 28, torso: 33, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 2.8, shR: 6, footL: 9, footH: 4.4 }),
-    col: { torso: JD, armU: JDW, hand: JDW, legU: JD, legL: JD, foot: '#0c0808', neck: JD },
-    mat: { torso: 'fur', legU: 'fur', legL: 'fur', neck: 'fur' }, calf: 0.1,
+    d: dims({ thigh: 25, shin: 28, torso: 33, neck: 8, upper: 13, fore: 12, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 2.8, shR: 6, footL: 9, footH: 4.4 }),
+    col: { torso: JD, armU: JD, armL: JD, hand: JDW, legU: JD, legL: JD, foot: '#0c0808', neck: JD },
+    mat: { torso: 'fur', armU: 'fur', armL: 'fur', legU: 'fur', legL: 'fur', neck: 'fur' }, calf: 0.1,
     stats: { speed: 1.08, power: 1.0, weight: 0.95 },
-    // leathery bat wings in place of arms: fingers fanned from the wrist with membrane between
-    wing(g, A, dark, d, st) {
-      const c = dark ? sh(JDW, -0.3) : JDW, a = A.a2, w = A.wr, k = d.k;
-      const tips = [-0.9, -0.35, 0.25, 0.85].map((o, i) => R.add(w, R.dir(a + o, (30 - i * 3) * k)));
-      g.beginPath(); g.moveTo(...A.s0); g.lineTo(...A.el); g.lineTo(...w);
-      for (let i = 0; i < tips.length; i++) { g.lineTo(...tips[i]); if (i < tips.length - 1) g.quadraticCurveTo(...R.lerp2(R.lerp2(tips[i], tips[i + 1], 0.5), w, 0.35), ...tips[i + 1]); }
-      g.quadraticCurveTo(...R.lerp2(A.el, A.s0, 0.5), A.s0[0] - 2 * k, A.s0[1] + 6 * k); g.closePath();
-      g.fillStyle = dark ? 'rgba(40,24,20,0.92)' : 'rgba(70,44,36,0.9)'; g.fill();
-      R.line(g, A.s0[0], A.s0[1], A.el[0], A.el[1], c, 3.4 * k); R.line(g, A.el[0], A.el[1], w[0], w[1], c, 2.6 * k);
-      for (const t of tips) R.line(g, w[0], w[1], t[0], t[1], c, 1.2 * k);
-      R.poly(g, [[w[0], w[1]], [w[0] + 2 * k, w[1] - 5 * k], [w[0] + 3 * k, w[1] + 1]], '#d8ccb0');
-    },
+    // small clawed arms, "small and rarely used" in the 1909 accounts; the bat wings grow from the back, folded tight while
+    // it fights and spread in the air, in flying moves and in the win (engine 1.22 backWings)
+    backWings: backBatWings(JDW, 'rgba(70,44,36,0.92)'),
     tail(g, d, J, st) {
       const w = Math.sin((st.t || 0) * 4) * 0.25; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
       for (let i = 0; i < 9; i++) { const a = PI * 0.55 + i * 0.12 + w * Math.sin(i), q = R.add(p, R.dir(a, 5 * d.k)); R.seg(g, p, q, 2.2 * d.k * (1 - i / 12), 2 * d.k * (1 - i / 12), JD, 'skin', {}); p = q; }
@@ -252,27 +243,15 @@ const ROSTER = (() => {
   const MM = '#4a4640', MML = '#6e6860', MMD = '#24221e';
   const mothman = {
     id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, skull: 'human',
+    poseMod: (p, f, state) => LK.wingRest(p, f, state),   // wings held low like a cloak at rest, raised only to strike
     bio: 'Shows up right before a disaster. Today the disaster is you.',
     d: dims({ thigh: 30, shin: 30, torso: 36, neck: 1, upper: 26, fore: 28, hipW: 10, shW: 16, chest: 14, belly: 10, back: 11, thighR: 6, kneeR: 4, ankleR: 2.8, shR: 6, footL: 12 }),
     col: { torso: MM, armU: MM, hand: MMD, legU: MMD, legL: MMD, foot: '#141210', neck: MM },
     mat: { torso: 'fur', legU: 'fur', legL: 'skin', neck: 'fur' }, calf: 0.05,
     stats: { speed: 1.06, power: 1.0, weight: 0.95 },
     // great moth wings: a dusty gray sail from shoulder to wrist and far past it, with eyespots
-    wing(g, A, dark, d, st) {
-      // the wing hangs from the shoulder whatever the arm is doing: the leading edge runs out along the arm to a long tip,
-      // and the sail drops in a broad lobe to below the hip
-      const k = d.k, s0 = A.s0, a = Math.atan2(A.wr[1] - s0[1], A.wr[0] - s0[0]), reach = Math.hypot(A.wr[0] - s0[0], A.wr[1] - s0[1]);
-      const tip = R.add(s0, R.dir(a, Math.max(reach, 30 * k) + 22 * k)), mid = R.add(s0, R.dir(a + 0.9, 40 * k)), low = R.add(s0, R.dir(a + 1.6, 34 * k));
-      g.beginPath(); g.moveTo(s0[0], s0[1] - 3 * k); g.quadraticCurveTo(...R.add(R.lerp2(s0, tip, 0.5), R.dir(a - PI / 2, 8 * k)), ...tip);
-      g.quadraticCurveTo(...R.add(mid, R.dir(a + 0.4, 10 * k)), ...mid); g.quadraticCurveTo(...R.add(low, R.dir(a + 0.9, 8 * k)), ...low); g.lineTo(s0[0], s0[1] + 6 * k); g.closePath();
-      const c = dark ? sh(MM, -0.3) : MM; g.fillStyle = lit(g, mid[0], mid[1], 34 * k, c, 0.15, -0.5); g.fill();
-      g.save(); g.clip(); R.srand(dark ? 3 : 4);
-      for (let i = 0; i < 40; i++) { g.fillStyle = R.rr() < 0.5 ? 'rgba(20,18,14,0.3)' : 'rgba(200,190,170,0.12)'; g.fillRect(mid[0] + (R.rr() - 0.5) * 60 * k, mid[1] + (R.rr() - 0.5) * 60 * k, 2, 1); }
-      const es = R.lerp2(s0, mid, 0.62); R.ball(g, es[0], es[1], 4 * k, '#1a1612'); R.ball(g, es[0], es[1], 2.2 * k, dark ? '#4a1410' : '#8a2a1c');
-      g.restore();
-      R.line(g, s0[0], s0[1], tip[0], tip[1], MMD, 1.8 * k);
-      for (const p of [mid, low]) R.line(g, s0[0], s0[1], p[0], p[1], 'rgba(20,18,14,0.5)', 0.9 * k);
-    },
+    // the wing IS the arm (most witnesses saw no arms): the sail trails behind the strike, the near wing see-through
+    wing: trailMothWing(MM, MMD, '#8a2a1c'),
     head(g, st) {
       // hardly any head at all: a hunched dome sunk into the shoulders, with the two huge red eyes
       g.beginPath(); g.ellipse(2, -8, 11, 9, 0.1, 0, PI * 2); fillLit(g, MM, 3, -10, 12, 0.2, -0.65);
@@ -339,7 +318,7 @@ const ROSTER = (() => {
     calamity: { detail: (g, d, G) => { belt(g, G, LEATHER, '#d8b048'); },
       head(g, st) { humanFront(g, st, { skin: CJ_S, w: 8, chin: 1.2, eyeC: '#4a5a40', back(g) { g.fillStyle = CJ_H; g.beginPath(); g.ellipse(0, -16, 10.5, 12, 0, 0, PI * 2); g.fill(); }, front(g) { hatF(g, '#3a2a1c', 9, 15, '#1a120a'); } }); } },
     dogman: { behind: (g, d, G, st) => frontTail(g, d, G, st, [DG, DGD], 8, 7, 5, true) },
-    jersey: { wing(g, d, A, st) { const k = d.k; g.fillStyle = 'rgba(60,38,30,0.92)'; g.beginPath(); g.moveTo(A.s0[0], A.s0[1]); g.lineTo(A.wr[0] + A.sd * 26 * k, A.wr[1] - 30 * k); g.lineTo(A.wr[0] + A.sd * 30 * k, A.wr[1]); g.lineTo(A.wr[0] + A.sd * 20 * k, A.wr[1] + 18 * k); g.closePath(); g.fill(); R.line(g, A.s0[0], A.s0[1], A.wr[0], A.wr[1], JDW, 3 * k); } },
+    jersey: { behind: frontBatWings(JDW, 'rgba(60,38,30,0.92)') },
     henry: { detail: (g, d, G) => { R.line(g, -G.shx * 0.5, G.sY, -G.shx * 0.4, G.hipY, '#5a2a18', 2.4); R.line(g, G.shx * 0.5, G.sY, G.shx * 0.4, G.hipY, '#5a2a18', 2.4); vNeck(g, G, JH_S, 0.25); },
       head(g, st) { humanFront(g, st, { skin: JH_S, w: 8.8, chin: 2, eyeC: '#1a0e08', browC: 'rgba(10,5,2,0.95)', back(g) { g.fillStyle = '#140c08'; g.beginPath(); g.ellipse(0, -20, 9.6, 8, 0, 0, PI * 2); g.fill(); } }); } },
     mothman: { wing(g, d, A, st) { const k = d.k; g.fillStyle = '#4a4640'; g.beginPath(); g.moveTo(A.s0[0], A.s0[1] - 4 * k); g.quadraticCurveTo(A.wr[0] + A.sd * 30 * k, A.wr[1] - 50 * k, A.wr[0] + A.sd * 44 * k, A.wr[1] - 20 * k); g.quadraticCurveTo(A.wr[0] + A.sd * 30 * k, A.wr[1] + 20 * k, A.s0[0], A.s0[1] + 20 * k); g.closePath(); g.fill(); R.ball(g, A.wr[0] + A.sd * 20 * k, A.wr[1] - 10 * k, 4 * k, '#8a2a1c'); }, neck: -8 },

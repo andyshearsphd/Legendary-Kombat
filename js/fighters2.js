@@ -3,7 +3,7 @@
 'use strict';
 const MORE = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, belt, vNeck, frontTail } = KIT;
-  const { held, aim, club, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, club, trailBatWing, wingRest, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // leathery bat wings in place of arms (shared by the Van Meter Visitor; the Jersey Devil has its own)
   function batWing(col, film) {
@@ -193,12 +193,14 @@ const MORE = (() => {
   const VM = '#4a4a50', VMD = '#26262c', VML = '#6a6a74';
   const vanmeter = {
     id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, skull: 'goose', skullK: 1.2,
+    poseMod: (p, f, state) => LK.wingRest(p, f, state, [-0.35, 0.5], [-0.55, 0.5]),   // wings folded behind the back at rest, brought round only to strike
     bio: "1903's bat-winged terror with a headlamp horn.",
     d: dims({ thigh: 26, shin: 28, torso: 35, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 3, shR: 6, footL: 13 }),
     col: { torso: VM, armU: VMD, hand: VMD, legU: VM, legL: VM, foot: VMD, neck: VM },
     mat: { torso: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.1, talons: true,
     stats: { speed: 1.06, power: 1.02, weight: 0.98 },
-    wing: batWing(VMD, 'rgba(70,66,74,0.92)'),
+    // bat wings in place of arms; the membrane trails behind the arm and the near wing is see-through
+    wing: trailBatWing(VMD, 'rgba(70,66,74,0.92)'),
     torsoDetail(g, d, st, L) { g.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 5; i++) g.fillRect(-d.back * 0.6, -L * (0.2 + i * 0.15), d.back + d.chest * 0.6, 1); },
     head(g, st) {
       const jaw = st.jaw || 0;

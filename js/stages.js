@@ -21,7 +21,7 @@
 
   // ---------- BLUFF CREEK: Six Rivers National Forest, California. Creek bed, redwoods, a camera on a tripod ----------
   function bluff(B, F) {
-    vg(B, 0, 0, BW, H, ['#0a1018', '#122018', '#1a2a1c', '#203020']);
+    LKV.sky(B, 'bluff');   // the vivid night sky (js/stages3.js)
     setSeed(11);
     for (let i = 0; i < 40; i++) pine(B, rr(0, BW), 150, rr(60, 110), shade('#18301e', rr(-0.2, 0.1)), '#1a120c', 0.22);
     fog(B, 110, 60, 'rgba(160,180,170,0.35)');
@@ -43,7 +43,7 @@
 
   // ---------- THE TNT AREA: near Point Pleasant, West Virginia. WWII bunker igloos at night, red eyes in the dark ----------
   function tnt(B, F) {
-    vg(B, 0, 0, BW, H, ['#020308', '#060a14', '#0c1220', '#121a22']);
+    LKV.sky(B, 'tnt');   // the vivid night sky (js/stages3.js)
     setSeed(21); stars(B, 140, 100); moon(B, 980, 44, 16, '#d8d4c4');
     clouds(B, 20, 90, 12, 'rgba(14,18,30,0.7)', 'rgba(140,150,180,0.2)', 1);
     treeline(B, 150, 60, '#0a120e', 30, 70);
@@ -74,7 +74,7 @@
 
   // ---------- BIG BEND TUNNEL: Talcott, West Virginia. The tunnel mouth, the steam drill, the river below ----------
   function bigbend(B, F) {
-    vg(B, 0, 0, BW, H, ['#0a0c14', '#181a22', '#262428', '#2e2a26']);
+    LKV.sky(B, 'bigbend');   // the vivid night sky (js/stages3.js)
     setSeed(31); stars(B, 60, 50);
     // the mountain and the stone portal
     B.fillStyle = '#1a1e16'; B.beginPath(); B.moveTo(0, 60); B.quadraticCurveTo(300, 10, 640, 30); B.quadraticCurveTo(980, 0, BW, 50); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
@@ -102,7 +102,7 @@
 
   // ---------- DEADWOOD 1876: Dakota Territory gold camp. Main street, saloon front, mud ----------
   function deadwood(B, F) {
-    vg(B, 0, 0, BW, H, ['#0c0a14', '#1c1620', '#2a2024', '#30261e']);
+    LKV.sky(B, 'deadwood');   // the vivid night sky (js/stages3.js)
     setSeed(41); stars(B, 80, 60); moon(B, 200, 40, 14, '#e8dcb8');
     // the gulch walls, pines on the ridge
     B.fillStyle = '#16140e'; B.beginPath(); B.moveTo(0, 70); B.lineTo(200, 40); B.lineTo(420, 90); B.lineTo(BW, 60); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
@@ -181,22 +181,16 @@
   Object.assign(DEFS, MORESTAGES.defs);
   const ROTATION = ['bluff', 'tnt', 'bigbend', 'deadwood'].concat(MORESTAGES.rotation);
 
-  // the gothic finish on every arena: a cold violet cast, deeper shadows round the edges, a little mist on the floor
+  // the finish on every arena (js/stages3.js): its own extra scenery, light, colored fog, a color grade and gothic dark corners
   for (const id in DEFS) {
     const draw = DEFS[id].draw;
-    DEFS[id].draw = (B, F) => {
-      draw(B, F);
-      B.fillStyle = 'rgba(26,10,40,0.2)'; B.fillRect(0, 0, BW, H);
-      let gr = B.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0.35)'); gr.addColorStop(0.5, 'rgba(0,0,0,0)'); B.fillStyle = gr; B.fillRect(0, 0, BW, H);
-      F.fillStyle = 'rgba(14,6,22,0.18)'; F.fillRect(0, 0, AWX, H);
-      gr = F.createLinearGradient(0, FY - 4, 0, FY + 16); gr.addColorStop(0, 'rgba(150,140,170,0.18)'); gr.addColorStop(1, 'rgba(150,140,170,0)'); F.fillStyle = gr; F.fillRect(0, FY - 4, AWX, 20);
-    };
+    DEFS[id].draw = (B, F) => { draw(B, F); LKV.finish(B, F, id); };
   }
   // bats crossing every sky now and then
   function bats(g, t) {
     for (let i = 0; i < 4; i++) { const ph = (t * 0.06 + i * 0.27) % 1; if (ph > 0.35) continue; const x = ph / 0.35 * (BW + 80) - 40, y = 30 + i * 18 + Math.sin(t * 2 + i) * 8, f = Math.sin(t * 20 + i) * 3;
       g.fillStyle = '#020104'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 4, y - 3 - f, x - 8, y + f * 0.5); g.quadraticCurveTo(x - 4, y - 1, x, y + 2); g.quadraticCurveTo(x + 4, y - 1, x + 8, y + f * 0.5); g.quadraticCurveTo(x + 4, y - 3 - f, x, y); g.fill(); }
   }
-  const live2 = (g, id, t, info) => { live(g, id, t, info); MORESTAGES.live(g, id, t); bats(g, t); };
+  const live2 = (g, id, t, info) => { live(g, id, t, info); MORESTAGES.live(g, id, t); LKV.live(g, id, t); bats(g, t); };
   STAGES.define({ defs: DEFS, fallback: 'bluff', rotation: ROTATION, single: ROTATION.concat(['newell', 'sawmill']), live: live2, drawBelow });
 })();

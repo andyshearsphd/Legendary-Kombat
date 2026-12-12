@@ -11,7 +11,7 @@ const MORESTAGES = (() => {
 
   // ---------- MOCA GOAT FARM: Moca, Puerto Rico. Goat pens on a tropical night, drained goats ----------
   function moca(B, F) {
-    vg(B, 0, 0, BW, H, ['#060410', '#120c1e', '#1e1424', '#22181a']);
+    LKV.sky(B, 'moca');   // the vivid night sky (js/stages3.js)
     setSeed(101); stars(B, 120, 90); moon(B, 1040, 38, 15, '#e8dcc8');
     // royal palms and the hills
     B.fillStyle = '#0e140e'; B.beginPath(); B.moveTo(0, 120); B.quadraticCurveTo(320, 80, 640, 110); B.quadraticCurveTo(960, 70, BW, 115); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
@@ -29,7 +29,7 @@ const MORESTAGES = (() => {
 
   // ---------- SKUNK APE COUNTRY: the Big Cypress swamp near Ochopee, Florida. Cypress, an airboat, gators ----------
   function skunkape(B, F) {
-    vg(B, 0, 0, BW, H, ['#04080a', '#0a1414', '#121c16', '#14201a']);
+    LKV.sky(B, 'skunkape');   // the vivid night sky (js/stages3.js)
     setSeed(111); stars(B, 60, 60); moon(B, 300, 40, 13, '#d8e0c8');
     for (let i = 0; i < 16; i++) cypress(B, rr(0, BW), 176, rr(80, 150));
     fog(B, 120, 70, 'rgba(110,140,110,0.3)');
@@ -44,7 +44,7 @@ const MORESTAGES = (() => {
 
   // ---------- SCAPE ORE SWAMP: Browntown, near Bishopville, South Carolina. A night road by the swamp, a chewed-up car ----------
   function scapeore(B, F) {
-    vg(B, 0, 0, BW, H, ['#040408', '#0a0c12', '#121612', '#161a12']);
+    LKV.sky(B, 'scapeore');   // the vivid night sky (js/stages3.js)
     setSeed(121); stars(B, 80, 70);
     for (let i = 0; i < 12; i++) cypress(B, rr(0, BW), 168, rr(70, 120));
     fog(B, 130, 50, 'rgba(90,110,90,0.32)');
@@ -64,7 +64,7 @@ const MORESTAGES = (() => {
 
   // ---------- VAN METER MINE: Van Meter, Iowa, 1903. The brick works, lanterns, a mob with rifles. Pit: the mine shaft ----------
   function vanmeter(B, F) {
-    vg(B, 0, 0, BW, H, ['#060408', '#120c10', '#1e1414', '#241812']);
+    LKV.sky(B, 'vanmeter');   // the vivid night sky (js/stages3.js)
     setSeed(131); stars(B, 80, 60); clouds(B, 20, 70, 10, 'rgba(14,10,16,0.75)', 'rgba(160,140,130,0.18)', 1);
     // the brick works: kilns, a smokestack
     for (const [x, w, h] of [[80, 160, 90], [300, 120, 70], [860, 200, 100]]) { wall(B, x, 186 - h, w, h, '#6a3020'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 186 - h; r < 186; r += 5) { B.fillRect(x, r, w, 0.8); } for (let i = 0; i < 3; i++) win(B, x + 16 + i * (w - 40) / 2, 186 - h + 20, 14, 18, i === 1); }
@@ -81,7 +81,7 @@ const MORESTAGES = (() => {
 
   // ---------- LITTLE MIAMI BRIDGE: Loveland, Ohio. Night, rain, headlights, a guardrail above the river ----------
   function loveland(B, F) {
-    vg(B, 0, 0, BW, H, ['#04060a', '#0a1018', '#10161e', '#121a1e']);
+    LKV.sky(B, 'loveland');   // the vivid night sky (js/stages3.js)
     setSeed(141); treeline(B, 120, 50, '#0a100c', 30, 60);
     water(B, 150, 40, '#0c161e', '#060a10');
     // the old bridge's trusses across the back
@@ -97,7 +97,7 @@ const MORESTAGES = (() => {
 
   // ---------- JOHNNY APPLESEED PARK: Fort Wayne, Indiana. Orchard rows, festival tents, the riverbank, his grave ----------
   function appleseed(B, F) {
-    vg(B, 0, 0, BW, H, ['#06040a', '#120c18', '#1a1418', '#1c1812']);
+    LKV.sky(B, 'appleseed');   // the vivid night sky (js/stages3.js)
     setSeed(151); stars(B, 80, 60); moon(B, 160, 36, 13, '#e8dcc8');
     // gnarled apple trees in rows, bare-ish, with a few red apples
     for (let i = 0; i < 9; i++) { const x = 60 + i * 140 + rr(-20, 20); B.strokeStyle = '#1e140c'; B.lineWidth = 4; B.beginPath(); B.moveTo(x, 186); B.quadraticCurveTo(x - 6, 150, x + 4, 120); B.stroke(); for (let k = 0; k < 6; k++) { const a = -PI / 2 + rr(-1.2, 1.2); B.lineWidth = 2; B.beginPath(); B.moveTo(x + 4, 125); B.quadraticCurveTo(x + Math.cos(a) * 20, 110 + Math.sin(a) * 10, x + Math.cos(a) * 40, 100 + Math.sin(a) * 26); B.stroke(); }
@@ -113,7 +113,7 @@ const MORESTAGES = (() => {
 
   // ---------- POPE LICK CREEK: Louisville, Kentucky. Woods and the creek bank, nothing else ----------
   function popelick(B, F) {
-    vg(B, 0, 0, BW, H, ['#040306', '#0c0a10', '#12100e', '#16140e']);
+    LKV.sky(B, 'popelick');   // the vivid night sky (js/stages3.js)
     setSeed(161); clouds(B, 10, 80, 10, 'rgba(10,8,12,0.8)', 'rgba(120,110,120,0.15)', 1); moon(B, 700, 34, 12, '#c8c0b0');
     for (let i = 0; i < 26; i++) { const x = rr(0, BW), h = rr(80, 160); B.strokeStyle = '#0c0a08'; B.lineWidth = rr(3, 7); B.beginPath(); B.moveTo(x, 190); B.quadraticCurveTo(x + rr(-8, 8), 190 - h * 0.5, x + rr(-6, 6), 190 - h); B.stroke(); for (let k = 0; k < 4; k++) { B.lineWidth = 1.2; B.beginPath(); const y = 190 - h * (0.5 + k * 0.12); B.moveTo(x, y); B.lineTo(x + rr(-30, 30), y - rr(10, 30)); B.stroke(); } }
     fog(B, 130, 70, 'rgba(110,100,110,0.35)');
@@ -126,7 +126,7 @@ const MORESTAGES = (() => {
 
   // ---------- TAOS PLAZA: Taos, New Mexico. Adobe walls, fur-trade goods, the mountains ----------
   function taos(B, F) {
-    vg(B, 0, 0, BW, H, ['#080610', '#1a1220', '#2a1c20', '#2e2018']);
+    LKV.sky(B, 'taos');   // the vivid night sky (js/stages3.js)
     setSeed(171); stars(B, 140, 80); moon(B, 1000, 34, 14, '#f0e4c8');
     B.fillStyle = '#16121a'; B.beginPath(); B.moveTo(0, 110); B.lineTo(200, 60); B.lineTo(380, 100); B.lineTo(600, 46); B.lineTo(820, 96); B.lineTo(1040, 64); B.lineTo(BW, 100); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
     // adobe fronts with vigas (roof beams) sticking out, a portal walkway, strings of chiles
@@ -146,7 +146,7 @@ const MORESTAGES = (() => {
 
   // ---------- CANTON ROUNDHOUSE: Canton, Mississippi. The Illinois Central roundhouse, the turntable, engines steaming ----------
   function canton(B, F) {
-    vg(B, 0, 0, BW, H, ['#060608', '#101014', '#1a1816', '#1e1a14']);
+    LKV.sky(B, 'canton');   // the vivid night sky (js/stages3.js)
     setSeed(181); clouds(B, 10, 90, 12, 'rgba(20,18,20,0.75)', 'rgba(150,140,130,0.16)', 1);
     // the brick roundhouse with its arched stall doors
     wall(B, 0, 80, BW, 106, '#4a2a1e'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 80; r < 186; r += 5) B.fillRect(0, r, BW, 0.8);
@@ -165,7 +165,7 @@ const MORESTAGES = (() => {
 
   // ---------- NEWELL'S FARM, OCTOBER 1869: Cardiff, New York. The well dig, the canvas tent, the line of paying gawkers ----------
   function newell(B, F) {
-    vg(B, 0, 0, BW, H, ['#080810', '#14141c', '#1e1c1a', '#201c14']);
+    LKV.sky(B, 'newell');   // the vivid night sky (js/stages3.js)
     setSeed(191); stars(B, 60, 40); clouds(B, 20, 70, 10, 'rgba(14,14,18,0.7)', 'rgba(170,160,150,0.18)', 1);
     treeline(B, 140, 40, '#14140e', 26, 50);
     // the big exhibition tent, lit from inside, the sign over the flap
@@ -184,7 +184,7 @@ const MORESTAGES = (() => {
 
   // ---------- RED RIVER SAWMILL: the Red River Lumber Company. Belts, the log carriage, sawdust. Pit: the saw ----------
   function sawmill(B, F) {
-    vg(B, 0, 0, BW, H, ['#0a0606', '#160e0a', '#22160e', '#26180c']);
+    LKV.sky(B, 'sawmill');   // the vivid night sky (js/stages3.js)
     setSeed(201);
     // the mill shed: timber posts, stacked pine, belts running to pulleys overhead
     for (let x = 0; x < BW; x += 120) { B.fillStyle = '#2a1a10'; B.fillRect(x, 30, 10, 156); }
@@ -204,7 +204,7 @@ const MORESTAGES = (() => {
 
   // ---------- FULK LAKE: Churubusco, Indiana. The lakeshore, Turtle Days banners, a Hoosier crowd. Pit: the lake ----------
   function fulk(B, F) {
-    vg(B, 0, 0, BW, H, ['#060610', '#0e1018', '#141a18', '#161c14']);
+    LKV.sky(B, 'fulk');   // the vivid night sky (js/stages3.js)
     setSeed(221); stars(B, 80, 60); moon(B, 920, 36, 14, '#e8e0c8');
     treeline(B, 128, 40, '#0e140e', 24, 50);
     water(B, 132, 40, '#101c1e', '#0a1214');
@@ -222,7 +222,7 @@ const MORESTAGES = (() => {
 
   // ---------- BULWAGGA BAY: Port Henry, New York, on Lake Champlain. The shore, the sightings billboard, tourists. Pit: the lake ----------
   function bulwagga(B, F) {
-    vg(B, 0, 0, BW, H, ['#04060c', '#0a1018', '#0e1618', '#121812']);
+    LKV.sky(B, 'bulwagga');   // the vivid night sky (js/stages3.js)
     setSeed(231); stars(B, 80, 60); clouds(B, 20, 70, 10, 'rgba(12,14,20,0.7)', 'rgba(150,160,170,0.16)', 1);
     // the Adirondacks across the water, the lake
     B.fillStyle = '#0c1014'; B.beginPath(); B.moveTo(0, 110); B.lineTo(240, 80); B.lineTo(520, 104); B.lineTo(820, 70); B.lineTo(BW, 100); B.lineTo(BW, 130); B.lineTo(0, 130); B.fill();
@@ -243,7 +243,7 @@ const MORESTAGES = (() => {
 
   // ---------- FLATWOODS HILL: Braxton County, West Virginia, 1952. Night, glowing mist, a farm fence, the burning light on the hill ----------
   function flatwoods(B, F) {
-    vg(B, 0, 0, BW, H, ['#040408', '#0a0a12', '#0e1012', '#10120e']);
+    LKV.sky(B, 'flatwoods');   // the vivid night sky (js/stages3.js)
     setSeed(241); stars(B, 120, 90);
     B.fillStyle = '#0c100c'; B.beginPath(); B.moveTo(0, 150); B.quadraticCurveTo(400, 70, 760, 110); B.quadraticCurveTo(1000, 130, BW, 120); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
     for (let i = 0; i < 10; i++) tree(B, rr(0, BW), rr(120, 160), rr(30, 60), '#0a0e0a');
@@ -259,7 +259,7 @@ const MORESTAGES = (() => {
 
   // ---------- ONEIDA COUNTY FAIR 1896: Rhinelander, Wisconsin. The midway, a dark exhibit tent, crowds paying to see the Hodag ----------
   function oneida(B, F) {
-    vg(B, 0, 0, BW, H, ['#080610', '#140e1a', '#1c1418', '#1e1812']);
+    LKV.sky(B, 'oneida');   // the vivid night sky (js/stages3.js)
     setSeed(251); stars(B, 70, 50);
     treeline(B, 120, 40, '#0e120e', 26, 56);
     // strings of lanterns over the midway
