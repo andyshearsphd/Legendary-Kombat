@@ -3,7 +3,7 @@
 'use strict';
 const MORE = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, belt, vNeck, frontTail } = KIT;
-  const { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, club, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // leathery bat wings in place of arms (shared by the Van Meter Visitor; the Jersey Devil has its own)
   function batWing(col, film) {
@@ -68,8 +68,8 @@ const MORE = (() => {
   // =====================================================================================
   const SA = '#4a5236', SAD = '#262c1a', SAF = '#2c2a20';
   const skunkape = {
-    id: 'skunkape', name: 'SKUNK APE', short: 'SKUNK APE', him: 'HIM', k: 1.16,
-    bio: "Florida's foulest. You smell him before you see him.",
+    id: 'skunkape', name: 'SKUNK APE', short: 'SKUNK APE', him: 'IT', k: 1.16,
+    bio: "Florida's foulest. You smell it before you see it.",
     d: dims({ thigh: 26, shin: 24, torso: 37, neck: 3, upper: 23, fore: 23, hipW: 15, shW: 18, chest: 18, belly: 17, back: 15, thighR: 8.6, kneeR: 6, ankleR: 4.8, shR: 7.6, elbowR: 5.6, wristR: 4.6, fist: 5.4, footL: 17, footH: 5 }),
     col: { torso: SA, armU: SA, armL: SA, hand: SAF, legU: SA, legL: sh(SA, -0.15), foot: SAF, neck: SA },
     mat: { torso: 'fur', armU: 'fur', armL: 'fur', legU: 'fur', legL: 'fur', neck: 'fur' }, bicep: 0.3, calf: 0.25,
@@ -158,7 +158,7 @@ const MORE = (() => {
   // =====================================================================================
   const PL = '#d8d0bc', PLD = '#8a8070', PLS = '#a89880';
   const popelick = {
-    id: 'popelick', name: 'POPE LICK MONSTER', short: 'POPE LICK', him: 'HIM', k: 1.1, skull: 'devil',
+    id: 'popelick', name: 'POPE LICK MONSTER', short: 'POPE LICK', him: 'IT', k: 1.1, skull: 'devil',
     bio: 'Half man, half goat, all bad intentions.',
     d: dims({ thigh: 24, shin: 30, torso: 35, neck: 6, hipW: 12, shW: 16, chest: 16, belly: 13, back: 12, thighR: 8, kneeR: 4.2, ankleR: 2.6, shR: 6.2, footL: 8, footH: 4.4 }),
     col: { torso: PL, armU: PLS, armL: PLS, hand: PLS, legU: PL, legL: PLD, foot: '#1a1410', neck: PL },
@@ -192,7 +192,7 @@ const MORE = (() => {
   // =====================================================================================
   const VM = '#4a4a50', VMD = '#26262c', VML = '#6a6a74';
   const vanmeter = {
-    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, wingsBehind: true, skull: 'goose', skullK: 1.2,
+    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, skull: 'goose', skullK: 1.2,
     bio: "1903's bat-winged terror with a headlamp horn.",
     d: dims({ thigh: 26, shin: 28, torso: 35, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 3, shR: 6, footL: 13 }),
     col: { torso: VM, armU: VMD, hand: VMD, legU: VM, legL: VM, foot: VMD, neck: VM },
@@ -224,6 +224,7 @@ const MORE = (() => {
   const FR = '#4a6a3a', FRD = '#263a1e', FRL = '#a8b878';
   const frogman = {
     id: 'frogman', name: 'LOVELAND FROGMAN', short: 'FROGMAN', him: 'HIM', k: 0.84, webbed: true, skull: 'cat', skullK: 1.2,
+    weapon: { reach: 10 },   // engine 1.21: every punch is a strike with the weapon in hand
     bio: 'Walked out of the Little Miami River and kept walking.',
     d: dims({ thigh: 28, shin: 28, torso: 30, neck: 3, upper: 18, fore: 18, hipW: 13, shW: 13, chest: 14, belly: 15, back: 12, thighR: 9, kneeR: 5, ankleR: 3, shR: 5, elbowR: 3.6, wristR: 2.8, fist: 3.8, footL: 18, footH: 3 }),
     col: { torso: FR, armU: FR, armL: FR, hand: FRD, legU: FR, legL: FR, foot: FRD, neck: FR },
@@ -234,8 +235,9 @@ const MORE = (() => {
       R.srand(81); for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(20,40,14,0.45)'; g.beginPath(); g.arc(-d.back * 0.8 + R.rr() * d.back, -L * R.rr(), 1.6 + R.rr() * 1.6, 0, PI * 2); g.fill(); }
     },
     frontHand(g, d, J, st) {
-      // the wand from the 1955 sighting, always in hand, fizzing at the tip
-      held(g, J, 20, (g, L) => { R.line(g, -2, 0, L, 0, '#3a3a40', 1.6); if (!st.dead) { g.fillStyle = Math.random() < 0.5 ? '#fff4a0' : '#a0d8ff'; for (let i = 0; i < 3; i++) g.fillRect(L + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, 1.4, 1.4); } });
+      // the wand from the 1955 sighting, always in hand, fizzing at the tip; every punch jabs it and throws sparks
+      const jab = st.limb === 'handFx' && st.mts && st.mt >= st.mts[0] && st.mt < st.mts[0] + st.mts[1] + 0.06;
+      held(g, J, 20, (g, L) => { R.line(g, -2, 0, L, 0, '#3a3a40', 1.6); if (jab) { for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#fff4a0' : '#a0d8ff'; const r = 3 + Math.random() * 9, a = Math.random() * PI * 2; g.fillRect(L + 2 + Math.cos(a) * r, Math.sin(a) * r, 1.8, 1.8); } g.fillStyle = 'rgba(255,250,200,0.8)'; g.beginPath(); g.arc(L + 1, 0, 3, 0, PI * 2); g.fill(); } if (!st.dead) { g.fillStyle = Math.random() < 0.5 ? '#fff4a0' : '#a0d8ff'; for (let i = 0; i < 3; i++) g.fillRect(L + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, 1.4, 1.4); } });
     },
     head(g, st) {
       const jaw = st.jaw || 0;
@@ -378,6 +380,7 @@ const MORE = (() => {
   const stripes = (g, x, y, w, h) => { g.fillStyle = STRIPE; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(230,230,240,0.6)'; for (let i = x + 1; i < x + w; i += 3) g.fillRect(i, y, 0.8, h); };
   const casey = {
     id: 'casey', name: 'CASEY JONES', short: 'CASEY', him: 'HIM', k: 1.04, throw: 'hip',
+    weapon: { reach: 16 },   // engine 1.21: every punch is a strike with the weapon in hand
     bio: 'Gets there on the advertised, every time.',
     d: dims({ shW: 15.5, chest: 15, belly: 13, back: 11.5 }),
     col: { torso: STRIPE, armU: '#c8c0b0', armL: '#c8c0b0', cuff: '#a8a090', hand: CJ_S, legU: STRIPE, legL: STRIPE, foot: '#1a1410', neck: CJ_S },
@@ -390,7 +393,8 @@ const MORE = (() => {
       R.poly(g, [[d.chest * 0.2, -L * 1.02], [d.chest * 0.9, -L * 0.98], [d.chest * 0.7, -L * 0.84]], '#b81c1c');
       g.strokeStyle = '#d8b048'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(d.chest * 0.3, -L * 0.55); g.quadraticCurveTo(d.chest * 0.6, -L * 0.45, d.chest * 0.8, -L * 0.55); g.stroke();
     },
-    frontHand(g, d, J, st) { if (st.move !== 'rush') held(g, J, 24, (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1a', 2.2); g.fillStyle = '#3a3a40'; g.beginPath(); g.moveTo(L, -5); g.lineTo(L + 12, -6); g.lineTo(L + 13, 6); g.lineTo(L, 5); g.closePath(); g.fill(); }); },
+    // the coal shovel, swung in every punch (put down for the Cannonball Rush)
+    frontHand(g, d, J, st) { if (st.move !== 'rush') club(g, J, st, 24, (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1a', 2.2); g.fillStyle = '#3a3a40'; g.beginPath(); g.moveTo(L, -5); g.lineTo(L + 12, -6); g.lineTo(L + 13, 6); g.lineTo(L, 5); g.closePath(); g.fill(); }); },
     head(g, st) {
       humanHead(g, st, {
         skin: CJ_S, chin: 2, nose: 1.4, eyeC: '#3a4a6a', browC: 'rgba(40,30,20,0.9)',

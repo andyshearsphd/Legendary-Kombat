@@ -36,7 +36,7 @@ FATAL.add(K => {
     s.tick = (t, dt) => {
       if (t < 1.2) { walkTo(A, V.x - A.face * 26 * k, dt, api, 120); V.scriptPose = PS.dizzy(V.t); return; }
       if (t < 3.2) {
-        // he backs off toward the trees, hauling the loser by the collar
+        // it backs off toward the trees, hauling the loser by the collar
         A.face = A.face; A.x += (edge > A.x ? 1 : -1) * 90 * dt; A.scriptPose = PS.walk(t * 9);
         V.x = A.x - A.face * 22 * k; V.scriptPose = P({ rot: -A.face * 0.0 - 1.2, hy: -10, lean: -1.2, aF: [2.6, 0.3], aB: [2.4, 0.4], lF: [1.6, 0.2], lB: [1.4, 0.3] });
         if (Math.random() < 0.3) FX.dust(V.x, F, 3);
@@ -47,7 +47,7 @@ FATAL.add(K => {
   };
 
   // ---------- BIGFOOT: Bigfoot Daze ----------
-  // Willow Creek's festival comes to town. He tears the foe apart and tosses the pieces to the cheering parade.
+  // Willow Creek's festival comes to town. It tears the foe apart and tosses the pieces to the cheering parade.
   S.bigfoot_daze = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
     let parade = 0;

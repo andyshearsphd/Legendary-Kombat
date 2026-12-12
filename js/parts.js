@@ -47,5 +47,15 @@ const LK = (() => {
   }
   // a gun held level at the wrist, pointing straight ahead whatever the forearm is doing (for shooting specials)
   function aim(g, J, draw) { const w = J.AF.wr; g.save(); g.translate(w[0], w[1]); draw(g); g.restore(); }
-  return { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
+  // a club-style weapon (hammer, shovel, axe) gripped in the fist: carried upright, and every punch is an overhead blow
+  // that comes down onto the foe (engine 1.21 reports the punching limb and its timing in st.limb and st.mts)
+  function club(g, J, st, len, draw) {
+    let a = -1.25;
+    const T = st.mts, swing = T && (st.limb === 'handFx' || st.move === 'swing');
+    if (swing) { const hit = T[0] + T[1], mt = st.mt || 0;
+      if (mt < hit) { const u = mt / hit; a = -2.2 + (0.4 + 2.2) * u * u; }
+      else { const u = Math.min(1, (mt - hit) / (T[2] || 0.1)); a = 0.4 + (-1.25 - 0.4) * u; } }
+    const w = J.AF.wr; g.save(); g.translate(w[0], w[1]); g.rotate(a); draw(g, len); g.restore();
+  }
+  return { held, aim, club, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
 })();

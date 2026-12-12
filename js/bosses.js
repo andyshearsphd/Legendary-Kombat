@@ -2,7 +2,7 @@
 'use strict';
 const BOSSDEFS = (() => {
   const { R, PI, sh, dims, fillLit, strokes, fringe, eye, brow, humanHead, humanFront } = KIT;
-  const { held, mane } = LK;
+  const { held, club, mane } = LK;
 
   // =====================================================================================
   // THE CARDIFF GIANT: Cardiff, New York, 1869. A ten-foot "petrified man" carved from gypsum and buried
@@ -46,6 +46,7 @@ const BOSSDEFS = (() => {
   const PB_S = '#d89878', PLAID = '#a81c1c';
   const bunyan = {
     id: 'bunyan', name: 'PAUL BUNYAN', short: 'BUNYAN', him: 'HIM', k: 1.5, term: 'FINAL BOSS', boss: true,
+    weapon: { reach: 24 },   // engine 1.21: every punch is a strike with the weapon in hand
     bio: 'Dug the Great Lakes so his ox could drink. He can dig one more hole.',
     arena: 'sawmill', tune: 10, death: 'bunyan_death', noMatrix: true, cpuLvl: 0.55,
     d: dims({ shW: 18, chest: 18, belly: 15, back: 13, thighR: 8.4, shR: 7, elbowR: 5, wristR: 4, fist: 5 }),
@@ -58,8 +59,8 @@ const BOSSDEFS = (() => {
       R.line(g, d.chest * 0.55, -L * 1.0, d.chest * 0.5, -L * 0.05, '#2a1a10', 2); R.line(g, -d.back * 0.3, -L * 1.0, -d.back * 0.2, -L * 0.05, '#2a1a10', 2);
     },
     frontHand(g, d, J, st) {
-      // the double-bit axe, always in hand
-      held(g, J, 34, (g, L) => { R.line(g, -6, 0, L, 0, '#8a6a3a', 3); for (const s of [-1, 1]) { g.fillStyle = '#9aa0a8'; g.beginPath(); g.moveTo(L - 2, 0); g.lineTo(L - 4, s * 12); g.quadraticCurveTo(L + 4, s * 14, L + 8, s * 11); g.lineTo(L + 3, 0); g.closePath(); g.fill(); } g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(L + 4, -11, 1, 22); });
+      // the double-bit axe, always in hand and in every punch
+      club(g, J, st, 34, (g, L) => { R.line(g, -6, 0, L, 0, '#8a6a3a', 3); for (const s of [-1, 1]) { g.fillStyle = '#9aa0a8'; g.beginPath(); g.moveTo(L - 2, 0); g.lineTo(L - 4, s * 12); g.quadraticCurveTo(L + 4, s * 14, L + 8, s * 11); g.lineTo(L + 3, 0); g.closePath(); g.fill(); } g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(L + 4, -11, 1, 22); });
     },
     head(g, st) {
       humanHead(g, st, {

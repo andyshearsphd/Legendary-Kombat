@@ -27,6 +27,8 @@ window.GAME = {
   endingLine: 'THE WOODS ARE QUIET NOW. FOR NOW.',
   mascot: 'bigfoot',
   lore: LORE,                                            // js/lore.js, for the CHARACTERS guide
+  autoAim: true,                                         // engine 1.21: strikes and straight shots aim at the foe's height
+  projScale: 1.25,                                       // engine 1.21: thrown things drawn a quarter bigger than scale
   bios: true,                                            // engine 1.18: CHARACTERS guide on the ABOUT page
   oneEye: true,                                          // engine 1.16: side-profile faces show one eye
   // the title screen: a night forest on a trail camera, glowing eyes in the trees, Bigfoot and Mothman on either side
@@ -149,7 +151,7 @@ window.GAME = {
     apecanyon: { sky: { count: 3, spread: 40, delay: 0.4, gap: 0.18, speed: 600 }, dmg: 5, w: 12, h: 12, fx: 'stun', cool: 1.9, sfx: 'whoosh', hitSfx: 'thud', word: 'APE CANYON!',
       draw(g, p, s, t) { g.rotate(t * 5); g.fillStyle = '#6a6460'; g.beginPath(); g.moveTo(-10, -2); g.lineTo(-5, -9); g.lineTo(5, -10); g.lineTo(10, -2); g.lineTo(7, 8); g.lineTo(-6, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-5, -8, 8, 3); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-4, 4, 10, 3); } },
     // Mothman: the red eyes, a glare beam that leaves you reeling
-    redeyes: { speed: 430, y: 112, dmg: 7, w: 16, h: 8, fx: 'daze', cool: 1.6, sfx: 'pew', hitSfx: 'punch', word: 'RED EYES!',
+    redeyes: { from: 'head', speed: 430, y: 112, dmg: 7, w: 16, h: 8, fx: 'daze', cool: 1.6, sfx: 'pew', hitSfx: 'punch', word: 'RED EYES!',
       draw(g, p, s, t) { for (const dy of [-3, 3]) { const gr = g.createLinearGradient(-s * 40, 0, s * 8, 0); gr.addColorStop(0, 'rgba(255,30,20,0)'); gr.addColorStop(1, 'rgba(255,40,20,0.9)'); g.fillStyle = gr; g.fillRect(Math.min(-s * 40, s * 8), dy - 1.6, 48, 3.2); g.fillStyle = '#ffd0c0'; g.beginPath(); g.arc(s * 6, dy, 2.2, 0, Math.PI * 2); g.fill(); } } },
     // Dogman: throws a bone that comes back to him
     bone: { speed: 340, y: 80, boomerang: true, turn: 0.55, dmg: 7, w: 12, h: 6, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'thud', word: 'FETCH!',

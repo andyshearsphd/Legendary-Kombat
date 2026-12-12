@@ -4,7 +4,7 @@
 const ROSTER = (() => {
   const { R, PI, sh, dims, lit, fillLit, strokes, fringe, eye, brow, humanHead, humanFront, eyesF, vNeck, belt, frontTail } = KIT;
 
-  const { held, aim, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
+  const { held, aim, club, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER } = LK;
 
   // =====================================================================================
   // ANNIE OAKLEY: Darke County, Ohio. Five feet tall, fringed buckskin, medals on her chest, rifle.
@@ -62,7 +62,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const BF = '#6e3c1e', BFD = '#3e200e', BFS = '#3a261c';
   const bigfoot = {
-    id: 'bigfoot', name: 'BIGFOOT', short: 'BIGFOOT', him: 'HIM', k: 1.24, skull: 'human', skullK: 1.15,
+    id: 'bigfoot', name: 'BIGFOOT', short: 'BIGFOOT', him: 'IT', k: 1.24, skull: 'human', skullK: 1.15,
     bio: 'Eight feet of shy, and sick of your blurry photos.',
     d: dims({ thigh: 27, shin: 25, torso: 38, neck: 3, upper: 24, fore: 24, hipW: 15, shW: 19, chest: 19, belly: 16, back: 16, thighR: 9, kneeR: 6.2, ankleR: 5, shR: 8, elbowR: 6, wristR: 5, fist: 5.6, footL: 19, footH: 5 }),
     col: { torso: BF, armU: BF, armL: BF, hand: BFS, legU: BF, legL: BF, foot: BFS, neck: BF },
@@ -164,7 +164,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const JD = '#2c2018', JDL = '#4a382a', JDW = '#3a2a22';
   const jersey = {
-    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, wings: true, wingsBehind: true, skull: 'devil', skullK: 1.1,
+    id: 'jersey', name: 'JERSEY DEVIL', short: 'DEVIL', him: 'IT', k: 1.08, wings: true, skull: 'devil', skullK: 1.1,
     bio: "Mother Leeds' 13th child, still screaming about it.",
     d: dims({ thigh: 25, shin: 28, torso: 33, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 2.8, shR: 6, footL: 9, footH: 4.4 }),
     col: { torso: JD, armU: JDW, hand: JDW, legU: JD, legL: JD, foot: '#0c0808', neck: JD },
@@ -215,6 +215,7 @@ const ROSTER = (() => {
   const JH_S = '#6a4430', JH_SH = '#c8b89a';
   const henry = {
     id: 'henry', name: 'JOHN HENRY', short: 'JOHN HENRY', him: 'HIM', k: 1.1, throw: 'shoulder',
+    weapon: { reach: 20 },   // engine 1.21: every punch is a strike with the weapon in hand
     bio: 'Nothing beats him but the bosses.',
     d: dims({ shW: 18, chest: 18, belly: 12, back: 12.5, upper: 21, fore: 20, thighR: 7.8, shR: 7, elbowR: 4.8, wristR: 3.8, fist: 4.6 }),
     col: { torso: JH_SH, armU: JH_S, armL: JH_S, hand: JH_S, legU: '#3a3a44', legL: '#3a3a44', foot: '#2a1a10', neck: JH_S },
@@ -228,8 +229,8 @@ const ROSTER = (() => {
       belt(g, { shx: d.chest, hipY: -L * 0.05 }, '#3a2410', '#8a8a90');
     },
     frontHand(g, d, J, st) {
-      // the hammer, always in hand: a long hickory handle, a squared steel head
-      held(g, J, 30, (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1a', 3.2); R.line(g, -6, -0.8, L, -0.8, 'rgba(255,220,170,0.3)', 0.8); g.fillStyle = '#4a4e56'; g.fillRect(L - 3, -8, 9, 16); g.fillStyle = '#8a8e98'; g.fillRect(L - 3, -8, 9, 3); });
+      // the hammer, always in hand and in every punch: a long hickory handle, a squared steel head
+      club(g, J, st, 30, (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1a', 3.2); R.line(g, -6, -0.8, L, -0.8, 'rgba(255,220,170,0.3)', 0.8); g.fillStyle = '#4a4e56'; g.fillRect(L - 3, -8, 9, 16); g.fillStyle = '#8a8e98'; g.fillRect(L - 3, -8, 9, 3); });
     },
     head(g, st) {
       humanHead(g, st, {
@@ -250,7 +251,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const MM = '#4a4640', MML = '#6e6860', MMD = '#24221e';
   const mothman = {
-    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, wingsBehind: true, skull: 'human',
+    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, skull: 'human',
     bio: 'Shows up right before a disaster. Today the disaster is you.',
     d: dims({ thigh: 30, shin: 30, torso: 36, neck: 1, upper: 26, fore: 28, hipW: 10, shW: 16, chest: 14, belly: 10, back: 11, thighR: 6, kneeR: 4, ankleR: 2.8, shR: 6, footL: 12 }),
     col: { torso: MM, armU: MM, hand: MMD, legU: MMD, legL: MMD, foot: '#141210', neck: MM },
