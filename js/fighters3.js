@@ -66,22 +66,52 @@ const MORE3 = (() => {
   // =====================================================================================
   const CM = '#2e3a38', CMD = '#18201e', CML = '#4a5a54';
   const champ = {
-    id: 'champ', name: 'CHAMP', short: 'CHAMP', him: 'IT', k: 1.08, webbed: true, skull: 'goose', skullK: 1.1,
+    id: 'champ', name: 'CHAMP', short: 'CHAMP', him: 'IT', k: 1.08, webbed: true, wings: true, skull: 'goose', skullK: 1.1,
     bio: "America's Nessie, protected by law in two states and smug about it.",
-    d: dims({ thigh: 20, shin: 18, torso: 36, neck: 34, upper: 20, fore: 20, hipW: 15, shW: 15, chest: 18, belly: 19, back: 18, thighR: 8.4, kneeR: 6, ankleR: 4.4, shR: 7, elbowR: 5.4, wristR: 4, fist: 5, footL: 16, footH: 3 }),
+    d: dims({ thigh: 20, shin: 18, torso: 36, neck: 34, upper: 16, fore: 16, hipW: 15, shW: 15, chest: 18, belly: 19, back: 18, thighR: 8.4, kneeR: 6, ankleR: 4.4, shR: 7, elbowR: 5.4, wristR: 4, fist: 5, footL: 22, footH: 2.4 }),
     col: { torso: CM, armU: CM, armL: CM, hand: CMD, legU: CM, legL: CM, foot: CMD, neck: CM },
     mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.2,
     stats: { speed: 0.9, power: 1.06, weight: 1.3 },
-    poseMod: allFours({ lean: 1.4, hy: 4, stride: 0.3 }),
-    tail(g, d, J, st) { const wv = Math.sin((st.t || 0) * 2) * 0.1; let p = [J.hip[0] - d.back * 0.7, J.hip[1]]; for (let i = 0; i < 9; i++) { const q = R.add(p, R.dir(PI * 0.58 + i * 0.07 + wv * i, 6.5 * d.k)); R.seg(g, p, q, (6 - i * 0.6) * d.k, (5.4 - i * 0.6) * d.k, CM, 'skin', {}); p = q; } },
+    // on all four flippers, and it stays down on them for the Tail Lash
+    poseMod: (() => { const q = allFours({ lean: 1.4, hy: 4, stride: 0.3 }); return (p, f, state) => state === 'attack' && f.move && f.move.name === 'TAIL LASH' ? q(p, f, 'idle') : q(p, f, state); })(),
+    // a long, thick, tapering tail; in TAIL LASH it whips up over the back and cracks down in front (engine 1.25 st.mts/st.mt)
+    tail(g, d, J, st) {
+      const k = d.k, lash = st.move === 'swing' && st.mname === 'TAIL LASH', T = st.mts || [0.3, 0.1, 0.3], mt = st.mt || 0;
+      let u = 0; if (lash) u = mt < T[0] ? -0.3 * (mt / T[0]) : Math.min(1, (mt - T[0]) / (T[1] + 0.12));
+      const base = PI * 0.56, wv = Math.sin((st.t || 0) * 2) * 0.08;
+      let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2 * k];
+      for (let i = 0; i < 13; i++) {
+        // at rest it trails behind and down; in the lash it arcs up and over (angles sweep past straight up toward the front)
+        const a = lash ? base + u * (1.9 + i * 0.12) + i * 0.05 : base + i * 0.06 + wv * i, q = R.add(p, R.dir(a, 6.2 * k));
+        R.seg(g, p, q, (8.5 - i * 0.6) * k, (8 - i * 0.6) * k, i % 2 ? CM : CML, 'skin', { seed: 30 + i }); p = q;
+      }
+      R.poly(g, [p, R.add(p, R.dir(PI * 0.6, 7 * k)), R.add(p, R.dir(PI * 0.4, 4 * k))], CMD);
+      if (lash && u > 0.85 && mt < T[0] + T[1] + 0.1) { g.fillStyle = 'rgba(200,230,240,0.8)'; for (let i = 0; i < 6; i++) g.fillRect(p[0] + Math.cos(i) * 6, p[1] + Math.sin(i * 2) * 6, 2, 2); }
+    },
+    // the big rounded plesiosaur body: a long barrel, a pale belly and low humps along the back
+    bodyDraw(g, d, J, st) {
+      const k = d.k, m = R.lerp2(J.hip, J.sh, 0.5), L = Math.hypot(J.sh[0] - J.hip[0], J.sh[1] - J.hip[1]), ang = Math.atan2(J.sh[1] - J.hip[1], J.sh[0] - J.hip[0]);
+      g.save(); g.translate(m[0], m[1]); g.rotate(ang);
+      g.beginPath(); g.ellipse(0, 0, L / 2 + 16 * k, 21 * k, 0, 0, PI * 2); fillLit(g, CM, -4 * k, -10 * k, L / 2 + 16 * k, 0.22, -0.7);
+      g.fillStyle = 'rgba(150,170,150,0.35)'; g.beginPath(); g.ellipse(2 * k, 12 * k, L / 2 + 6 * k, 8 * k, 0, 0, PI * 2); g.fill();
+      for (const [x, r] of [[-L * 0.22, 8], [L * 0.08, 10], [L * 0.34, 7]]) { g.beginPath(); g.ellipse(x, -17 * k, r * 1.3 * k, r * k, 0, PI, 0); fillLit(g, CML, x, -22 * k, r * k, 0.2, -0.6); }
+      R.srand(77); for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(10,16,14,0.35)'; g.beginPath(); g.arc(R.rr(-L / 2, L / 2), R.rr(-15, 10) * k, 1.4, 0, PI * 2); g.fill(); }
+      g.restore();
+    },
+    // the front limbs are flippers: long, flat paddles that slap
+    wing(g, A, dark, d, st) {
+      const k = d.k, s0 = A.s0, w = A.wr, dx = w[0] - s0[0], dy = w[1] - s0[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+      const tip = [w[0] + ux * 14 * k, w[1] + uy * 14 * k], wid = 7 * k, c = dark ? CMD : CM;
+      g.beginPath(); g.moveTo(s0[0] + nx * wid * 0.7, s0[1] + ny * wid * 0.7);
+      g.quadraticCurveTo(s0[0] + dx * 0.55 + nx * wid * 1.5, s0[1] + dy * 0.55 + ny * wid * 1.5, tip[0], tip[1]);
+      g.quadraticCurveTo(s0[0] + dx * 0.6 - nx * wid * 0.6, s0[1] + dy * 0.6 - ny * wid * 0.6, s0[0] - nx * wid * 0.5, s0[1] - ny * wid * 0.5); g.closePath();
+      g.fillStyle = c; g.fill(); g.strokeStyle = dark ? 'rgba(0,0,0,0.4)' : 'rgba(120,150,130,0.5)'; g.lineWidth = 1; g.stroke();
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(s0[0] + dx * 0.3 * i / 1.2, s0[1] + dy * 0.3 * i / 1.2); g.lineTo(tip[0] - ux * (4 - i) * 6 * k, tip[1] - uy * (4 - i) * 6 * k); g.stroke(); }
+    },
     // the long neck, and the humps along the back
     neckDraw(g, d, J, st) {
       const a = R.lerp2(J.sh, J.nk, -0.15), c = R.add(R.lerp2(J.sh, J.nk, 0.5), [4 * d.k, 0]);
-      R.seg(g, a, c, d.shW * 0.42, d.shW * 0.32, CM, 'skin', { seed: 5 }); R.seg(g, c, J.nk, d.shW * 0.32, d.shW * 0.24, CM, 'skin', { seed: 6 });
-      const m = R.lerp2(J.hip, J.sh, 0.5), ang = Math.atan2(J.sh[0] - J.hip[0], -(J.sh[1] - J.hip[1]));
-      g.save(); g.translate(m[0], m[1]); g.rotate(ang);
-      for (const [y, r] of [[-12, 9], [4, 11], [18, 8]]) { g.beginPath(); g.ellipse(-d.back * 0.8, y * d.k, r * d.k, r * 0.8 * d.k, 0, 0, PI * 2); fillLit(g, CM, -d.back, y * d.k - 4, r * d.k, 0.2, -0.6); }
-      g.restore();
+      R.seg(g, a, c, d.shW * 0.6, d.shW * 0.4, CM, 'skin', { seed: 5 }); R.seg(g, c, J.nk, d.shW * 0.4, d.shW * 0.28, CM, 'skin', { seed: 6 });
     },
     head(g, st) {
       const jaw = st.jaw || 0;
@@ -90,10 +120,10 @@ const MORE3 = (() => {
       R.ball(g, 16, -9.6, 0.8, '#050505');
       eye(g, 6, -10.5, 1.4, st, { animal: 1, iris: '#7a8a20', socket: 'rgba(0,0,0,0.6)' });
     },
-    sp1: { kind: 'proj', name: 'BULWAGGA BAY SURGE', proj: { kind: 'wave' } },
-    sp2: { kind: 'swing', name: 'NECK WHIP', mod: { style: 'whip', dmg: 11, fx: 'knock', box: [0, 100, 40, 120], word: 'NECK WHIP!' } },
+    sp1: { kind: 'proj', name: 'BULWAGGA BAY SURGE', proj: { kind: 'surge' } },
+    sp2: { kind: 'swing', name: 'TAIL LASH', mod: { style: 'whip', t: [0.3, 0.1, 0.32], dmg: 12, fx: 'knock', box: [10, 110, 0, 80], word: 'TAIL LASH!', sfx: 'whoosh' } },
     sp3: { kind: 'burrow', name: 'HUMP DIVE', mod: { dmg: 12, word: 'HUMP DIVE!' } },
-    fatals: [{ id: 'champ_photo', name: 'THE 1977 PHOTO' }, { id: 'champ_board', name: 'SIGHTING BOARD' }],
+    fatals: [{ id: 'champ_photo', name: 'THE 1977 PHOTO' }],
   };
 
   // =====================================================================================

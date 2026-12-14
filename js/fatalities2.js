@@ -510,9 +510,9 @@ FATAL.add(K => {
       const cx = dir > 0 ? x0 : x0 + L; g.fillStyle = '#3a3a40'; g.fillRect(dir > 0 ? cx - 14 : cx, F - 46, 14, 6); g.fillRect(dir > 0 ? cx - 18 : cx + 12, F - 50, 6, 14);
     };
     prop({ layer: 'back', draw(g) { if (!roll) return; const off = 22 + gap * 320; boxcar(g, V.x + off, 1, '#5a1a10', 'NO. 382'); boxcar(g, V.x - off, -1, '#3a2a1a', 'NO. 638'); } });
-    s.at(1.0, () => { roll = true; api.sfx('train'); api.sfx('horn'); });
-    s.at(2.6, () => { api.sfx('clang'); api.sfx('crunch'); api.sfx('splat'); api.shake(16); api.flash(); burst(V, api, 1.4, 30); });
-    s.at(3.6, () => { api.sfx('horn'); say(api, A, 'COUPLED.', 'gold'); });
+    s.at(1.0, () => { roll = true; api.sfx('railRoll'); });
+    s.at(2.6, () => { api.sfx('coupler'); api.sfx('crunch'); api.sfx('splat'); api.shake(16); api.flash(); burst(V, api, 1.4, 30); });
+    s.at(3.6, () => { api.sfx('whistleToots'); say(api, A, 'COUPLED.', 'gold'); });
     s.at(5.6, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (t < 1.0) { walkTo(A, V.x - A.face * 150, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }

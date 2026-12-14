@@ -32,6 +32,32 @@ const MORE = (() => {
   // CHUPACABRA: Moca and Canovanas, Puerto Rico. Gray-green, hunched, spines down the back, huge black eyes, fangs.
   // =====================================================================================
   const CH = '#5a6a58', CHD = '#2e3a30', CHL = '#7a8a74';
+  // it lives on all fours: standing, walking, crouching and blocking are a low four-legged prowl, and its specials stay low too
+  function chupaPose(p, f, state) {
+    const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
+    if (f.st2) f.st2.suck = !!(f.grabbed && n === 'THREE HOLES');
+    if (n === 'MANGY MUTT RUSH') {
+      const ph = (f.mt || 0) * 26, w = Math.sin(ph);
+      return RIG.P({ hy: 16, lean: 1.5, head: -2.3, jaw: 0.9, aF: [-0.3 + w * 0.7, -0.5], aB: [-0.5 - w * 0.7, -0.5], fF: [16 - w * 14, -Math.max(0, w) * 6], fB: [-16 + w * 14, -Math.max(0, -w) * 6] });
+    }
+    if (n === 'SPINE VOLLEY') {
+      // hunches down and arches its back so the spines point at the foe
+      const u = Math.min(1, (f.mt || 0) / 0.18);
+      return RIG.P({ hy: 14 + u * 4, lean: 1.3 + u * 0.35, head: -2.3, jaw: 0.6, aF: [-0.9, -0.8], aB: [-1.0, -0.8], fF: [12, 0], fB: [-14, 0] });
+    }
+    if (n === 'THREE HOLES' && f.grabbed) {
+      // springs onto the foe, claws in its shoulders, fangs in the neck, body tucked in front of it
+      const pull = Math.sin((f.t || 0) * 10) * 0.06;
+      return RIG.P({ hx: 2, hy: -2, lean: 0.6 + pull, head: 0.6, jaw: 0.95, aF: [1.75, 0.9], aB: [1.6, 1.0], fF: [4, 0], fB: [-20, -2] });
+    }
+    if (n === 'THREE HOLES') return RIG.P({ hy: 10, lean: 1.2, head: -1.6, jaw: 1, aF: [1.3, 0.6], aB: [1.1, 0.7], fF: [14, 0], fB: [-18, 0] });
+    if (!['idle', 'walk', 'crouch', 'block', 'cblock'].includes(state)) return p;
+    const lean = 1.35, w = state === 'walk' ? Math.sin(f.wph || 0) : Math.sin((f.t || 0) * 2) * 0.08, low = state === 'crouch' || state === 'cblock' ? 6 : 0;
+    const guard = state === 'block' || state === 'cblock' ? 0.25 : 0;
+    return RIG.P({ hy: 8 + low, lean: lean - guard, head: -2 * (lean - guard) + 0.3, jaw: 0,
+      aF: [-(lean - guard) + 0.6 + w * 0.3, -0.9], aB: [-(lean - guard) + 0.45 - w * 0.3, -0.9],
+      fF: [10 - w * 8, Math.max(0, -w) * -3], fB: [-12 + w * 8, Math.max(0, w) * -3] });
+  }
   const chupa = {
     id: 'chupa', name: 'CHUPACABRA', short: 'CHUPACABRA', him: 'IT', k: 0.98, claws: true, skull: 'cat', skullK: 1.1,
     bio: "A goat-blood connoisseur. You'll do in a pinch.",
@@ -39,6 +65,14 @@ const MORE = (() => {
     col: { torso: CH, armU: CH, armL: CH, hand: CHD, legU: CH, legL: CH, foot: CHD, neck: CH },
     mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.1,
     stats: { speed: 1.12, power: 0.95, weight: 0.88 },
+    poseMod: chupaPose,
+    // Three Holes: while it feeds, blood runs from the bite into its mouth and its throat pumps
+    frontHand(g, d, J, st) {
+      if (!st.suck) return;
+      const k = d.k, h = J.head || J.nk, t = st.t || 0;
+      for (let i = 0; i < 6; i++) { const u = ((t * 2.2 + i / 6) % 1); g.fillStyle = 'rgba(150,0,8,' + (0.9 - u * 0.5) + ')'; g.beginPath(); g.arc(h[0] + (18 - u * 10) * k, h[1] + (2 + Math.sin(u * 6 + i) * 2) * k, 1.8 * k, 0, PI * 2); g.fill(); }
+      const b = 1 + Math.max(0, Math.sin(t * 9)) * 0.5; g.fillStyle = 'rgba(60,70,58,0.9)'; g.beginPath(); g.ellipse(J.nk[0] + 2 * k, J.nk[1] + 2 * k, 4 * b * k, 3 * b * k, 0, 0, PI * 2); g.fill();
+    },
     torsoDetail(g, d, st, L) {
       // ribs showing through the hide, and the row of spines down the back
       for (let i = 0; i < 5; i++) { const y = -L * (0.45 + i * 0.1); R.line(g, -d.back * 0.3, y, d.chest * 0.8, y + 2, 'rgba(20,30,20,0.35)', 1); }
@@ -57,7 +91,7 @@ const MORE = (() => {
       else R.line(g, 8, -3.6, 15.4, -4.2, '#141410', 0.8);
       R.poly(g, [[12, -4.2], [13, -4.3], [12.5, -1.2]], '#f0ead8'); R.poly(g, [[14.4, -4.4], [15.2, -4.4], [14.8, -2]], '#f0ead8');
     },
-    sp1: { kind: 'proj', name: 'SPINE VOLLEY', proj: { kind: 'shards' } },
+    sp1: { kind: 'proj', name: 'SPINE VOLLEY', proj: { kind: 'spines' } },
     sp2: { kind: 'rush', name: 'MANGY MUTT RUSH', mod: { dmg: 11, word: 'MANGY MUTT!' } },
     sp3: { kind: 'cgrab', name: 'THREE HOLES', mod: { hold: 'drain', dmg: 10, word: 'THREE HOLES!' } },
     fatals: [{ id: 'chupa_juice', name: 'JUICE BOX' }, { id: 'chupa_mange', name: 'MANGE' }],

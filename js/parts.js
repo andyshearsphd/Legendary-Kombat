@@ -141,5 +141,11 @@ const LK = (() => {
   // wing-arm fighters hold the wings low and back at rest, like a folded cloak, and only bring them up to strike
   const WING_REST = ['idle', 'walk', 'crouch', 'dizzy'];
   function wingRest(p, f, state, aF = [0.42, 0.35], aB = [0.12, 0.3]) { return WING_REST.includes(state) ? Object.assign({}, p, { aF, aB }) : p; }
-  return { held, aim, club, wingRest, trailBatWing, trailMothWing, backBatWings, frontBatWings, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
+  // a wooden chair bursting into sticks and splinters (Calamity's Saloon Chair hit, the saloon window fatality)
+  function chairBreak(x, y) {
+    SFX.crunch(); SFX.thud();
+    for (let i = 0; i < 9; i++) { const L = 6 + Math.random() * 10; FX.gib('chunk', x, y, (Math.random() - 0.5) * 420, -150 - Math.random() * 320, { trail: false, draw: g => { R.line(g, -L / 2, 0, L / 2, 0, '#6a3a18', 2.2); } }); }
+    FX.dust(x, y, 8, 'rgba(150,110,70,0.6)');
+  }
+  return { held, aim, club, chairBreak, wingRest, trailBatWing, trailMothWing, backBatWings, frontBatWings, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
 })();

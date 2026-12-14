@@ -215,6 +215,22 @@ window.GAME = {
     trapperrifle: { speed: 680, y: 92, dmg: 8, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: "TRAPPER'S RIFLE!", life: 1.2,
       draw(g, p, s, t) { RIG.line(g, -s * 14, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
     // Casey Jones: the whippoorwill whistle, so shrill it stuns
+    // Champ: Bulwagga Bay Surge, a big curling wave rolling across the floor (it stays low, so it can be jumped)
+    surge: { speed: 260, y: 14, low: true, dmg: 9, w: 26, h: 14, fx: 'trip', cool: 1.8, sfx: 'splat', hitSfx: 'splat', word: 'BAY SURGE!', life: 2.4,
+      // a breaking wave seen side on, rolling the way it travels: a long back slope, a crest that curls over a dark hollow, foam
+      draw(g, p, s, t) { const sw = Math.sin(t * 9) * 1.5; g.save(); g.scale(s * 1.4, 1.4);
+        g.fillStyle = 'rgba(24,60,80,0.95)'; g.beginPath(); g.moveTo(-50, 10); g.bezierCurveTo(-30, 8, -14, -10, -2, -26 + sw); g.bezierCurveTo(8, -38 + sw, 30, -38 + sw, 40, -24); g.bezierCurveTo(44, -16, 40, -8, 34, -6); g.bezierCurveTo(36, -14, 30, -20, 22, -18); g.bezierCurveTo(14, -16, 14, 0, 24, 10); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(8,24,34,0.9)'; g.beginPath(); g.moveTo(22, -18); g.bezierCurveTo(30, -20, 36, -14, 34, -6); g.bezierCurveTo(28, -10, 22, -8, 20, -12); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(70,130,150,0.85)'; g.beginPath(); g.moveTo(-34, 10); g.bezierCurveTo(-18, 4, -8, -12, 0, -22 + sw); g.bezierCurveTo(4, -8, 8, 2, 14, 10); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(235,245,250,0.95)'; g.beginPath(); g.moveTo(-4, -24 + sw); g.bezierCurveTo(8, -40 + sw, 30, -40 + sw, 40, -24); g.bezierCurveTo(42, -18, 40, -12, 36, -8); g.bezierCurveTo(36, -20, 26, -30 + sw, 12, -30 + sw); g.bezierCurveTo(4, -30 + sw, 0, -26 + sw, -4, -24 + sw); g.fill();
+        for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(230,240,245,0.85)'; g.beginPath(); g.arc(38 + Math.sin(t * 17 + i) * 7, -26 + i * 3 + Math.cos(t * 13 + i) * 3, 1.5, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = 'rgba(220,235,240,0.6)'; for (let i = 0; i < 6; i++) g.fillRect(-48 + i * 13, 7 + Math.sin(t * 14 + i) * 1.5, 7, 2);
+        g.restore(); } },
+    // Chupacabra: Spine Volley. Three quills fly off the arched back and arc down onto the foe.
+    spines: { from: 'chest', speed: 330, vy: -200, grav: 520, spread: [-300, -200, -110], dmg: 3.6, w: 7, h: 6, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'slash', word: 'SPINE VOLLEY!', life: 1.4,
+      draw(g, p, s, t) { g.save(); g.scale(s, 1); g.rotate(Math.atan2(p.vy || 0, Math.abs(p.vx || 1)));
+        g.fillStyle = '#3a2424'; g.beginPath(); g.moveTo(10, 0); g.lineTo(-8, -2.4); g.lineTo(-10, 0); g.lineTo(-8, 2.4); g.closePath(); g.fill();
+        g.fillStyle = '#d8ccb0'; g.beginPath(); g.moveTo(10, 0); g.lineTo(5, -1.1); g.lineTo(5, 1.1); g.closePath(); g.fill(); g.restore(); } },
     whistle: { wave: true, speed: 330, y: 100, dmg: 6, w: 22, h: 28, fx: 'stun', cool: 1.6, sfx: 'whippoorwill', hitSfx: 'punch', word: 'WHIPPOORWILL!' },
     // the shared sound-wave stuns (engine 1.24 wave): Dogman's Howl and the Jersey Devil's Leeds Screech
     howlwave: { wave: true, speed: 300, y: 96, dmg: 6, w: 22, h: 28, fx: 'stun', push: 200, cool: 1.6, sfx: 'howlShort', hitSfx: 'punch', word: 'AROOO!' },
@@ -330,7 +346,7 @@ window.GAME = {
         fx(f, t) { if (once(f, 'd', t, 0.8)) bubble(f, 'AS SEEN IN 100 DIME NOVELS'); } },
       // checks his pocket watch, nods, two whistle toots
       casey: { fp: t => ({ aR: [1.4, 1.8], aL: [0.4, 0.3], head: t < 1.2 ? 0.35 : t < 1.6 ? 0.1 : 0 }),
-        fx(f, t) { if (once(f, 'w1', t, 1.6)) SFX.horn(); if (once(f, 'w2', t, 2.0)) { SFX.horn(); bubble(f, 'ON THE ADVERTISED.'); } },
+        fx(f, t) { if (once(f, 'w1', t, 1.6)) { SFX.whistleToots(); bubble(f, 'ON THE ADVERTISED.'); } },
         draw(g, f, t) { if (t < 1.6) { const h = fj(f, 'handR'); R.ball(g, h[0], h[1] - 2, 3.4, '#d8b048'); R.ball(g, h[0], h[1] - 2, 2.4, '#f0e8d0'); } } },
       // stands still as stone, as found
       cardiff: { fp: t => ({ aR: [0.1, 0], aL: [0.1, 0], head: 0 }), fx(f, t) { if (once(f, 'c', t, 1)) bubble(f, 'GENUINE PETRIFIED MAN', 'white'); } },

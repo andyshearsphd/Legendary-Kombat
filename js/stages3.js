@@ -12,7 +12,7 @@ const LKV = (() => {
     tnt:       { sky: ['#030716', '#091838', '#182656', '#3a2850'], stars: 160, light: [980, 44, 'rgba(160,180,255,0.45)'], band: 'rgba(110,120,200,0.14)', fog: 'rgba(110,130,190,0.2)', grade: ['#3a4aa0', '#6a2a3a'], sheen: 'rgba(140,160,230,0.14)', live: ['mist'] },
     bigbend:   { sky: ['#080820', '#1a1840', '#40244a', '#78382a'], moon: [210, 40, 11, '#f0d8b0'], stars: 110, light: [640, 120, 'rgba(255,170,90,0.45)'], band: 'rgba(200,110,80,0.14)', fog: 'rgba(170,140,150,0.2)', grade: ['#4a3aa0', '#c0602a'], sheen: 'rgba(255,170,100,0.14)', live: ['steam', 'embers'] },
     deadwood:  { sky: ['#0a0824', '#261640', '#622840', '#a04a2a'], stars: 70, light: [275, 150, 'rgba(255,190,110,0.5)'], band: 'rgba(220,110,70,0.16)', fog: 'rgba(180,130,110,0.2)', grade: ['#5a2a8a', '#d07a2a'], sheen: 'rgba(255,190,120,0.16)', live: ['embers'] },
-    moca:      { sky: ['#080624', '#260a46', '#621a56', '#b83c58'], stars: 120, light: [1040, 38, 'rgba(255,170,200,0.4)'], band: 'rgba(220,90,140,0.16)', fog: 'rgba(170,110,160,0.2)', grade: ['#7a2aa0', '#e0505a'], sheen: 'rgba(240,150,190,0.14)', live: ['fireflies'] },
+    moca:      { sky: ['#080624', '#260a46', '#621a56', '#b83c58'], stars: 120, light: [900, 70, 'rgba(255,200,170,0.4)'], band: 'rgba(220,90,140,0.16)', fog: 'rgba(170,110,160,0.2)', grade: ['#7a2aa0', '#e0505a'], sheen: 'rgba(240,150,190,0.14)', live: ['fireflies'] },
     skunkape:  { sky: ['#03140f', '#0a2e22', '#24502a', '#6c6c26'], stars: 60, light: [300, 40, 'rgba(220,230,140,0.4)'], shafts: 4, band: 'rgba(170,200,90,0.16)', fog: 'rgba(150,190,110,0.14)', grade: ['#2a6a5a', '#8a8a2a'], sheen: 'rgba(200,220,130,0.14)', live: ['fireflies', 'mist'] },
     scapeore:  { sky: ['#050716', '#0e1e38', '#263838', '#64461c'], stars: 70, light: [200, 140, 'rgba(255,170,70,0.45)'], band: 'rgba(230,150,60,0.15)', fog: 'rgba(160,170,120,0.16)', grade: ['#2a5a7a', '#d07a20'], sheen: 'rgba(255,170,80,0.16)', live: ['fireflies', 'mist'] },
     vanmeter:  { sky: ['#090712', '#201228', '#462628', '#764622'], stars: 60, light: [630, 110, 'rgba(255,200,110,0.45)'], band: 'rgba(200,140,80,0.15)', fog: 'rgba(150,120,100,0.24)', grade: ['#5a3a6a', '#c07a2a'], sheen: 'rgba(240,190,110,0.14)', live: ['dust'] },
@@ -120,14 +120,13 @@ const LKV = (() => {
       for (let i = 0; i < 14; i++) { const x = rr(0, AWX); F.fillStyle = 'rgba(255,190,120,0.22)'; F.fillRect(x, FY + rr(8, 40), rr(10, 30), 0.8); }   // rail glints
     },
     deadwood(B, F) {
-      setSeed(304); for (const x of [60, 520, 1000]) { B.fillStyle = '#2a1a10'; B.fillRect(x, 172, 40, 3); B.fillRect(x + 4, 175, 3, 11); B.fillRect(x + 33, 175, 3, 11); }   // hitching rails
-      stringLights(B, 140, 620, 112, 8, ['rgba(255,200,110,0.9)', 'rgba(255,170,80,0.9)']);
+      setSeed(304); 
       for (let i = 0; i < 5; i++) { const x = 100 + i * 220; F.fillStyle = 'rgba(255,180,100,0.1)'; F.beginPath(); F.moveTo(x - 30, FY); F.lineTo(x + 30, FY); F.lineTo(x + 70, H); F.lineTo(x - 70, H); F.fill(); }   // window light spilling on the street
     },
     moca(B, F) {
-      setSeed(305); for (const [x, h] of [[60, 120], [180, 96], [1010, 130], [1150, 104], [1240, 90]]) palm(B, x, 186, h, '#0e0a14');
+      setSeed(305);
       for (let i = 0; i < 10; i++) { const x = rr(0, BW), y = rr(150, 184); B.fillStyle = ['#e0306a', '#f0a030', '#e04a3a'][i % 3]; B.beginPath(); B.arc(x, y, 1.6, 0, PI * 2); B.fill(); }   // hibiscus
-      lantern(B, 640, 128, 'rgba(255,200,140,0.9)');
+      lantern(B, 612, 120, 'rgba(255,200,140,0.9)');
     },
     skunkape(B, F) {
       setSeed(306); for (const [x, h] of [[120, 150], [380, 120], [760, 160], [1100, 140]]) cypress(B, x, 186, h, '#081410', 'rgba(140,150,110,0.55)');

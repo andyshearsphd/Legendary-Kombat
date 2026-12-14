@@ -374,7 +374,7 @@ FATAL.add(K => {
   };
 
   // ---------- CALAMITY JANE: Mount Moriah ----------
-  // Buries the foe in Deadwood's cemetery, right next to Wild Bill. His headstone groans.
+  // Shoots the foe dead from the hip, then buries them in Deadwood's cemetery right next to Wild Bill.
   S.calamity_moriah = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, gx = V.x, bx = V.x + A.face * 80;
     let stones = 0, mound = 0, groan = 0;
@@ -389,20 +389,22 @@ FATAL.add(K => {
     } });
     s.at(0.5, () => { stones = 0.01; });
     s.at(1.6, () => { A.st2.gun = true; });
-    s.at(1.9, () => { api.sfx('shot'); const c = J(V, 'chest'); FX.blood(c[0], c[1], 40, A.face, 1.3); api.shake(5); });
-    s.at(2.2, () => { api.sfx('shot'); const h = J(V, 'head'); FX.blood(h[0], h[1], 40, A.face, 1.3); V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); });
+    // she shoots the loser dead first: three shots from the hip, each with a muzzle flash, the last one to the head
+    const muzzle = () => { const w = J(A, 'handFx'); FX.spark(w[0] + A.face * 20 * k, w[1] - 1, '#fff0a0', 12); FX.puff(w[0] + A.face * 22 * k, w[1] - 2, 'rgba(220,220,220,0.6)', 3, 3); };
+    s.at(1.75, () => { api.sfx('shot'); muzzle(); const c = J(V, 'chest'); FX.blood(c[0], c[1], 40, A.face, 1.3); api.shake(4); });
+    s.at(2.0, () => { api.sfx('shot'); muzzle(); const c = J(V, 'belly'); FX.blood(c[0], c[1], 30, A.face, 1.2); api.shake(4); });
+    s.at(2.25, () => { api.sfx('shot'); muzzle(); const h = J(V, 'head'); FX.blood(h[0], h[1], 50, A.face, 1.4); V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); api.shake(6); });
     s.at(2.8, () => { A.st2.gun = false; });
     for (let i = 0; i < 4; i++) s.at(3.0 + i * 0.4, () => { FX.dust(gx, F, 18); api.sfx('thud'); });
     s.at(3.2, () => { V.hidden = true; });
-    s.at(4.8, () => { groan = 1; api.sfx('creak'); api.bubble('GROOOAN...', bx, F - 70, { fill: 'white', size: 12, life: 1.6 }); });
-    s.at(6.0, () => { groan = 0; api.bubble('SCOOT OVER, BILL.', A.x, F - 160, { fill: 'gold', size: 12, life: 1.6 }); });
-    s.at(7.6, () => { s.done = true; });
+    s.at(5.2, () => { api.bubble('SCOOT OVER, BILL.', A.x, F - 160, { fill: 'gold', size: 12, life: 1.6 }); });
+    s.at(6.8, () => { s.done = true; });
     s.tick = (t, dt) => {
       stones = stones > 0 ? Math.min(1, stones + dt * 2) : 0;
       if (t > 3.0) mound = Math.min(1, (t - 3.0) / 1.4);
       if (t < 1.4) { walkTo(A, V.x - A.face * 90 * k, dt, api, 110); V.scriptPose = PS.dizzy(V.t); return; }
-      if (t < 2.8) { A.scriptPose = P({ hy: 6, lean: 0.1, head: 0.05, aF: [1.6, 0.0], aB: [0.4, 0.5], fF: [14, 0], fB: [-14, 0] }); return; }
-      A.scriptPose = t > 5.8 ? PS.win(A.t) : PS.stance(A.t);
+      if (t < 2.8) { A.scriptPose = P({ hy: 6, lean: 0.1, head: 0.05, aF: [0.95, 0.55], aB: [0.4, 0.5], fF: [14, 0], fB: [-14, 0] }); return; }
+      A.scriptPose = t > 5.0 ? PS.win(A.t) : PS.stance(A.t);
     };
   };
 

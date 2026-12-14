@@ -94,14 +94,43 @@ const ROSTER = (() => {
       R.poly(g, [[-d.back * 0.7, -L * 0.04], [-d.back * 0.1, -L * 0.06], [-d.back * 0.3, L * 0.25], [-d.back * 0.8, L * 0.2]], LEATHER);
       R.ball(g, -d.back * 0.45, -L * 0.1, 1.8, '#6a5a48');
     },
+    // her own poses for three moves: the six-gun fired from the hip, the chair raised two-handed over her head and brought
+    // down, the bullwhip cocked up over her shoulder and snapped forward overarm
+    poseMod(p, f, state) {
+      const m = f.move; if (state !== 'attack' || !m) return p;
+      const T = m.t || [0.2, 0.1, 0.3], mt = f.mt, hit = T[0] + T[1];
+      if (m.spawn && f.curSp && f.curSp.name === 'SIX-GUN') return Object.assign({}, p, { aF: [0.95, 0.55], lean: 0.05 });
+      if (m.name === 'SALOON CHAIR') return Object.assign({}, p, mt < T[0] ? { aF: [3.25, 0.6], aB: [3.05, 0.7], lean: -0.2 } : mt < hit + 0.22 ? { aF: [1.35, 0.25], aB: [1.2, 0.35], lean: 0.5 } : {});
+      if (m.name === 'BULLWHIP') return Object.assign({}, p, mt < T[0] ? { aF: [3.45, 1.3], lean: -0.2 } : mt < hit + 0.22 ? { aF: [1.5, 0.05], lean: 0.35 } : {});
+      return p;
+    },
     frontHand(g, d, J, st) {
+      const T = st.mts || [0.2, 0.1, 0.3], mt = st.mt || 0;
       if (st.move === 'swing' && st.mname === 'SALOON CHAIR') {
-        // a bentwood saloon chair, raised over her head and brought down
-        held(g, J, 6, g => { g.strokeStyle = '#5a3418'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(4, -2); g.lineTo(30, -2); g.moveTo(8, -2); g.lineTo(10, 16); g.moveTo(26, -2); g.lineTo(28, 16); g.moveTo(4, -2); g.lineTo(0, -20); g.moveTo(14, -2); g.lineTo(12, -18); g.stroke(); g.fillStyle = '#6a4020'; g.fillRect(4, -4, 26, 3.6); });
+        if (st.hitDone) return;   // it shattered on the hit
+        // a big bentwood saloon chair gripped in both hands by its legs
+        const a = J.AF.wr, b = J.AB.wr, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, an = Math.atan2(a[1] - J.sh[1], a[0] - J.sh[0]);
+        g.save(); g.translate(mx, my); g.rotate(an); g.strokeStyle = '#6a3a18'; g.lineWidth = 3.2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 6); g.moveTo(0, -5); g.lineTo(22, -7); g.moveTo(0, 5); g.lineTo(22, 7);   // legs in her hands
+        g.moveTo(22, -9); g.lineTo(22, 9); g.stroke();   // the seat
+        g.lineWidth = 2.4; g.beginPath(); g.moveTo(22, -9); g.lineTo(42, -11); g.moveTo(22, 9); g.lineTo(42, 4); g.moveTo(42, -11); g.quadraticCurveTo(48, -3, 42, 4); g.stroke();   // the bentwood back
+        g.lineWidth = 1.4; g.beginPath(); g.moveTo(30, -10); g.lineTo(31, 6); g.moveTo(36, -10); g.lineTo(37, 5); g.stroke(); g.restore();
       } else if (st.move === 'swing') {
-        // the bullwhip, lashed out in a long curve
-        held(g, J, 6, g => { R.line(g, -2, 0, 8, 0, LEATHER, 2.6); g.strokeStyle = '#3a2410'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(8, 0); g.bezierCurveTo(30, -10, 50, 8, 70, 2); g.stroke(); });
-      } else if (st.gun || st.move === 'proj') aim(g, J, g => { g.fillStyle = '#3a3a40'; g.fillRect(0, -2, 14, 3); g.fillStyle = '#6a5a48'; g.fillRect(-1, -1, 4, 6); });
+        // the bullwhip: trailing behind her over her shoulder on the wind-up, then uncoiling forward and cracking at the tip
+        const w = J.AF.wr, hit = T[0] + T[1];
+        R.line(g, w[0] - 4, w[1], w[0] + 6, w[1], LEATHER, 3);
+        g.strokeStyle = '#3a2410'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(w[0] + 4, w[1]);
+        if (mt < T[0]) { const u = mt / T[0]; g.bezierCurveTo(w[0] - 20, w[1] - 20 * u, w[0] - 50, w[1] + 10, w[0] - 70 + 20 * u, w[1] + 30); g.stroke(); }
+        else { const u = Math.min(1, (mt - T[0]) / Math.max(0.05, T[1] + 0.08)), L = 30 + 80 * u, sag = (1 - u) * 34;
+          g.bezierCurveTo(w[0] + L * 0.3, w[1] - sag - 10, w[0] + L * 0.7, w[1] + sag, w[0] + L, w[1] + 4); g.stroke();
+          if (u > 0.85 && mt < hit + 0.12) { g.fillStyle = 'rgba(255,240,180,0.9)'; for (let i = 0; i < 6; i++) { const a2 = i * PI / 3; g.fillRect(w[0] + L + Math.cos(a2) * 5, w[1] + 4 + Math.sin(a2) * 5, 2, 2); } } }
+      } else if (st.gun || st.move === 'proj') aim(g, J, g => {
+        // a Colt revolver at the hip: barrel, cylinder, hammer and a walnut grip, big enough to read
+        g.fillStyle = '#3a3a42'; g.fillRect(2, -2.4, 18, 3.4); g.fillStyle = '#5a5a64'; g.fillRect(2, -2.4, 18, 1);
+        g.fillStyle = '#2a2a30'; g.fillRect(-2, -3.6, 7, 6); g.fillStyle = '#4a4a52'; for (let i = 0; i < 3; i++) g.fillRect(-1 + i * 2.2, -3.2, 1.2, 5);
+        g.fillStyle = '#2a2a30'; g.fillRect(-4, -5.4, 3, 2.4);
+        g.fillStyle = '#6a4024'; g.beginPath(); g.moveTo(-3, 1.6); g.lineTo(2, 1.6); g.lineTo(-1, 9); g.lineTo(-6, 8); g.closePath(); g.fill();
+      });
     },
     head(g, st) {
       humanHead(g, st, {
@@ -112,9 +141,9 @@ const ROSTER = (() => {
       });
     },
     sp1: { kind: 'proj', name: 'SIX-GUN', proj: { kind: 'sixgun' } },
-    sp2: { kind: 'swing', name: 'SALOON CHAIR', mod: { style: 'chop', dmg: 13, fx: 'knock', word: 'SALOON CHAIR!' } },
-    sp3: { kind: 'swing', name: 'BULLWHIP', mod: { style: 'whip', dmg: 9, fx: 'trip', box: [0, 110, 0, 60], word: 'CRACK!' } },
-    fatals: [{ id: 'calamity_moriah', name: 'MOUNT MORIAH' }],
+    sp2: { kind: 'swing', name: 'SALOON CHAIR', mod: { style: 'chop', t: [0.3, 0.1, 0.34], dmg: 13, fx: 'knock', word: 'SALOON CHAIR!', sfx: 'whoosh', onHit: (f, o, x, y) => LK.chairBreak(x, y) } },
+    sp3: { kind: 'swing', name: 'BULLWHIP', mod: { style: 'whip', t: [0.28, 0.1, 0.3], dmg: 9, fx: 'trip', box: [0, 120, 0, 110], word: 'CRACK!' } },
+    fatals: [{ id: 'calamity_moriah', name: 'MOUNT MORIAH' }, { id: 'calamity_oxen', name: 'BULLWHACKER' }, { id: 'calamity_window', name: 'SALOON WINDOW' }],
   };
 
   // =====================================================================================

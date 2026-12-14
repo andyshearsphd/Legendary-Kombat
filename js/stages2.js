@@ -9,19 +9,77 @@ const MORESTAGES = (() => {
   const cypress = (B, x, base, h) => { B.fillStyle = '#1a1e14'; B.beginPath(); B.moveTo(x - h * 0.12, base); B.quadraticCurveTo(x - h * 0.03, base - h * 0.3, x - h * 0.02, base - h); B.lineTo(x + h * 0.02, base - h); B.quadraticCurveTo(x + h * 0.03, base - h * 0.3, x + h * 0.12, base); B.fill();
     for (let k = 0; k < 4; k++) { B.fillStyle = k % 2 ? '#1e2a18' : '#162214'; B.beginPath(); B.ellipse(x + rr(-14, 14), base - h * (0.55 + k * 0.12), h * 0.18, h * 0.07, 0, 0, PI * 2); B.fill(); } moss(B, 6, base - h * 0.7, base - h * 0.45, 'rgba(120,130,100,0.5)'); };
 
-  // ---------- MOCA GOAT FARM: Moca, Puerto Rico. Goat pens on a tropical night, drained goats ----------
+  // ---------- MOCA GOAT FARM: Moca, Puerto Rico. A run-down goat farm under a huge, sick moon; drained goats ----------
+  // a royal palm: smooth gray trunk with ring scars, a swollen base, the green crownshaft, and long arching fronds with hanging leaflets
+  function royalPalm(B, x, base, h, lean, dark) {
+    const tx = x + lean * h, ty = base - h, trunk = dark ? '#1a1820' : '#4a4650', ring = dark ? '#0e0c12' : '#2e2a34';
+    B.fillStyle = trunk; B.beginPath(); B.moveTo(x - h * 0.06, base); B.quadraticCurveTo(x - h * 0.03, base - h * 0.2, x + lean * h * 0.5 - h * 0.025, base - h * 0.55); B.lineTo(tx - h * 0.02, ty + h * 0.1);
+    B.lineTo(tx + h * 0.02, ty + h * 0.1); B.lineTo(x + lean * h * 0.5 + h * 0.025, base - h * 0.55); B.quadraticCurveTo(x + h * 0.03, base - h * 0.2, x + h * 0.06, base); B.fill();
+    for (let k = 1; k < 14; k++) { const t = k / 14, px = x + lean * h * t, py = base - h * 0.9 * t, w = h * (0.05 - t * 0.025); B.strokeStyle = ring; B.lineWidth = 0.8; B.beginPath(); B.moveTo(px - w, py); B.lineTo(px + w, py + 0.6); B.stroke(); }
+    // the crownshaft
+    B.fillStyle = dark ? '#121a10' : '#3a5a2a'; B.beginPath(); B.ellipse(tx, ty + h * 0.05, h * 0.028, h * 0.07, 0, 0, PI * 2); B.fill();
+    // fronds: arching out and drooping, leaflets hanging off each one; a few dead ones hang straight down
+    const fc = dark ? '#0c140c' : '#1e3a1c';
+    for (let i = 0; i < 11; i++) {
+      const a = -PI + i * PI / 10 + rr(-0.1, 0.1), L = h * rr(0.36, 0.5), droop = 0.5 + Math.abs(Math.cos(a)) * 0.6;
+      const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.35 + L * droop * 0.55, cx = tx + Math.cos(a) * L * 0.5, cy = ty + Math.sin(a) * L * 0.6 - L * 0.15;
+      B.strokeStyle = fc; B.lineWidth = 1.4; B.beginPath(); B.moveTo(tx, ty); B.quadraticCurveTo(cx, cy, ex, ey); B.stroke();
+      for (let k = 1; k < 12; k++) { const t = k / 12, u = 1 - t, px = u * u * tx + 2 * u * t * cx + t * t * ex, py = u * u * ty + 2 * u * t * cy + t * t * ey, ll = (1 - t * 0.6) * h * 0.06;
+        B.lineWidth = 0.8; B.beginPath(); B.moveTo(px, py); B.lineTo(px - 1.5, py + ll); B.moveTo(px, py); B.lineTo(px + 1.5, py + ll); B.stroke(); }
+    }
+    for (let i = 0; i < 2; i++) { const dx = rr(-6, 6); B.strokeStyle = dark ? '#1a1408' : '#5a4a24'; B.lineWidth = 2; B.beginPath(); B.moveTo(tx + dx * 0.3, ty + h * 0.06); B.quadraticCurveTo(tx + dx, ty + h * 0.15, tx + dx * 1.4, ty + h * 0.28); B.stroke(); }
+  }
+  // a tin-roofed shack, leaning, patched, with a broken window and a sagging porch
+  function shack(B, x, base, w, h, tilt, c) {
+    B.save(); B.translate(x, base); B.rotate(tilt);
+    B.fillStyle = c; B.fillRect(0, -h, w, h);
+    for (let px = 2; px < w; px += 5) { B.fillStyle = 'rgba(0,0,0,' + rr(0.15, 0.4) + ')'; B.fillRect(px, -h, 0.8, h); }
+    for (let i = 0; i < 3; i++) { B.fillStyle = shade(c, rr(-0.35, 0.25)); B.fillRect(rr(2, w - 16), -rr(8, h - 6), rr(8, 16), rr(6, 12)); }   // patched boards
+    // corrugated tin roof, rusted, one sheet peeled up
+    B.fillStyle = '#5a3a2a'; B.beginPath(); B.moveTo(-8, -h); B.lineTo(w * 0.5, -h - h * 0.35); B.lineTo(w + 8, -h); B.closePath(); B.fill();
+    for (let rx = -6; rx < w + 6; rx += 3) { B.strokeStyle = 'rgba(160,90,50,0.45)'; B.lineWidth = 0.7; B.beginPath(); B.moveTo(rx, -h); B.lineTo(w * 0.5 + (rx - w * 0.5) * 0.3, -h - h * 0.3); B.stroke(); }
+    B.fillStyle = '#6a4a34'; B.beginPath(); B.moveTo(w * 0.55, -h - h * 0.3); B.lineTo(w * 0.85, -h - h * 0.4); B.lineTo(w * 0.9, -h - h * 0.16); B.closePath(); B.fill();
+    // a window with jagged broken glass and a dim glow, a hanging shutter
+    const wx = w * 0.18, wy = -h * 0.72; B.fillStyle = '#0a0606'; B.fillRect(wx, wy, 12, 12); B.fillStyle = 'rgba(255,170,90,0.35)'; B.fillRect(wx + 1, wy + 6, 10, 5);
+    B.fillStyle = 'rgba(170,190,200,0.4)'; B.beginPath(); B.moveTo(wx, wy); B.lineTo(wx + 7, wy); B.lineTo(wx + 3, wy + 5); B.lineTo(wx, wy + 8); B.fill();
+    B.save(); B.translate(wx + 12, wy); B.rotate(0.5); B.fillStyle = shade(c, -0.2); B.fillRect(0, 0, 6, 12); B.restore();
+    // a door hanging open, and the porch roof sagging on crooked posts
+    B.fillStyle = '#060404'; B.fillRect(w * 0.6, -h * 0.62, 11, h * 0.62); B.fillStyle = shade(c, -0.3); B.beginPath(); B.moveTo(w * 0.6 + 11, -h * 0.62); B.lineTo(w * 0.6 + 17, -h * 0.58); B.lineTo(w * 0.6 + 17, 0); B.lineTo(w * 0.6 + 11, 0); B.fill();
+    B.fillStyle = '#3a2a1e'; B.beginPath(); B.moveTo(-2, -h * 0.55); B.lineTo(-22, -h * 0.4); B.lineTo(-22, -h * 0.36); B.lineTo(-2, -h * 0.5); B.fill(); B.fillRect(-21, -h * 0.38, 1.6, h * 0.38); B.save(); B.translate(-12, 0); B.rotate(0.12); B.fillRect(0, -h * 0.45, 1.6, h * 0.45); B.restore();
+    B.restore();
+  }
   function moca(B, F) {
     LKV.sky(B, 'moca');   // the vivid night sky (js/stages3.js)
-    setSeed(101); stars(B, 120, 90); moon(B, 1040, 38, 15, '#e8dcc8');
-    // royal palms and the hills
-    B.fillStyle = '#0e140e'; B.beginPath(); B.moveTo(0, 120); B.quadraticCurveTo(320, 80, 640, 110); B.quadraticCurveTo(960, 70, BW, 115); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
-    for (const x of [80, 300, 520, 860, 1150]) { B.strokeStyle = '#1a1410'; B.lineWidth = 4; B.beginPath(); B.moveTo(x, 186); B.quadraticCurveTo(x + 6, 120, x + 2, 70); B.stroke(); for (let i = 0; i < 7; i++) { const a = -PI / 2 + (i - 3) * 0.5; B.strokeStyle = '#122014'; B.lineWidth = 3; B.beginPath(); B.moveTo(x + 2, 70); B.quadraticCurveTo(x + 2 + Math.cos(a) * 20, 70 + Math.sin(a) * 12, x + 2 + Math.cos(a) * 34, 76 + Math.sin(a) * 6 + 10); B.stroke(); } }
-    // the barn and the pens, a slat fence
-    wall(B, 620, 110, 150, 76, '#5a2a22'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = 625; x < 770; x += 6) B.fillRect(x, 110, 0.8, 76);
-    B.fillStyle = '#3a1a14'; B.beginPath(); B.moveTo(612, 112); B.lineTo(695, 76); B.lineTo(778, 112); B.fill(); win(B, 680, 140, 26, 46, false);
-    for (let x = 0; x < BW; x += 14) { B.fillStyle = '#4a3a2a'; B.fillRect(x, 160, 3, 26); } B.fillStyle = '#4a3a2a'; B.fillRect(0, 166, BW, 3); B.fillRect(0, 178, BW, 3);
+    setSeed(101); stars(B, 120, 90);
+    // a huge, low, sickly moon with a haze ring, half veiled by ragged cloud, and bats crossing it
+    const mx = 900, my = 70, mr = 46;
+    glow(B, mx, my, mr * 4, 'rgba(230,200,160,0.28)', 1); B.strokeStyle = 'rgba(230,210,170,0.18)'; B.lineWidth = 6; B.beginPath(); B.arc(mx, my, mr * 1.9, 0, PI * 2); B.stroke();
+    const mg = B.createRadialGradient(mx - 12, my - 12, 4, mx, my, mr); mg.addColorStop(0, '#fff4d8'); mg.addColorStop(0.7, '#e8c8a0'); mg.addColorStop(1, '#b08868'); B.fillStyle = mg; B.beginPath(); B.arc(mx, my, mr, 0, PI * 2); B.fill();
+    for (const [dx, dy, r] of [[-14, -8, 9], [10, 12, 7], [16, -16, 5], [-8, 18, 6], [-24, 10, 4]]) { B.fillStyle = 'rgba(150,110,80,0.35)'; B.beginPath(); B.arc(mx + dx, my + dy, r, 0, PI * 2); B.fill(); }
+    for (let i = 0; i < 5; i++) { const cy = my - 20 + i * 11, cx = mx - 120 + rr(-30, 60), w = rr(80, 170); B.fillStyle = 'rgba(16,8,26,' + rr(0.55, 0.8) + ')'; B.beginPath(); B.ellipse(cx + w / 2, cy, w / 2, rr(3, 6), 0, 0, PI * 2); B.fill(); }
+    for (const [bx, by, s] of [[860, 58, 1], [930, 84, 0.8], [960, 50, 0.7], [700, 40, 0.6]]) { B.fillStyle = '#08040c'; B.beginPath(); B.moveTo(bx, by); B.quadraticCurveTo(bx - 6 * s, by - 5 * s, bx - 11 * s, by - 1 * s); B.quadraticCurveTo(bx - 6 * s, by - 1 * s, bx, by + 2 * s); B.quadraticCurveTo(bx + 6 * s, by - 1 * s, bx + 11 * s, by - 1 * s); B.quadraticCurveTo(bx + 6 * s, by - 5 * s, bx, by); B.fill(); }
+    // the hills, a far row of palms in silhouette
+    B.fillStyle = '#0e0a16'; B.beginPath(); B.moveTo(0, 124); B.quadraticCurveTo(320, 84, 640, 114); B.quadraticCurveTo(960, 80, BW, 118); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
+    setSeed(103); for (const x of [40, 230, 410, 610, 1090, 1220]) royalPalm(B, x, 150, rr(70, 95), rr(-0.08, 0.08), true);
+    // the farm: a sagging barn with a broken back and gaps in the boards, two leaning shacks
+    B.save(); B.translate(640, 186); B.fillStyle = '#3a1a16'; B.beginPath(); B.moveTo(-70, 0); B.lineTo(-72, -70); B.lineTo(-10, -104); B.quadraticCurveTo(10, -92, 24, -100); B.lineTo(74, -66); B.lineTo(76, 0); B.closePath(); B.fill();
+    for (let x = -68; x < 74; x += 6) { B.fillStyle = 'rgba(0,0,0,' + rr(0.2, 0.5) + ')'; B.fillRect(x, -68, 0.9, 68); }
+    for (let i = 0; i < 5; i++) { B.fillStyle = '#0a0406'; B.fillRect(rr(-60, 60), -rr(20, 64), rr(3, 6), rr(8, 22)); }   // missing boards
+    B.fillStyle = '#2a0e0c'; B.beginPath(); B.moveTo(-80, -68); B.lineTo(-10, -108); B.quadraticCurveTo(10, -96, 24, -104); B.lineTo(84, -64); B.lineTo(76, -62); B.lineTo(22, -96); B.quadraticCurveTo(10, -88, -10, -100); B.lineTo(-72, -64); B.fill();
+    B.fillStyle = '#060304'; B.fillRect(-16, -50, 32, 50); B.fillStyle = 'rgba(255,150,80,0.25)'; B.fillRect(-14, -20, 28, 20);
+    B.save(); B.translate(16, -50); B.rotate(0.25); B.fillStyle = '#2e1410'; B.fillRect(0, 0, 14, 50); B.restore();
+    B.fillStyle = '#0a0406'; B.beginPath(); B.moveTo(-4, -82); B.lineTo(6, -82); B.lineTo(4, -70); B.lineTo(-6, -72); B.fill();
+    B.restore();
+    setSeed(104); shack(B, 330, 186, 70, 52, -0.04, '#4a3a30'); shack(B, 940, 186, 80, 58, 0.035, '#3a3430');
+    // a hand-painted sign nailed crooked to a post
+    B.save(); B.translate(1110, 150); B.rotate(-0.08); B.fillStyle = '#5a4a34'; B.fillRect(-34, -10, 68, 18); B.fillStyle = '#6a0a10'; B.font = '9px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('CABRAS', 0, 3); B.restore(); B.fillStyle = '#2a1e14'; B.fillRect(1108, 158, 3, 28);
+    // the goat pen: a broken slat fence, slats missing and leaning
+    setSeed(105); for (let x = 0; x < BW; x += 14) { if (rand() < 0.15) continue; B.save(); B.translate(x, 186); B.rotate(rr(-0.12, 0.12)); B.fillStyle = '#3a2e22'; B.fillRect(0, -rr(20, 28), 3, 28); B.restore(); }
+    B.fillStyle = '#3a2e22'; for (const y of [166, 178]) for (let x = 0; x < BW; x += 90) { if (rand() < 0.2) continue; B.save(); B.translate(x, y); B.rotate(rr(-0.05, 0.05)); B.fillRect(0, 0, 88, 3); B.restore(); }
     // the goats on the ground behind the fence, drained white, each with its three small holes
-    for (const x of [200, 410, 950]) { B.fillStyle = '#d8d4cc'; B.beginPath(); B.ellipse(x, 182, 16, 6, 0, 0, PI * 2); B.fill(); B.beginPath(); B.ellipse(x + 15, 179, 6, 4, 0.4, 0, PI * 2); B.fill(); B.fillStyle = '#6a0a10'; for (let i = 0; i < 3; i++) B.fillRect(x + 10 + i * 2, 177, 1.2, 1.2); }
+    for (const x of [200, 470, 1040]) { B.fillStyle = '#d8d4cc'; B.beginPath(); B.ellipse(x, 182, 16, 6, 0, 0, PI * 2); B.fill(); B.beginPath(); B.ellipse(x + 15, 179, 6, 4, 0.4, 0, PI * 2); B.fill(); B.fillStyle = '#6a0a10'; for (let i = 0; i < 3; i++) B.fillRect(x + 10 + i * 2, 177, 1.2, 1.2); }
+    // near palms, big and detailed, framing the fight
+    setSeed(106); royalPalm(B, 110, 190, 150, 0.06, false); royalPalm(B, 1170, 190, 165, -0.07, false); royalPalm(B, 520, 190, 120, 0.03, false);
     fog(B, 150, 40, 'rgba(70,60,90,0.35)'); vignette(B, BW);
     pfloor(F, 'plain', '#3a2e22', '#1e1810', { rows: 8 });
     setSeed(102); for (let i = 0; i < 120; i++) { F.fillStyle = 'rgba(60,80,40,0.5)'; const x = rr(0, AWX), y = rr(FY, H); F.fillRect(x, y - 3, 1, 3); }

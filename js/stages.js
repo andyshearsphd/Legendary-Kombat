@@ -107,29 +107,45 @@
     // the gulch walls, pines on the ridge
     B.fillStyle = '#16140e'; B.beginPath(); B.moveTo(0, 70); B.lineTo(200, 40); B.lineTo(420, 90); B.lineTo(BW, 60); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
     for (let i = 0; i < 50; i++) pine(B, rr(0, BW), rr(70, 100), rr(18, 34), '#0c120c', '#0a0806', 0.26);
-    // false-front buildings down the street
-    const front = (x, w, h, c, sign, lit) => {
-      wall(B, x, 186 - h, w, h, c);
-      B.fillStyle = 'rgba(0,0,0,0.25)'; for (let px = x + 5; px < x + w; px += 6) B.fillRect(px, 186 - h, 0.8, h);
-      B.fillStyle = shade(c, -0.3); B.fillRect(x - 4, 186 - h - 4, w + 8, 5);
-      B.fillStyle = '#e8dcb8'; B.fillRect(x + 8, 186 - h + 8, w - 16, 12); B.fillStyle = '#2a1a10'; B.font = '9px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText(sign, x + w / 2, 186 - h + 18);
-      for (let i = 0; i < 2; i++) win(B, x + 10 + i * (w - 36), 186 - h + 30, 16, 20, lit);
-      B.fillStyle = '#1a1208'; B.fillRect(x + w / 2 - 8, 156, 16, 30);
-      // the porch roof on posts
-      B.fillStyle = shade(c, -0.4); B.fillRect(x - 2, 150, w + 4, 4); for (const px of [x, x + w - 2]) B.fillRect(px, 150, 2, 36);
-    };
-    front(40, 120, 92, '#5a4430', 'ASSAY OFFICE', false);
-    front(200, 150, 110, '#6a4a2a', 'SALOON NO. 10', true);
-    front(380, 110, 84, '#4a3a2a', 'GENERAL STORE', true);
-    front(530, 130, 100, '#5a3a28', 'GEM THEATRE', true);
-    front(700, 110, 88, '#4a4030', 'LIVERY', false);
-    front(850, 140, 104, '#5a4632', 'HOTEL', true);
-    front(1030, 120, 90, '#4a3a2c', 'LAUNDRY', false);
-    // swinging saloon doors
-    B.fillStyle = '#8a6a3a'; B.fillRect(267, 162, 8, 14); B.fillRect(277, 162, 8, 14);
-    // hitching rail and a water trough
-    B.fillStyle = '#3a2a18'; B.fillRect(150, 172, 60, 3); for (const x of [152, 206]) B.fillRect(x, 172, 3, 14);
-    B.fillStyle = '#4a3420'; B.fillRect(480, 174, 40, 12); B.fillStyle = 'rgba(150,170,200,0.3)'; B.fillRect(482, 174, 36, 2);
+    // the gulch hillsides were cut bare for timber: stumps all over the slope
+    for (let i = 0; i < 70; i++) { const x = rr(0, BW), y = rr(92, 150); B.fillStyle = '#2a2016'; B.fillRect(x, y, rr(3, 6), rr(3, 6)); B.fillStyle = 'rgba(180,150,110,0.35)'; B.fillRect(x, y, rr(3, 6), 1); }
+    // Main Street, summer 1876: rough, mismatched buildings thrown up in a hurry, log, rough board, canvas, false fronts of
+    // every height, sagging porches, stovepipes, lamplight in the windows, signs painted straight onto the boards
+    const sign = (x, y, txt, size, col = '#e8dcb8') => { B.fillStyle = col; B.font = `${size}px Anton, Impact, sans-serif`; B.textAlign = 'center'; B.fillText(txt, x, y); B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(x - size * txt.length * 0.3, y + 1, size * txt.length * 0.6, 0.8); };
+    const lampWin = (x, y, w, h, lit) => { B.fillStyle = '#140c06'; B.fillRect(x, y, w, h); if (lit) { B.fillStyle = 'rgba(255,190,100,0.75)'; B.fillRect(x + 1, y + 1, w - 2, h - 2); glow(B, x + w / 2, y + h / 2, w * 1.6, 'rgba(255,170,80,0.3)', 1); } B.fillStyle = '#2a1a0c'; B.fillRect(x + w / 2 - 0.6, y, 1.2, h); B.fillRect(x, y + h / 2 - 0.6, w, 1.2); };
+    const boards = (x, y, w, h, c) => { B.fillStyle = c; B.fillRect(x, y, w, h); for (let px = x; px < x + w; px += rr(5, 8)) { B.fillStyle = shade(c, rr(-0.25, 0.15)); B.fillRect(px, y + rr(0, 3), rr(4, 7), h); B.fillStyle = 'rgba(0,0,0,0.35)'; B.fillRect(px, y, 0.8, h); } };
+    const logs = (x, y, w, h, c) => { for (let ly = y; ly < y + h; ly += 6) { B.fillStyle = shade(c, rr(-0.15, 0.1)); B.fillRect(x - 3, ly, w + 6, 5); B.fillStyle = 'rgba(0,0,0,0.35)'; B.fillRect(x - 3, ly + 5, w + 6, 1); B.fillStyle = '#6a5030'; B.beginPath(); B.arc(x - 3, ly + 2.5, 2.5, 0, PI * 2); B.arc(x + w + 3, ly + 2.5, 2.5, 0, PI * 2); B.fill(); } };
+    const porch = (x, w, y, c) => { B.fillStyle = shade(c, -0.45); B.beginPath(); B.moveTo(x - 4, y); B.lineTo(x + w + 4, y + rr(-2, 3)); B.lineTo(x + w + 4, y + 4); B.lineTo(x - 4, y + 4); B.fill(); for (const px of [x - 2, x + w / 2, x + w]) B.fillRect(px, y + 3, 2, 186 - y - 3); B.fillStyle = '#2a1c10'; B.fillRect(x - 4, 182, w + 8, 4); };
+    const pipe = (x, y) => { B.fillStyle = '#1a1a1a'; B.fillRect(x, y - 16, 3, 16); B.fillRect(x - 1, y - 17, 5, 2); };
+    // 1 the assay office: a tall plain false front
+    boards(30, 92, 110, 94, '#5a4430'); B.fillStyle = '#4a3624'; B.fillRect(26, 88, 118, 6); sign(85, 110, 'ASSAY OFFICE', 10); lampWin(46, 124, 16, 20, false); lampWin(104, 124, 16, 20, true); B.fillStyle = '#140c06'; B.fillRect(76, 150, 16, 36); porch(30, 110, 146, '#5a4430');
+    // 2 a canvas tent with a board front, the whisky tent
+    B.fillStyle = '#b8a888'; B.beginPath(); B.moveTo(160, 186); B.lineTo(160, 128); B.lineTo(205, 104); B.lineTo(250, 128); B.lineTo(250, 186); B.fill(); B.fillStyle = 'rgba(0,0,0,0.18)'; B.fillRect(205, 104, 45, 82);
+    boards(158, 132, 94, 54, '#4a3420'); sign(205, 150, 'WHISKY', 13, '#f0e0b0'); lampWin(196, 156, 18, 14, true); B.fillStyle = '#140c06'; B.fillRect(168, 158, 16, 28);
+    // 3 Saloon No. 10, two stories, a balcony and a crooked false front
+    boards(270, 76, 150, 110, '#6a4a2a'); B.fillStyle = '#5a3a20'; B.beginPath(); B.moveTo(266, 80); B.lineTo(300, 70); B.lineTo(390, 70); B.lineTo(424, 82); B.lineTo(424, 86); B.lineTo(266, 86); B.fill();
+    sign(345, 98, 'SALOON NO. 10', 14); for (let i = 0; i < 3; i++) lampWin(284 + i * 44, 106, 18, 20, i !== 1); B.fillStyle = '#3a2614'; B.fillRect(266, 132, 158, 4); for (let i = 0; i < 16; i++) B.fillRect(268 + i * 10, 124, 1.6, 8);
+    lampWin(292, 146, 22, 24, true); lampWin(372, 146, 22, 24, true); B.fillStyle = '#8a6a3a'; B.fillRect(332, 156, 8, 16); B.fillRect(342, 156, 8, 16); pipe(400, 70);
+    // 4 a log bathhouse
+    logs(446, 124, 96, 62, '#5a4228'); B.fillStyle = '#3a2a18'; B.beginPath(); B.moveTo(436, 126); B.lineTo(494, 104); B.lineTo(552, 126); B.fill(); sign(494, 140, 'BATHS', 12, '#f0e0b0'); lampWin(462, 150, 14, 14, true); B.fillStyle = '#140c06'; B.fillRect(508, 152, 16, 34); pipe(470, 110);
+    B.fillStyle = 'rgba(220,220,220,0.12)'; for (let i = 0; i < 4; i++) { B.beginPath(); B.arc(471 + i * 2, 88 - i * 8, 4 + i * 2, 0, PI * 2); B.fill(); }
+    // 5 the hardware store with its goods out front
+    boards(570, 98, 120, 88, '#4a3a2a'); B.fillStyle = '#3a2a1c'; B.fillRect(566, 94, 128, 6); sign(630, 116, 'HARDWARE', 12); lampWin(588, 128, 20, 18, false); lampWin(652, 128, 20, 18, true); porch(570, 120, 146, '#4a3a2a');
+    for (const bx of [580, 596]) { B.fillStyle = '#4a3018'; B.fillRect(bx, 170, 12, 16); B.fillStyle = '#2a1a0a'; B.fillRect(bx, 174, 12, 1.4); B.fillRect(bx, 181, 12, 1.4); }
+    B.strokeStyle = '#8a8a8a'; B.lineWidth = 1.4; for (let i = 0; i < 3; i++) { B.beginPath(); B.moveTo(660 + i * 6, 186); B.lineTo(664 + i * 6, 162); B.stroke(); } B.fillStyle = '#6a6a6a'; B.fillRect(658, 160, 26, 3);
+    // 6 a two-story rough board house, red lamp in the upstairs window
+    boards(714, 84, 116, 102, '#5a3a2e'); B.fillStyle = '#3a2418'; B.beginPath(); B.moveTo(708, 88); B.lineTo(772, 66); B.lineTo(836, 88); B.fill(); sign(772, 104, 'WHORES', 13, '#f0d0b0');
+    lampWin(728, 112, 16, 18, true); lampWin(800, 112, 16, 18, false); glow(B, 736, 121, 26, 'rgba(255,60,50,0.35)', 1); B.fillStyle = 'rgba(255,70,50,0.6)'; B.fillRect(729, 113, 14, 16);
+    lampWin(736, 148, 18, 20, true); B.fillStyle = '#140c06'; B.fillRect(790, 150, 16, 36); porch(714, 116, 142, '#5a3a2e'); pipe(820, 80);
+    // 7 the bank: squat, square-fronted, iron bars on the window
+    boards(852, 112, 104, 74, '#5a5040'); B.fillStyle = '#4a4232'; B.fillRect(848, 106, 112, 8); sign(904, 126, 'BANK', 13); B.fillStyle = '#140c06'; B.fillRect(868, 136, 26, 26); B.fillStyle = 'rgba(255,190,100,0.5)'; B.fillRect(869, 137, 24, 24); B.fillStyle = '#2a2a2a'; for (let i = 0; i < 5; i++) B.fillRect(870 + i * 5, 136, 1.4, 26); B.fillStyle = '#140c06'; B.fillRect(918, 148, 18, 38);
+    // 8 a livery barn and 9 a shack at the end of the street
+    boards(980, 96, 140, 90, '#4a3824'); B.fillStyle = '#3a2a18'; B.beginPath(); B.moveTo(972, 100); B.lineTo(1050, 72); B.lineTo(1128, 100); B.fill(); sign(1050, 112, 'LIVERY', 12); B.fillStyle = '#140c06'; B.fillRect(1026, 130, 48, 56); B.strokeStyle = '#2a1a0c'; B.lineWidth = 1.4; B.beginPath(); B.moveTo(1026, 130); B.lineTo(1074, 186); B.moveTo(1074, 130); B.lineTo(1026, 186); B.stroke();
+    boards(1144, 136, 80, 50, '#4a3a2a'); B.fillStyle = '#2a2016'; B.beginPath(); B.moveTo(1140, 138); B.lineTo(1228, 128); B.lineTo(1228, 136); B.lineTo(1140, 144); B.fill(); lampWin(1170, 152, 12, 12, true); pipe(1210, 130);
+    // lanterns on posts, hitching rails, a water trough, barrels
+    for (const x of [150, 260, 560, 700, 840, 970, 1134]) { B.fillStyle = '#1a120a'; B.fillRect(x, 150, 2, 36); B.fillRect(x - 3, 149, 8, 2); B.fillStyle = 'rgba(255,190,100,0.9)'; B.fillRect(x - 1, 152, 4, 5); glow(B, x + 1, 154, 18, 'rgba(255,170,80,0.3)', 1); }
+    B.fillStyle = '#3a2a18'; B.fillRect(146, 172, 60, 3); for (const x of [148, 202]) B.fillRect(x, 172, 3, 14); B.fillRect(840, 172, 50, 3); for (const x of [842, 886]) B.fillRect(x, 172, 3, 14);
+    B.fillStyle = '#4a3420'; B.fillRect(540, 174, 40, 12); B.fillStyle = 'rgba(150,170,200,0.3)'; B.fillRect(542, 174, 36, 2);
     fog(B, 160, 40, 'rgba(90,80,70,0.3)');
     vignette(B, BW);
     // the muddy street: wheel ruts and hoofprints
