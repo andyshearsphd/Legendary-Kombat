@@ -195,7 +195,10 @@
     deadwood: { name: 'DEADWOOD 1876', draw: deadwood, tune: 3 },
   };
   Object.assign(DEFS, MORESTAGES.defs);
-  const ROTATION = ['bluff', 'tnt', 'bigbend', 'deadwood'].concat(MORESTAGES.rotation);
+  // js/stages4.js: the playtest's new home arenas, and rebuilt draws for Flatwoods Hill, the Oneida fair and Johnny Appleseed Park
+  Object.assign(DEFS, STAGES4.defs);
+  for (const id in STAGES4.redraw) DEFS[id].draw = STAGES4.redraw[id];
+  const ROTATION = ['bluff', 'tnt', 'bigbend', 'deadwood'].concat(MORESTAGES.rotation, STAGES4.rotation);
 
   // the finish on every arena (js/stages3.js): its own extra scenery, light, colored fog, a color grade and gothic dark corners
   for (const id in DEFS) {

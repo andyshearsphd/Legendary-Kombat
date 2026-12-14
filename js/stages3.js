@@ -181,13 +181,11 @@ const LKV = (() => {
       glow(B, 1150, 150, 10, 'rgba(255,240,180,0.7)', 1); B.fillStyle = '#fff0b0'; B.fillRect(1149, 149, 2, 2);   // a far-off light on the shore
     },
     flatwoods(B, F) {
-      setSeed(317); for (let i = 0; i < 60; i++) tuft(B, rr(0, BW), 186, rr(10, 20), '#203a1c');
-      B.fillStyle = '#1a140e'; for (let x = 0; x < BW; x += 46) B.fillRect(x, 166, 2, 20); B.fillRect(0, 170, BW, 1.2); B.fillRect(0, 177, BW, 1.2);   // the farm fence on the hill
+      setSeed(317); for (let i = 0; i < 60; i++) tuft(B, rr(0, BW), 190, rr(10, 20), '#203a1c');
       glow(B, 900, 60, 50, 'rgba(255,60,40,0.45)', 1); B.fillStyle = '#ff6040'; B.beginPath(); B.arc(900, 60, 3, 0, PI * 2); B.fill();   // the pulsing light in the sky
     },
     oneida(B, F) {
-      setSeed(318); stringLights(B, 0, 640, 78, 14, ['rgba(255,80,60,0.9)', 'rgba(255,210,90,0.9)', 'rgba(110,200,255,0.9)']); stringLights(B, 640, 1280, 78, 14, ['rgba(255,210,90,0.9)', 'rgba(255,80,60,0.9)', 'rgba(110,200,255,0.9)']);
-      for (const x of [120, 1160]) { post(B, x, 186, 130, '#1a1208'); glow(B, x, 128, 30, 'rgba(255,150,50,0.5)', 1); B.fillStyle = '#ffb040'; B.beginPath(); B.moveTo(x - 3, 130); B.quadraticCurveTo(x, 118, x + 3, 130); B.fill(); }   // torches
+      setSeed(318);   // 1896: torches and lanterns only (js/stages4.js draws them), no electric lights
     },
     newell(B, F) {
       setSeed(319); for (const [x, h] of [[60, 50], [200, 44], [1100, 54], [1230, 46]]) { B.fillStyle = '#2a1a10'; B.fillRect(x - 2, 186 - h, 4, h); for (let i = 0; i < 10; i++) { B.fillStyle = ['#c0501a', '#d08a2a', '#8a2a14'][i % 3]; B.beginPath(); B.arc(x + rr(-18, 18), 186 - h + rr(-12, 10), rr(6, 11), 0, PI * 2); B.fill(); } }   // October maples

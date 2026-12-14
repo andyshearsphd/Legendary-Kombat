@@ -124,7 +124,17 @@ const MORE = (() => {
   // JACKALOPE: Douglas, Wyoming. An upright jackrabbit with deer antlers. Small and fast.
   // =====================================================================================
   const JK = '#8a6a48', JKL = '#c8b090', JKD = '#5a4228';
-  const antler = (g, x, y, s, c) => { g.strokeStyle = c; g.lineWidth = 1.6 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 3 * s, y - 10 * s, x - 1 * s, y - 18 * s); g.moveTo(x - 1.8 * s, y - 8 * s); g.lineTo(x + 5 * s, y - 13 * s); g.moveTo(x - 2 * s, y - 13 * s); g.lineTo(x - 8 * s, y - 17 * s); g.moveTo(x + 2 * s, y - 11 * s); g.lineTo(x + 3 * s, y - 18 * s); g.stroke(); };
+  // a deer antler: a knobby burr at the base, a main beam sweeping back then up and forward, a brow tine low in front,
+  // and tines rising off the top of the beam, all tapering to points
+  const antler = (g, x, y, s, c) => {
+    const beam = t => { const u = 1 - t; return [u * u * x + 2 * u * t * (x - 9 * s) + t * t * (x + 6 * s), u * u * y + 2 * u * t * (y - 16 * s) + t * t * (y - 26 * s)]; };
+    g.lineCap = 'round'; g.strokeStyle = c;
+    for (let i = 0; i < 8; i++) { const a = beam(i / 8), b = beam((i + 1) / 8); g.lineWidth = (2.6 - i * 0.22) * s; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    const tine = (t, dx, dy, w) => { const p = beam(t); g.lineWidth = w * s; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[0] + dx * 0.3 * s, p[1] + dy * 0.6 * s, p[0] + dx * s, p[1] + dy * s); g.stroke(); };
+    tine(0.12, 7, -4, 1.3); tine(0.42, 3, -10, 1.4); tine(0.66, 4, -9, 1.2); tine(0.86, 4, -6, 1);
+    g.fillStyle = '#8a7a60'; g.beginPath(); g.ellipse(x, y, 2.6 * s, 1.6 * s, 0, 0, PI * 2); g.fill();
+    g.fillStyle = 'rgba(90,70,50,0.35)'; for (let i = 0; i < 4; i++) { const p = beam(0.08 + i * 0.05); g.fillRect(p[0] - 1, p[1], 2 * s, 0.8); }
+  };
   const jackalope = {
     id: 'jackalope', name: 'JACKALOPE', short: 'JACKALOPE', him: 'IT', k: 0.74, paws: true, skull: 'cat', skullK: 0.9,
     bio: 'Small, fast, and done being a postcard.',
@@ -316,10 +326,45 @@ const MORE = (() => {
       R.poly(g, [[d.chest * 0.3, -L * 0.4], [d.chest * 0.6, -L * 0.42], [d.chest * 0.5, -L * 0.2]], '#d8c8a0');
       belt(g, { shx: d.chest, hipY: -L * 0.05 }, LEATHER, '#a8a8b0');
     },
+    // Old Betsy is shouldered for a proper aim; Bowie Knife and Bear Hug have their own poses
+    poseMod(p, f, state) {
+      const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
+      if (n === 'OLD BETSY') {
+        // stock to the shoulder, cheek down on the stock, the far hand out under the barrel
+        return RIG.P({ hy: 6, lean: 0.12, head: 0.32, aF: [1.05, 2.05], aB: [1.5, 0.25], fF: [16, 0], fB: [-14, 0] });
+      }
+      if (n === 'BOWIE KNIFE' && f.mt > 0.08) {
+        // every few cuts he drops and drives the blade in low
+        const k = Math.floor(f.mt / 0.045) % 8;
+        if (k === 2 || k === 3) return RIG.P({ hy: 20, lean: 0.75, head: 0.3, aF: [1.25, 0.15], aB: [1.0, 1.2], fF: [22, 0], fB: [-14, 0] });
+        if (k === 6) return RIG.P({ hy: 16, lean: 0.6, head: 0.25, aF: [1.0, 0.35], aB: [1.2, 1.4], fF: [20, 0], fB: [-14, 0] });
+      }
+      if (n === 'BEAR HUG' && f.grabbed) {
+        // both arms locked round the foe, leaning back to lift and squeeze
+        const sq = Math.sin((f.t || 0) * 18) * 0.08;
+        return RIG.P({ hx: 4, hy: 4, lean: -0.22 + sq, head: -0.15, aF: [1.45, 1.75], aB: [1.6, 1.65], fF: [12, 0], fB: [-16, 0] });
+      }
+      if (n === 'BEAR HUG') return RIG.P({ hy: 8, lean: 0.35, head: 0.1, aF: [1.6, 0.4], aB: [1.7, 0.35], fF: [18, 0], fB: [-14, 0] });
+      return p;
+    },
     frontHand(g, d, J, st) {
-      if (st.move === 'flurry' || st.move === 'swing') held(g, J, 4, g => { R.line(g, -2, 0, 4, 0, '#5a3418', 2.6); R.poly(g, [[4, -2], [20, -1], [24, 1], [4, 2]], '#c8ccd4'); });
-      // Old Betsy comes out only to shoot, held level
-      else if (st.move === 'proj') aim(g, J, g => { R.line(g, -16, 3, -2, 1, '#6a3a18', 4.2); R.line(g, -2, 0, 40, 0, '#2a2a30', 1.8); });
+      const k = d.k;
+      // a big Bowie: a long clipped-point blade, a brass guard and a stag grip
+      if (st.move === 'flurry' || st.move === 'swing') held(g, J, 4, g => {
+        R.line(g, -4, 0, 4, 0, '#6a4a2a', 3.4); g.fillStyle = '#c8a040'; g.fillRect(3.5, -3.6, 2, 7.2);
+        g.beginPath(); g.moveTo(5.5, -2.4); g.lineTo(28, -2.8); g.lineTo(36, -0.6); g.lineTo(31, -0.8); g.lineTo(36, 0.2); g.quadraticCurveTo(24, 3.2, 5.5, 2.4); g.closePath();
+        const gr = g.createLinearGradient(0, -3, 0, 3); gr.addColorStop(0, '#f0f2f6'); gr.addColorStop(1, '#8a8e98'); g.fillStyle = gr; g.fill();
+        R.line(g, 7, -0.6, 27, -1.2, 'rgba(255,255,255,0.6)', 0.6); });
+      // Old Betsy: a long Kentucky rifle from the shoulder out along the far arm
+      else if (st.mname === 'OLD BETSY') {
+        const a = J.AF.s0, b = J.AB.wr, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+        const at = t => [a[0] + ux * t * k, a[1] + uy * t * k];
+        g.save(); g.translate(...at(-4)); g.rotate(Math.atan2(uy, ux));
+        g.fillStyle = '#6a3a18'; g.beginPath(); g.moveTo(-6, -2); g.lineTo(10, -1.6); g.lineTo(46, -1.2); g.lineTo(46, 1.6); g.lineTo(12, 2.2); g.lineTo(2, 5); g.lineTo(-6, 4.6); g.closePath(); g.fill();
+        g.fillStyle = '#c8a040'; g.fillRect(-6.4, -2, 1.4, 6.6); g.fillRect(16, 1.6, 4, 1.2);
+        R.line(g, 10, -2.2, 72, -2.2, '#2a2a30', 2.2); R.line(g, 70, -3.6, 70, -2.2, '#2a2a30', 1);
+        g.restore();
+      }
     },
     head(g, st) {
       humanHead(g, st, {
@@ -331,8 +376,8 @@ const MORE = (() => {
     },
     sp1: { kind: 'proj', name: 'OLD BETSY', proj: { kind: 'betsy' } },
     sp2: { kind: 'flurry', name: 'BOWIE KNIFE', mod: { word: 'BOWIE KNIFE!' } },
-    sp3: { kind: 'cgrab', name: 'BEAR HUG', mod: { hold: 'shake', dmg: 12, word: 'BEAR HUG!' } },
-    fatals: [{ id: 'crockett_texas', name: 'GO TO TEXAS' }],
+    sp3: { kind: 'cgrab', name: 'BEAR HUG', mod: { hold: 'shake', dmg: 12, range: 74, word: 'BEAR HUG!' } },
+    fatals: [{ id: 'crockett_texas', name: 'GO TO TEXAS' }, { id: 'crockett_bear', name: 'CANEBRAKE BEAR' }, { id: 'crockett_almanac', name: 'ALMANAC' }],
   };
 
   // =====================================================================================
@@ -359,19 +404,28 @@ const MORE = (() => {
       g.fillStyle = 'rgba(60,30,20,0.4)'; g.font = 'bold 7px serif'; g.fillText('COFFEE', -d.back * 0.4, -L * 0.45);
       R.line(g, -d.back, -L * 0.05, d.chest, -L * 0.08, '#6a4a28', 2);
     },
-    frontHand(g, d, J, st) { if (st.move === 'swing') held(g, J, 6, g => vgPot(g, 8, true)); },
+    // the tin pot comes off his head into his hand for the bash; Fence Mend throws up a split-rail fence in front of him
+    frontHand(g, d, J, st) {
+      if (st.move === 'swing' && st.mname === 'TIN POT BASH') held(g, J, 6, g => { g.save(); g.rotate(PI / 2); g.translate(0, 14); vgPot(g, 10, true); g.restore(); });
+      if (st.mname === 'FENCE MEND') {
+        const k = d.k, T = st.mts || [0.05, 0.9, 0.25], mt = st.mt || 0, up = Math.min(1, mt / 0.1) * (mt > T[0] + T[1] ? Math.max(0, 1 - (mt - T[0] - T[1]) / T[2]) : 1);
+        const x0 = d.chest + 10 * k, x1 = x0 + 26 * k, h = 58 * k * up;
+        g.fillStyle = '#6a4a2a'; for (const x of [x0, x1]) g.fillRect(x - 2.4 * k, -h, 4.8 * k, h);
+        g.fillStyle = '#8a6a42'; for (const y of [0.3, 0.6, 0.88]) { g.save(); g.translate(x0, -h * y); g.rotate(-0.05 + y * 0.08); g.fillRect(-6 * k, -2.4 * k, 40 * k, 4.8 * k); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-6 * k, 1.2 * k, 40 * k, 1.2 * k); g.fillStyle = '#8a6a42'; g.restore(); }
+      }
+    },
     head(g, st) {
       humanHead(g, st, {
         skin: JA_S, chin: 1.6, nose: 1.2, eyeC: '#4a6a7a', browC: 'rgba(110,80,50,0.9)',
         back(g) { g.beginPath(); g.ellipse(-3, -15, 10.6, 11, 0, 0, PI * 2); fillLit(g, '#7a5a3a', -3, -15, 11, 0.2, -0.6); mane(g, '#7a5a3a', -6, -9, 16, 14, 71, 7); },
-        front(g) { tinpot(g, false); },
+        front(g) { if (!(st.move === 'swing' && st.mname === 'TIN POT BASH')) tinpot(g, false); },
         beard(g) { g.fillStyle = '#7a5a3a'; g.beginPath(); g.moveTo(3, -6); g.quadraticCurveTo(5, 4, 9, 4); g.quadraticCurveTo(12, 2, 11, -3); g.quadraticCurveTo(7, -2, 3, -6); g.fill(); },
         mouth(g) { if (st.dead) { g.fillStyle = '#2a0404'; g.fillRect(9.6, -5, 2, 1.4); return; } R.line(g, 9, -5, 11.2, -5.2, 'rgba(110,40,30,0.9)', 0.8); },
       });
     },
     sp1: { kind: 'proj', name: 'APPLE BARRAGE', proj: { kind: 'apples' } },
     sp2: { kind: 'swing', name: 'TIN POT BASH', mod: { style: 'chop', dmg: 12, fx: 'stun', sfx: 'clang', word: 'CLANG!' } },
-    sp3: { kind: 'parry', name: 'FENCE MEND', mod: { word: 'FENCE MEND!' } },
+    sp3: { kind: 'parry', name: 'FENCE MEND', mod: { t: [0.05, 0.9, 0.25], word: 'FENCE MEND!' } },
     fatals: [{ id: 'apple_orchard', name: 'ORCHARD' }, { id: 'apple_cider', name: 'CIDER PRESS' }],
   };
 

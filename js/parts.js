@@ -51,7 +51,8 @@ const LK = (() => {
   // that comes down onto the foe (engine 1.21 reports the punching limb and its timing in st.limb and st.mts)
   function club(g, J, st, len, draw) {
     let a = -1.25;
-    const T = st.mts, swing = T && (st.limb === 'handFx' || st.move === 'swing');
+    const T = st.mts, swing = st.clubA == null && T && (st.limb === 'handFx' || st.move === 'swing');
+    if (st.clubA != null) a = st.clubA;   // a pose or fatality can aim the club itself (st2.clubA, local angle)
     if (swing) { const hit = T[0] + T[1], mt = st.mt || 0;
       if (mt < hit) { const u = mt / hit; a = -2.2 + (0.4 + 2.2) * u * u; }
       else { const u = Math.min(1, (mt - hit) / (T[2] || 0.1)); a = 0.4 + (-1.25 - 0.4) * u; } }
@@ -147,5 +148,13 @@ const LK = (() => {
     for (let i = 0; i < 9; i++) { const L = 6 + Math.random() * 10; FX.gib('chunk', x, y, (Math.random() - 0.5) * 420, -150 - Math.random() * 320, { trail: false, draw: g => { R.line(g, -L / 2, 0, L / 2, 0, '#6a3a18', 2.2); } }); }
     FX.dust(x, y, 8, 'rgba(150,110,70,0.6)');
   }
-  return { held, aim, club, chairBreak, wingRest, trailBatWing, trailMothWing, backBatWings, frontBatWings, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
+  // a tail lash (engine 1.25 st.mts / st.mt): how far through the lash the tail is, from -0.3 (cocked back) to 1 (cracked
+  // down in front), or null when the named move isn't playing. Segment i's angle is base + lashAngle(u, i).
+  function lash(st, name) {
+    if (st.move !== 'swing' || st.mname !== name) return null;
+    const T = st.mts || [0.3, 0.1, 0.3], mt = st.mt || 0;
+    return mt < T[0] ? -0.3 * (mt / T[0]) : Math.min(1, (mt - T[0]) / (T[1] + 0.12));
+  }
+  const lashAngle = (u, i) => u * (1.9 + i * 0.12) + i * 0.05;
+  return { lash, lashAngle, held, aim, club, chairBreak, wingRest, trailBatWing, trailMothWing, backBatWings, frontBatWings, hat, hatF, fringeLine, mane, apeHead, BUCK, BUCKD, LEATHER };
 })();

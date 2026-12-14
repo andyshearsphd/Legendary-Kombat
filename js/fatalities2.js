@@ -105,7 +105,7 @@ FATAL.add(K => {
       g.fillStyle = '#5a3418'; g.beginPath(); g.moveTo(x - 30, y - 30); g.lineTo(x + 30, y - 30); g.lineTo(x + 24, y + 30); g.lineTo(x - 24, y + 30); g.closePath(); g.fill(); g.strokeStyle = '#3a2010'; g.lineWidth = 2; g.stroke();
       R.drawHeadAt(g, { def: V.def, d: V.d }, x, y + 16, 0, 1.1, { t: s.t, dead: true });
       for (const sd of [-1, 1]) { g.save(); g.translate(x + sd * 10, y - 18); g.scale(sd, 1); g.strokeStyle = '#d8c8a8'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(6, -10, 4, -22); g.moveTo(3, -8); g.lineTo(12, -12); g.moveTo(5, -15); g.lineTo(12, -22); g.stroke(); g.restore(); }
-      g.fillStyle = '#d8b048'; g.fillRect(x - 14, y + 22, 28, 6); g.fillStyle = '#2a1a08'; g.font = '5px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('DOUGLAS, WYO.', x, y + 26.6);
+      g.fillStyle = '#d8b048'; g.fillRect(x - 14, y + 22, 28, 6); g.fillStyle = '#2a1a08'; g.font = '5px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('TROPHY', x, y + 26.6);
     } });
     s.at(1.2, () => { const h = J(V, 'head'); V.ro.noHead = true; api.sfx('crunch'); api.sfx('splat'); FX.blood(h[0], h[1], 80, A.face, 1.5); api.shake(8); });
     s.at(2.0, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); });
@@ -120,14 +120,19 @@ FATAL.add(K => {
   };
 
   // ---------- JACKALOPE: Wish You Were Here ----------
-  // Flattens the foe, and they become a postcard reading GREETINGS FROM DOUGLAS.
+  // Flattens the foe into a classic jackalope postcard: the jackalope posed front and center, the flattened foe under it.
   S.jack_postcard = (s, A, V, api) => {
     const PS = api.PS, F = api.FLOOR; let card = 0;
     prop({ layer: 'front', draw(g) {
       if (card <= 0) return; const x = api.cam + api.W / 2, y = F - 110, sc = ease(Math.min(1, card));
       g.save(); g.translate(x, y); g.scale(sc, sc); g.rotate(-0.06);
-      g.fillStyle = '#e8dcc0'; g.fillRect(-80, -50, 160, 100); g.fillStyle = '#7a1a10'; g.fillRect(-74, -44, 148, 22);
-      g.fillStyle = '#e8d070'; g.font = '13px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('GREETINGS FROM', 0, -28); g.fillStyle = '#7a1a10'; g.font = '26px Anton, Impact, sans-serif'; g.fillText('DOUGLAS', 0, 8);
+      // a linen-style card: a sunset prairie, the jackalope itself posed big in the middle on a rock, a banner title
+      g.fillStyle = '#e8dcc0'; g.fillRect(-80, -50, 160, 100);
+      const sky = g.createLinearGradient(0, -44, 0, 30); sky.addColorStop(0, '#3a6ab0'); sky.addColorStop(0.6, '#e8a050'); sky.addColorStop(1, '#c86030'); g.fillStyle = sky; g.fillRect(-74, -44, 148, 74);
+      g.fillStyle = '#6a5030'; g.beginPath(); g.moveTo(-74, 30); g.lineTo(-74, 6); g.quadraticCurveTo(-30, -2, 0, 8); g.quadraticCurveTo(40, 0, 74, 10); g.lineTo(74, 30); g.fill();
+      g.fillStyle = '#5a4a3a'; g.beginPath(); g.ellipse(0, 22, 30, 9, 0, PI, 0); g.fill();
+      g.save(); g.translate(0, 18); g.scale(0.62, 0.62); R.draw(g, { def: A.def, d: A.d, x: 0, y: 0, face: 1, t: s.t, st: {} }, PS.stance(s.t), {}); g.restore();
+      g.fillStyle = '#7a1a10'; g.fillRect(-60, -42, 120, 16); g.fillStyle = '#f0d870'; g.font = '11px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('THE JACKALOPE', 0, -30);
       g.save(); g.globalAlpha = 0.85; g.translate(0, 44); g.scale(0.55, 0.12); R.draw(g, { def: V.def, d: V.d, x: 0, y: 0, face: 1, t: 0, st: { dead: true } }, PS.stance(0), { gore: true }); g.restore();
       g.fillStyle = 'rgba(140,0,0,0.6)'; g.beginPath(); g.ellipse(0, 36, 60, 6, 0, 0, PI * 2); g.fill();
       g.fillStyle = '#c8a040'; g.fillRect(52, -46, 22, 26); g.strokeStyle = '#7a5a20'; g.strokeRect(52, -46, 22, 26);
@@ -323,7 +328,7 @@ FATAL.add(K => {
     const M = window.LK_MAP_TX, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), sc = Math.min((H - 66) / M.h, (W - 40) / M.w), mw = M.w * sc, mh = M.h * sc, ox = (W - mw) / 2, oy = 40;   // clear of the health bars above and the pause button below
     const path = (L, close) => { g.beginPath(); for (const l of L) { g.moveTo(ox + l[0] * sc, oy + l[1] * sc); for (let i = 2; i < l.length; i += 2) g.lineTo(ox + l[i] * sc, oy + l[i + 1] * sc); if (close) g.closePath(); } };
-    const INK = '#3a2a1a', PAPER = '#e6d6ae', LAND = '#ecdfba';
+    const INK = '#3a2a1a', PAPER = '#e6d6ae', LAND = '#ecdfba', WATER = '#b9ccd0';
     // the sheet: aged paper, darker toward the edges
     g.fillStyle = '#cdb98a'; g.fillRect(0, 0, W, H);
     const vg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.62); vg.addColorStop(0, 'rgba(240,226,190,0.9)'); vg.addColorStop(1, 'rgba(120,90,50,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
@@ -331,10 +336,13 @@ FATAL.add(K => {
     for (const [x, y, r] of [[W * 0.14, H * 0.8, 18], [W * 0.88, H * 0.22, 13]]) { g.strokeStyle = 'rgba(130,90,40,0.18)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0.4, 5.6); g.stroke(); }
     // the map body, clipped to its neatline
     g.save(); g.beginPath(); g.rect(ox, oy, mw, mh); g.clip();
-    g.fillStyle = PAPER; g.fillRect(ox, oy, mw, mh);
+    // the sea in a blue wash, so the Gulf coast stands out
+    g.fillStyle = WATER; g.fillRect(ox, oy, mw, mh);
     // water lining: rings of fine ink following the coast, as engravers did
     g.lineJoin = 'round';
-    for (let k = 7; k >= 1; k--) { path(M.land); g.lineWidth = k * 2.4; g.strokeStyle = 'rgba(70,80,90,0.32)'; g.stroke(); g.lineWidth = k * 2.4 - 1.1; g.strokeStyle = PAPER; g.stroke(); }
+    for (let k = 7; k >= 1; k--) { path(M.land); g.lineWidth = k * 2.4; g.strokeStyle = 'rgba(40,60,80,0.4)'; g.stroke(); g.lineWidth = k * 2.4 - 1.1; g.strokeStyle = WATER; g.stroke(); }
+    // 1836: west of Texas is left blank, as unmapped paper
+    path(M.west, true); g.fillStyle = PAPER; g.fill('evenodd');
     path(M.land, true); g.fillStyle = LAND; g.fill('evenodd');
     // hand-colored washes: Tennessee in green, Texas in rose, each with a stronger ribbon inside its border
     for (const [L, fill, rib] of [[M.tn, 'rgba(130,160,80,0.28)', 'rgba(100,140,60,0.55)'], [M.tx, 'rgba(205,110,95,0.22)', 'rgba(190,80,70,0.5)']]) {
@@ -344,15 +352,15 @@ FATAL.add(K => {
     g.lineWidth = 0.5; g.strokeStyle = 'rgba(58,42,26,0.28)'; for (const gl of M.grat) { path([gl.l]); g.stroke(); }
     // rivers, state lines (dotted, the period way) and the coast
     g.strokeStyle = '#3e5266'; g.lineWidth = 0.8; for (const n in M.rivers) { g.lineWidth = n === 'Mississippi' || n === 'Ohio' ? 1.1 : 0.7; path(M.rivers[n]); g.stroke(); }
-    g.strokeStyle = INK; g.lineWidth = 0.8; g.setLineDash([2.2, 1.6]); path(M.borders); g.stroke(); g.setLineDash([]);
-    g.lineWidth = 1.1; path(M.land, true); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 0.8; g.setLineDash([2.2, 1.6]); path(M.borders); g.stroke(); g.lineWidth = 1.1; path(M.tx, true); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 1.6; path(M.land, true); g.stroke();
     // labels
     const at = (k, txt, size, o = {}) => { const p = M.labels[k]; g.save(); g.translate(ox + p[0] * sc, oy + p[1] * sc); if (o.rot) g.rotate(o.rot);
       g.font = `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${size}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = o.fill || INK;
       const sp = o.space || 0; if (sp) { const ch = [...txt], w = ch.reduce((a, c) => a + g.measureText(c).width + sp, -sp); let x = -w / 2; g.textAlign = 'left'; for (const c of ch) { g.fillText(c, x, 0); x += g.measureText(c).width + sp; } } else g.fillText(txt, 0, 0); g.restore(); };
     at('TEXAS', 'TEXAS', 13, { bold: true, space: 4, fill: '#6a2418' });
     at('TENNESSEE', 'TENNESSEE', 8, { bold: true, space: 1.6, fill: '#3a5220', rot: -0.03 });
-    for (const k of ['ARKANSAS', 'LOUISIANA', 'MISSISSIPPI', 'ALABAMA', 'KENTUCKY', 'MISSOURI', 'OKLAHOMA', 'NEW MEXICO', 'GEORGIA']) at(k, k, 5.5, { space: 1, fill: 'rgba(58,42,26,0.75)' });
+    for (const k of ['ARKANSAS', 'LOUISIANA', 'MISSISSIPPI', 'ALABAMA', 'KENTUCKY', 'MISSOURI', 'INDIAN TERR.', 'FLORIDA TERR.', 'GEORGIA']) at(k, k, 5.5, { space: 1, fill: 'rgba(58,42,26,0.75)' });
     at('MEXICO', 'MEXICO', 8, { space: 3, fill: 'rgba(58,42,26,0.7)' });
     at('GULF OF MEXICO', 'GULF OF MEXICO', 7.5, { italic: true, space: 2.2, fill: '#2e4256' });
     at('RED R.', 'Red R.', 5.5, { italic: true, fill: '#2e4256', rot: 0.05 });
@@ -380,6 +388,7 @@ FATAL.add(K => {
     g.font = `bold 10px ${SERIF}`; const tw = g.measureText('GONE TO').width + 16, tx0 = ox + 6, ty0 = oy + mh - 33;
     g.fillStyle = 'rgba(236,223,186,0.95)'; g.fillRect(tx0, ty0, tw, 27); g.strokeStyle = INK; g.lineWidth = 1.2; g.strokeRect(tx0, ty0, tw, 27); g.lineWidth = 0.5; g.strokeRect(tx0 + 2, ty0 + 2, tw - 4, 23);
     g.fillStyle = INK; g.fillText('GONE TO', tx0 + tw / 2, ty0 + 8.5); g.font = `bold 11px ${SERIF}`; g.fillText('TEXAS', tx0 + tw / 2, ty0 + 19);
+    g.font = `italic 7px ${SERIF}`; g.fillText('1836', tx0 + tw / 2, ty0 - 5);
     mapCache = { W, cv, x: (p => ox + p[0] * sc), y: (p => oy + p[1] * sc), sc };
     return mapCache;
   }

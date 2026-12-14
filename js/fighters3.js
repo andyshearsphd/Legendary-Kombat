@@ -137,8 +137,13 @@ const MORE3 = (() => {
     col: { torso: HD, armU: HD, armL: HD, hand: HDD, legU: HD, legL: HD, foot: HDD, neck: HD },
     mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.3, bicep: 0.3,
     stats: { speed: 0.96, power: 1.12, weight: 1.3 },
-    poseMod: allFours({ lean: 1.4, hy: 4, stride: 0.32 }),
-    tail(g, d, J, st) { const wv = Math.sin((st.t || 0) * 3) * 0.15; let p = [J.hip[0] - d.back * 0.7, J.hip[1] - 2]; for (let i = 0; i < 8; i++) { const q = R.add(p, R.dir(PI * 0.6 + i * 0.08 + wv * i, 6 * d.k)); R.seg(g, p, q, (4.4 - i * 0.45) * d.k, (4 - i * 0.45) * d.k, HD, 'skin', {}); R.poly(g, [R.add(p, [0, -2 * d.k]), R.add(q, [0, -2 * d.k]), R.lerp2(p, q, 0.5).map((v, k) => k ? v - 6 * d.k : v)], '#c8c0a0'); p = q; }
+    poseMod: (() => { const q = allFours({ lean: 1.4, hy: 4, stride: 0.32 });
+      return (p, f, state) => { const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
+        if (n === 'TAIL SPEARS') return q(p, f, 'idle');
+        if (n === 'SPIKE VOLLEY') { const u = Math.min(1, (f.mt || 0) / 0.18); return RIG.P({ hy: 12 + u * 4, lean: 1.3 + u * 0.35, head: -2.3, jaw: 0.6, aF: [-0.9, -0.8], aB: [-1.0, -0.8], fF: [12, 0], fB: [-14, 0] }); }
+        return q(p, f, state); }; })(),
+    // Tail Spears: the spear-tipped tail whips up over its back and drives down in front
+    tail(g, d, J, st) { const u = LK.lash(st, 'TAIL SPEARS'), wv = u == null ? Math.sin((st.t || 0) * 3) * 0.15 : 0; let p = [J.hip[0] - d.back * 0.7, J.hip[1] - 2]; for (let i = 0; i < 8; i++) { const q = R.add(p, R.dir(u == null ? PI * 0.6 + i * 0.08 + wv * i : PI * 0.6 + LK.lashAngle(u, i), (u == null ? 6 : 7.4) * d.k)); R.seg(g, p, q, (4.4 - i * 0.45) * d.k, (4 - i * 0.45) * d.k, HD, 'skin', {}); R.poly(g, [R.add(p, [0, -2 * d.k]), R.add(q, [0, -2 * d.k]), R.lerp2(p, q, 0.5).map((v, k) => k ? v - 6 * d.k : v)], '#c8c0a0'); p = q; }
       R.poly(g, [p, R.add(p, [-8 * d.k, -3 * d.k]), R.add(p, [-2 * d.k, 3 * d.k])], '#c8c0a0'); },
     torsoDetail(g, d, st, L) { R.srand(211); for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(70,90,50,0.35)'; g.beginPath(); g.arc(-d.back + R.rr() * (d.back + d.chest), -L * R.rr(), 1.6, 0, PI * 2); g.fill(); } },
     // the row of spikes down the spine
@@ -163,9 +168,9 @@ const MORE3 = (() => {
       eye(g, 9, -13, 1.6, st, { animal: 1, iris: '#e0c020', slit: 1, glow: !st.dead, socket: 'rgba(0,0,0,0.6)' });
       if (!st.dead) brow(g, 9, -15.6, 5, 0.4, 'rgba(0,0,0,1)', 1.6);
     },
-    sp1: { kind: 'proj', name: 'SPIKE VOLLEY', proj: { kind: 'shards' } },
+    sp1: { kind: 'proj', name: 'SPIKE VOLLEY', proj: { kind: 'hodagspikes' } },
     sp2: { kind: 'cloud', name: 'NOSTRIL SMOKE', mod: { fx: 'daze', word: 'NOSTRIL SMOKE!' } },
-    sp3: { kind: 'slide', name: 'TAIL SPEARS', mod: { dmg: 11, word: 'TAIL SPEARS!' } },
+    sp3: { kind: 'swing', name: 'TAIL SPEARS', mod: { style: 'whip', t: [0.3, 0.1, 0.32], dmg: 11, fx: 'knock', box: [10, 110, 0, 80], word: 'TAIL SPEARS!', sfx: 'whoosh' } },
     fatals: [{ id: 'hodag_sunday', name: 'WHITE BULLDOG SUNDAY' }, { id: 'hodag_dynamite', name: 'DYNAMITE' }],
   };
 
@@ -180,13 +185,36 @@ const MORE3 = (() => {
     col: { torso: FW, armU: FWD, armL: FWD, hand: '#2a2a22', legU: FW, legL: FW, foot: FW, neck: FW },
     mat: { torso: 'metal', armU: 'skin', armL: 'skin', neck: 'metal' }, bicep: 0,
     stats: { speed: 0.96, power: 1.02, weight: 1.05 },
-    // the long pleated skirt that hides whatever it has instead of legs
+    // the long pleated skirt that hides whatever it has instead of legs: witnesses described a pleated,
+    // metallic dark-green skirt or metal dress. Flared knife pleats, each catching the light on one face.
     skirt(g, d, J, st) {
-      const h = J.hip, w = d.hipW * 1.4, F0 = -2 * d.k, t = st.t || 0;
-      g.beginPath(); g.moveTo(h[0] - w, h[1] - 6); g.lineTo(h[0] + w, h[1] - 6);
-      for (let i = 6; i >= 0; i--) { const x = h[0] - w * 1.6 + i * w * 3.2 / 6, y = F0 + Math.sin(t * 3 + i) * 2; g.lineTo(x, y); }
-      g.closePath(); const gr = g.createLinearGradient(0, h[1], 0, F0); gr.addColorStop(0, FW); gr.addColorStop(1, 'rgba(14,20,18,0.2)'); g.fillStyle = gr; g.fill();
-      g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 1; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(h[0] - w + i * w * 2 / 6, h[1] - 6); g.lineTo(h[0] - w * 1.6 + i * w * 3.2 / 6, F0); g.stroke(); }
+      const h = J.hip, w = d.hipW * 1.3, F0 = -2 * d.k, t = st.t || 0, n = 12, top = h[1] - 8, wb = w * 2.1;
+      for (let i = 0; i < n; i++) {
+        const u0 = i / n, u1 = (i + 1) / n, sw = Math.sin(t * 3 + i * 0.7) * 1.6;
+        const x0 = h[0] - w + u0 * 2 * w, x1 = h[0] - w + u1 * 2 * w, b0 = h[0] - wb + u0 * 2 * wb + sw, b1 = h[0] - wb + u1 * 2 * wb + sw;
+        const lit = i % 2 === 0, gr = g.createLinearGradient(0, top, 0, F0);
+        gr.addColorStop(0, lit ? '#3a5a48' : '#14201a'); gr.addColorStop(0.5, lit ? '#2e4a3a' : '#0e1612'); gr.addColorStop(1, lit ? '#1e3226' : '#08100c');
+        g.fillStyle = gr; g.beginPath(); g.moveTo(x0, top); g.lineTo(x1, top); g.lineTo(b1, F0 + (i % 2) * 1.5); g.lineTo(b0, F0 + ((i + 1) % 2) * 1.5); g.closePath(); g.fill();
+        if (lit) { g.strokeStyle = 'rgba(170,230,190,0.35)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x0 + 0.5, top); g.lineTo(b0 + 0.5, F0); g.stroke(); }
+      }
+      // a riveted metal waistband and a hem catching the glow
+      g.fillStyle = '#2a3a30'; g.fillRect(h[0] - w - 1, top - 3, 2 * w + 2, 5); g.fillStyle = 'rgba(200,240,210,0.5)'; for (let i = 0; i < 7; i++) g.fillRect(h[0] - w + 2 + i * (2 * w - 4) / 6, top - 1.5, 1.2, 1.2);
+      g.strokeStyle = 'rgba(120,200,150,0.45)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(h[0] - wb, F0); g.lineTo(h[0] + wb, F0); g.stroke();
+    },
+    // Claw Rake: the spindly arms shoot out in turn, long hooked claws raking the foe
+    poseMod(p, f, state) {
+      if (state !== 'attack' || !f.move || f.move.name !== 'CLAW RAKE' || f.mt < 0.06) return p;
+      const k = Math.floor(f.mt / 0.05) % 4;
+      return RIG.P({ hy: 2, lean: 0.25, head: 0.15, aF: k < 2 ? [1.7 - k * 0.5, 0.05] : [0.7, 1.4], aB: k < 2 ? [0.8, 1.3] : [1.7 - (k - 2) * 0.5, 0.05], fF: [10, 0], fB: [-10, 0] });
+    },
+    // long, twisted, hooked claws on the hands
+    frontHand(g, d, J, st) {
+      const k = d.k, rake = st.mname === 'CLAW RAKE';
+      for (const A of [J.AF]) { const w = A.wr, a = Math.atan2(w[1] - A.el[1], w[0] - A.el[0]);
+        g.save(); g.translate(w[0], w[1]); g.rotate(a);
+        for (let i = -1; i <= 1; i++) { const L = (rake ? 16 : 10) * k; g.strokeStyle = '#1a1a14'; g.lineWidth = 1.6 * k; g.beginPath(); g.moveTo(1, i * 1.6 * k); g.quadraticCurveTo(L * 0.6, i * 3 * k, L, i * 2.6 * k + 3 * k); g.stroke(); }
+        g.restore(); }
+      if (rake && st.mt > 0.1) { const w = J.AF.wr; g.strokeStyle = 'rgba(200,255,210,0.5)'; g.lineWidth = 1; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(w[0], w[1] + i * 4, 18 + i * 3, -0.9, 0.9); g.stroke(); } }
     },
     head(g, st) {
       // the spade-shaped hood, and the round glowing face inside it
@@ -199,8 +227,8 @@ const MORE3 = (() => {
     },
     sp1: { kind: 'cloud', name: 'NOXIOUS MIST', mod: { fx: 'slow', word: 'NOXIOUS MIST!' } },
     sp2: { kind: 'proj', name: 'METEOR DROP', proj: { kind: 'meteor' } },
-    sp3: { kind: 'proj', name: 'HISS', proj: { kind: 'hiss' } },
-    fatals: [{ id: 'flat_abduction', name: 'ABDUCTION' }, { id: 'flat_skirt', name: 'UNDER THE SKIRT' }],
+    sp3: { kind: 'flurry', name: 'CLAW RAKE', motion: ['D', 'B'], btn: 'P', label: 'DOWN, BACK + PUNCH', mod: { word: 'CLAW RAKE!', box: [0, 76, 40, 150] } },
+    fatals: [{ id: 'flat_abduction', name: 'ABDUCTION' }, { id: 'flat_crater', name: 'METEOR CRATER' }],
   };
 
   // =====================================================================================

@@ -399,6 +399,466 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- DAVY CROCKETT: Canebrake Bear ----------
+  // A Tennessee black bear comes crashing out of the canebrake and finishes the foe while Davy leans on Old Betsy and watches.
+  function bear(g, x, y, dir, walk, rear, jaw) {
+    g.save(); g.translate(x, y); g.scale(dir * 1.3, 1.3);
+    const B = '#16120e', BL = '#2a221a', w = Math.sin(walk);
+    g.rotate(-rear * 1.0);
+    // hind legs, body, front legs, head
+    for (const [lx, ph, c] of [[-30, w, BL], [-22, -w, B]]) { g.fillStyle = c; g.beginPath(); g.ellipse(lx + ph * 4, -12, 8, 14, ph * 0.2, 0, PI * 2); g.fill(); g.fillRect(lx - 6 + ph * 6, -6, 12, 6); }
+    g.fillStyle = B; g.beginPath(); g.ellipse(-6, -34, 36, 22, -0.05, 0, PI * 2); g.fill();
+    g.fillStyle = 'rgba(80,70,60,0.35)'; for (let i = 0; i < 30; i++) g.fillRect(-36 + (i * 37) % 64, -50 + (i * 13) % 30, 1, 4);
+    const fl = rear > 0.5 ? 1 : 0;
+    for (const [lx, ph, c] of [[18, -w, BL], [24, w, B]]) {
+      if (fl) { g.save(); g.translate(lx + 4, -46); g.rotate(-1.2 + ph * 0.6); g.fillStyle = c; g.fillRect(-5, 0, 10, 26); g.fillStyle = '#d8d0c0'; for (let k = 0; k < 4; k++) g.fillRect(-4 + k * 2.6, 26, 1.2, 5); g.restore(); }
+      else { g.fillStyle = c; g.fillRect(lx - 6 + ph * 6, -30, 12, 30); g.fillStyle = '#d8d0c0'; for (let k = 0; k < 4; k++) g.fillRect(lx - 5 + ph * 6 + k * 3, -2, 1.2, 3); }
+    }
+    g.fillStyle = B; g.beginPath(); g.ellipse(34, -44, 14, 12, 0.2, 0, PI * 2); g.fill();
+    g.fillStyle = '#5a4630'; g.beginPath(); g.ellipse(48, -40 + jaw * 2, 9, 6, 0.25, 0, PI * 2); g.fill();
+    g.fillStyle = '#0a0806'; g.beginPath(); g.arc(55, -42, 2.4, 0, PI * 2); g.fill();
+    for (const ex of [26, 34]) { g.fillStyle = B; g.beginPath(); g.arc(ex, -56, 5, 0, PI * 2); g.fill(); }
+    g.fillStyle = '#e8c040'; g.fillRect(40, -48, 2, 1.6);
+    if (jaw > 0.2) { g.fillStyle = '#4a0808'; g.beginPath(); g.moveTo(42, -38); g.lineTo(56, -38); g.lineTo(50, -38 + jaw * 9); g.closePath(); g.fill(); g.fillStyle = '#f0e8d8'; g.fillRect(52, -38, 1.4, 3); g.fillRect(47, -38, 1.4, 3); }
+    g.restore();
+  }
+  S.crockett_bear = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, dir = A.face; let bx = null, walk = 0, rear = 0, jaw = 0, drag = 0, show = false;
+    const start = () => { bx = V.x + dir * 330; show = true; };
+    prop({ layer: 'front', draw(g) {
+      // Old Betsy, butt on the ground, Davy leaning on the muzzle
+      const h = J(A, 'handF'); if (h && !isNaN(h[0])) { R.line(g, h[0], h[1] - 4, h[0] + A.face * 6, F, '#6a3a18', 3.2); R.line(g, h[0], h[1] - 10, h[0] + A.face * 1, h[1] + 30, '#2a2a30', 1.6); }
+      if (show) bear(g, bx, F + 2, -dir, walk, rear, jaw);
+    } });
+    s.at(0.9, () => { start(); api.sfx('creak'); api.sfx('crunch'); });
+    s.at(2.3, () => { api.sfx('howl'); api.shake(4); say(api, A, 'CANEBRAKE BEAR.', 'gold', 11, 1.4); });
+    s.at(2.9, () => { api.sfx('slash'); const c = J(V, 'chest'); FX.blood(c[0], c[1], 30, -dir, 1.2); throwLimb(V, 'arm', c[0], c[1], -dir * 260, -320); });
+    s.at(3.3, () => { api.sfx('slash'); const c = J(V, 'head'); FX.blood(c[0], c[1], 30, -dir, 1.2); throwLimb(V, 'leg', c[0], c[1] + 30, -dir * 200, -280); });
+    s.at(3.7, () => { api.sfx('crunch'); api.shake(8); V.scriptPose = PS.down(V); V.snapPose = true; burst(V, api, 1.0, 22, false); });
+    for (let i = 0; i < 4; i++) s.at(4.0 + i * 0.25, () => { api.sfx(i % 2 ? 'gnaw' : 'chomp'); FX.blood(V.x, F - 10, 14, 0, 0.6); });
+    s.at(5.0, () => { drag = 1; api.sfx('creak'); });
+    s.at(6.2, () => say(api, A, 'GRINNED HIM DOWN.', 'gold'));
+    s.at(7.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.8) { walkTo(A, V.x - A.face * 120 * A.d.k, dt, api, 160); V.scriptPose = PS.dizzy(V.t); return; }
+      // Davy leans back on the rifle, arms folded over the muzzle
+      A.scriptPose = P({ hy: 2, lean: -0.08, head: 0.1, aF: [1.0, 1.5], aB: [1.2, 1.6], fF: [6, 0], fB: [-12, 0] });
+      if (t < 3.7) V.scriptPose = PS.dizzy(V.t);
+      if (show && t < 2.2) { const goal = V.x + dir * 58; bx += (goal - bx) * Math.min(1, dt * 3.6); walk += dt * 9; }
+      rear = t > 2.2 && t < 3.7 ? Math.min(1, (t - 2.2) * 3) : Math.max(0, rear - dt * 3);
+      jaw = t > 2.2 && t < 5 ? 0.6 + Math.sin(t * 14) * 0.4 : 0;
+      if (t > 3.7 && t < 5) bx += (V.x + dir * 30 - bx) * Math.min(1, dt * 4);
+      if (drag) { bx += dir * 90 * dt; walk += dt * 6; V.x += dir * 90 * dt; }
+    };
+  };
+
+  // ---------- DAVY CROCKETT: Almanac ----------
+  // He slams a giant Crockett almanac shut on the foe and the foe ends up pressed flat as a woodcut on one of its pages.
+  S.crockett_almanac = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR; let open = -1, page = 0;
+    const SERIF = 'Georgia, "Times New Roman", serif';
+    prop({ layer: 'front', draw(g) {
+      if (open < 0) return;
+      // the book, standing on its spine edge either side of the foe, the covers swinging shut
+      const x = V.x, a = open, W = 110, Hh = 150;
+      for (const sd of [-1, 1]) { g.save(); g.translate(x, F); g.scale(sd * Math.max(0.02, Math.cos(a * PI / 2)), 1);
+        g.fillStyle = '#5a3a1e'; g.fillRect(0, -Hh, W, Hh); g.fillStyle = '#e8dcb8'; g.fillRect(4, -Hh + 4, W - 8, Hh - 8);
+        g.fillStyle = '#3a2a1a'; for (let i = 0; i < 12; i++) g.fillRect(12, -Hh + 20 + i * 10, W - 24, 1.4); g.restore(); }
+    } });
+    s.at(0.9, () => { open = 0.01; api.sfx('whoosh'); say(api, A, 'READ ALL ABOUT IT.', 'gold', 11, 1.2); });
+    s.at(2.0, () => { api.sfx('thud'); api.sfx('crunch'); api.shake(12); api.flash(); FX.blood(V.x, F - 40, 60, 0, 1.4); V.hidden = true; });
+    s.at(2.5, () => {
+      open = -1; api.sfx('whoosh');
+      api.scene((g, W, H) => {
+        const u = Math.min(1, (s.t - 2.5) * 2.2);
+        g.fillStyle = '#2a1e14'; g.fillRect(0, 0, W, H);
+        const pw = Math.min(W * 0.58, 380), ph = H - 70, px = W / 2 - pw / 2, py = 38;
+        g.save(); g.translate(W / 2, 0); g.scale(u, 1); g.translate(-W / 2, 0);
+        g.fillStyle = '#e8dcb4'; g.fillRect(px, py, pw, ph); g.strokeStyle = '#3a2a1a'; g.lineWidth = 1.4; g.strokeRect(px + 6, py + 6, pw - 12, ph - 12);
+        g.fillStyle = '#2a1a10'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `bold 13px ${SERIF}`; g.fillText('CROCKETT ALMANAC', W / 2, py + 22);
+        g.font = `italic 8px ${SERIF}`; g.fillText('Of Wild Sports in the West, and Life in the Backwoods', W / 2, py + 36);
+        // the woodcut: the foe pressed flat, inked in hard black lines with red where it leaked
+        const cx = W / 2, cy = py + ph * 0.5, sc = ph / 260;
+        g.save(); g.translate(cx, cy); g.scale(sc * 1.6, sc * 1.6); g.rotate(-0.15);
+        g.strokeStyle = '#1a120a'; g.lineWidth = 1.4; g.fillStyle = '#2a1e14';
+        g.beginPath(); g.ellipse(0, -36, 9, 10, 0, 0, PI * 2); g.fill();
+        g.beginPath(); g.moveTo(-14, -24); g.lineTo(14, -24); g.lineTo(10, 14); g.lineTo(-10, 14); g.closePath(); g.fill();
+        for (const [x0, y0, x1, y1] of [[-14, -22, -40, -8], [14, -22, 40, -30], [-8, 14, -26, 44], [8, 14, 30, 40]]) { g.lineWidth = 6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+        for (let i = 0; i < 26; i++) { g.lineWidth = 0.6; const a = i / 26 * PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * 50, Math.sin(a) * 46); g.lineTo(Math.cos(a) * 60, Math.sin(a) * 56); g.stroke(); }
+        g.fillStyle = 'rgba(150,10,14,0.85)'; for (let i = 0; i < 14; i++) { const a = i * 2.4; g.beginPath(); g.arc(Math.cos(a) * (20 + i * 2), Math.sin(a) * (16 + i * 2), 2 + (i % 3), 0, PI * 2); g.fill(); }
+        g.restore();
+        g.fillStyle = '#2a1a10'; g.font = `bold 9px ${SERIF}`; g.fillText('A TERRIBLE FIGHT WITH A VARMINT.', W / 2, py + ph - 42);
+        g.font = `italic 8px ${SERIF}`; g.fillText('"Pressed him flat as a flapjack." D. C.', W / 2, py + ph - 28);
+        g.font = `7px ${SERIF}`; g.fillText('1836', px + pw - 22, py + ph - 14); g.fillText('13', px + 22, py + ph - 14);
+        g.restore();
+      });
+    });
+    s.at(2.6, () => api.sfx('ding'));
+    s.at(5.6, () => { api.scene(null); say(api, A, 'FILED UNDER V.', 'gold'); });
+    s.at(7.0, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.8) { walkTo(A, V.x - A.face * 120 * A.d.k, dt, api, 150); V.scriptPose = PS.dizzy(V.t); return; }
+      if (open >= 0) open = Math.min(1, open + dt * 1.0);
+      V.scriptPose = PS.dizzy(V.t);
+      A.scriptPose = t < 2.0 ? P({ hy: 6, lean: 0.2, head: 0.1, aF: [2.6 - (t - 0.8) * 1.0, 0.3], aB: [2.4 - (t - 0.8) * 1.0, 0.4], fF: [14, 0], fB: [-14, 0] }) : PS.win(A.t);
+    };
+  };
+
+  // ---------- DOGMAN: Chew Toy (redone) ----------
+  // He lunges, clamps his jaws on the foe's shoulder and neck, lifts them off the ground and whips them side to side
+  // like a dog with a rag until pieces fly, then drops what's left and howls. His hips stay well back from the foe.
+  S.dogman_chew = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR; A.ro.top = true; let lift = 0;
+    s.at(1.0, () => { api.sfx('chomp'); zoomIn(api, V, 1.25); const n = J(V, 'neck'); FX.blood(n[0], n[1], 30, A.face, 1.2); });
+    s.at(1.9, () => { V.ro.noArmF = true; const c = J(V, 'chest'); throwLimb(V, 'arm', c[0], c[1], -A.face * rnd(200, 320), -420); FX.blood(c[0], c[1], 30, A.face, 1.2); api.sfx('crunch'); });
+    s.at(2.6, () => { V.ro.cutAnkles = true; const f = J(V, 'footF'); throwLimb(V, 'leg', f[0], f[1], A.face * rnd(200, 300), -380); FX.blood(f[0], f[1], 24, 0, 1); api.sfx('splat'); });
+    s.at(3.3, () => { const h = J(V, 'head'); V.ro.noHead = true; headGib(V, h[0], h[1], { vx: -A.face * 320, vy: -460 }); FX.blood(h[0], h[1], 60, -A.face, 1.4); api.sfx('crunch'); api.shake(8); api.flash(); });
+    s.at(3.9, () => { api.zoom(1); lift = 0; V.y = F; V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); });
+    s.at(4.5, () => { api.sfx('howl'); });
+    s.at(6.4, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.9) { walkTo(A, V.x - A.face * 34 * k, dt, api, 150); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 3.9) {
+        lift = Math.min(1, (t - 0.9) * 3);
+        const sh = Math.sin(t * 22);
+        // head and shoulders thrashing, feet planted wide, hips back
+        A.scriptPose = P({ hy: 10, lean: 0.75, head: 0.15 + sh * 0.35, jaw: 0.35, aF: [1.5 + sh * 0.3, 0.9], aB: [1.3 - sh * 0.3, 1.0], fF: [16, 0], fB: [-24, 0] });
+        // the foe, hanging from his jaws, flung left and right
+        V.y = F - lift * 34 * k; V.ro.dx = sh * 14;
+        V.scriptPose = P({ hy: 0, lean: -sh * 0.7, head: sh * 0.6, aF: [1.6 + sh * 1.0, 0.3], aB: [1.2 - sh * 1.0, 0.4], fF: [8 + sh * 10, -6], fB: [-8 - sh * 10, -4] });
+        if (t > 3.3) { const n = J(V, 'neck'); FX.spurt(n[0], n[1], 0, 1); }
+        if (Math.random() < 0.15) { const c = J(V, 'chest'); FX.blood(c[0], c[1], 3, sh > 0 ? 1 : -1, 0.6); }
+        return;
+      }
+      V.ro.dx = 0;
+      A.scriptPose = t > 4.5 ? P({ hy: 4, lean: -0.3, head: -1.0, jaw: 1, aF: [0.5, 0.5], aB: [0.4, 0.6], fF: [12, 0], fB: [-12, 0] }) : PS.stance(A.t);
+    };
+  };
+
+  // ---------- FLATWOODS MONSTER: Abduction (redone) ----------
+  // A light beam lifts the foe out of sight; a big burlap sack of bones drops back down and bursts open on impact.
+  S.flat_abduction = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, bx = V.x; let beam = 0, bag = null;
+    prop({ layer: 'back', draw(g) { if (beam <= 0) return; const a = Math.min(1, beam), gr = g.createLinearGradient(0, 0, 0, F); gr.addColorStop(0, `rgba(180,255,200,${0.1 * a})`); gr.addColorStop(1, `rgba(180,255,200,${0.4 * a})`); g.fillStyle = gr; g.beginPath(); g.moveTo(bx - 14, 0); g.lineTo(bx + 14, 0); g.lineTo(bx + 46, F); g.lineTo(bx - 46, F); g.fill(); } });
+    prop({ layer: 'front', draw(g) {
+      if (!bag || bag.burst) return; const y = bag.y;
+      // a big lumpy sack, tied at the neck, bones poking through
+      g.fillStyle = '#8a7a58'; g.beginPath(); g.moveTo(bx - 8, y - 66); g.quadraticCurveTo(bx - 40, y - 50, bx - 34, y - 14); g.quadraticCurveTo(bx - 20, y + 2, bx, y); g.quadraticCurveTo(bx + 24, y + 2, bx + 34, y - 16); g.quadraticCurveTo(bx + 40, y - 50, bx + 8, y - 66); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(60,40,20,0.4)'; g.lineWidth = 0.8; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(bx - 30 + i * 8, y - 56); g.lineTo(bx - 30 + i * 8 + 2, y - 6); g.stroke(); }
+      R.line(g, bx - 9, y - 66, bx + 9, y - 66, '#4a3a20', 3); R.line(g, bx - 4, y - 66, bx - 6, y - 78, '#8a7a58', 5); R.line(g, bx + 4, y - 66, bx + 6, y - 78, '#8a7a58', 5);
+      R.line(g, bx - 20, y - 30, bx - 34, y - 44, '#e8e0d0', 3); R.line(g, bx + 18, y - 40, bx + 34, y - 52, '#e8e0d0', 3); R.skull(g, bx + 10, y - 20, 6, 0.4, V.def.skull);
+      g.fillStyle = 'rgba(120,10,14,0.7)'; g.beginPath(); g.ellipse(bx, y - 4, 20, 5, 0, 0, PI * 2); g.fill();
+    } });
+    s.at(0.6, () => { beam = 0.01; api.sfx('hiss'); });
+    s.at(1.4, () => api.sfx('scream'));
+    s.at(3.0, () => { V.hidden = true; api.sfx('whoosh'); });
+    s.at(4.0, () => { bag = { y: -80, vy: 0 }; api.sfx('whoosh'); });
+    s.at(6.8, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (beam > 0) beam = Math.min(1, beam + dt * 2) * (t > 4.6 ? Math.max(0, 1 - (t - 4.6)) : 1);
+      // it raises both clawed hands to the sky to call the beam
+      A.scriptPose = P({ hy: 4, lean: -0.1, head: -0.3, aF: [2.6, 0.3], aB: [2.4, 0.4], fF: [10, 0], fB: [-10, 0] });
+      if (t > 1.0 && t < 3.0) { V.y = F - (t - 1.0) * 120; V.x = bx; V.scriptPose = PS.air(t * 4); V.ro.noShadow = true; }
+      else if (t <= 1.0) V.scriptPose = PS.dizzy(V.t);
+      if (bag && !bag.burst) { bag.vy += 1100 * dt; bag.y = Math.min(F, bag.y + bag.vy * dt);
+        if (bag.y >= F) { bag.burst = true; api.sfx('crunch'); api.sfx('splat'); api.shake(10); api.flash(); FX.dust(bx, F, 16); FX.blood(bx, F - 20, 80, 0, 1.3);
+          for (let i = 0; i < 26; i++) FX.gib(i % 5 === 0 ? 'skullfrag' : 'bone', bx + rnd(-20, 20), F - 30, rnd(-420, 420), rnd(-620, -220), { trail: i % 3 === 0 });
+          FX.gib('chunk', bx, F - 30, 0, -500, { draw: g => { R.skull(g, 0, 0, 7, 0, V.def.skull); }, trail: true });
+          for (let i = 0; i < 6; i++) FX.gib('chunk', bx, F - 20, rnd(-300, 300), rnd(-300, -120), { draw: g => { g.fillStyle = '#8a7a58'; g.beginPath(); g.moveTo(-8, -4); g.lineTo(9, -6); g.lineTo(7, 5); g.lineTo(-6, 6); g.fill(); } });
+          say(api, A, '*BEEP*', 'white'); } }
+    };
+  };
+
+  // ---------- FLATWOODS MONSTER: Meteor Crater ----------
+  // It calls down the 1952 "meteor" right on the foe: a blinding streak, a blast, and a smoking crater with the remains in it.
+  S.flat_crater = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, cx = V.x; let met = -1, crater = 0;
+    prop({ layer: 'back', draw(g) {
+      if (met >= 0 && met < 1) { const y = -60 + met * (F + 40), x = cx + (1 - met) * 260 * A.face;
+        const gr = g.createLinearGradient(x + 200 * A.face, y - 260, x, y); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, 'rgba(255,240,180,0.95)');
+        g.strokeStyle = gr; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 200 * A.face, y - 260); g.lineTo(x, y); g.stroke(); g.lineCap = 'butt';
+        g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(x, y, 10, 0, PI * 2); g.fill(); }
+    } });
+    prop({ layer: 'front', draw(g) {
+      if (crater <= 0) return; const r = 70 * Math.min(1, crater), t = s.t;
+      // the raised rim, the dark bowl, the glowing slag, the remains, and smoke rising
+      g.fillStyle = '#3a2a1a'; g.beginPath(); g.ellipse(cx, F + 2, r * 1.25, r * 0.3, 0, PI, 0); g.fill();
+      g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(cx, F + 4, r, r * 0.2, 0, 0, PI * 2); g.fill();
+      const gl = g.createRadialGradient(cx, F + 4, 2, cx, F + 4, r); gl.addColorStop(0, `rgba(255,140,40,${0.7 + Math.sin(t * 8) * 0.15})`); gl.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(cx, F + 4, r, r * 0.2, 0, 0, PI * 2); g.fill();
+      if (crater > 0.6) { R.skull(g, cx - 10, F - 2, 7, -0.4, V.def.skull); R.line(g, cx + 4, F, cx + 24, F - 4, '#d8ccb0', 3); R.line(g, cx - 30, F + 2, cx - 18, F - 6, '#d8ccb0', 2.6); g.fillStyle = '#5a0a0a'; g.beginPath(); g.ellipse(cx + 10, F + 3, 10, 2.4, 0, 0, PI * 2); g.fill(); }
+      for (let i = 0; i < 7; i++) { const u = (t * 0.4 + i / 7) % 1; g.fillStyle = `rgba(90,90,90,${0.45 * (1 - u)})`; g.beginPath(); g.arc(cx + Math.sin(i * 2 + t) * 20 * u + (i - 3) * 8, F - u * 150, 8 + u * 22, 0, PI * 2); g.fill(); }
+    } });
+    s.at(0.8, () => { api.sfx('hiss'); say(api, A, '1952.', 'white', 11, 1.2); });
+    s.at(1.6, () => { met = 0; api.sfx('whoosh'); });
+    s.at(2.3, () => { met = 2; V.hidden = true; crater = 0.05; api.sfx('boom'); api.sfx('big'); api.shake(16); api.flash(); FX.blood(cx, F - 30, 90, 0, 1.6); burst(V, api, 1.6, 30); for (let i = 0; i < 30; i++) FX.gib('chunk', cx, F - 6, rnd(-500, 500), rnd(-700, -200), { draw: g => { g.fillStyle = '#4a3a2a'; g.fillRect(-3, -3, 6, 6); } }); });
+    s.at(4.6, () => say(api, A, 'IMPACT.', 'white'));
+    s.at(6.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.6) { walkTo(A, cx - A.face * 150, dt, api, 120); V.scriptPose = PS.dizzy(V.t); return; }
+      A.scriptPose = t < 2.3 ? P({ hy: 2, lean: -0.15, head: -0.4, aF: [2.85, 0.1], aB: [2.6, 0.3], fF: [10, 0], fB: [-10, 0] }) : PS.stance(A.t);
+      if (t < 2.3) V.scriptPose = PS.dizzy(V.t);
+      if (met >= 0 && met < 1) met = Math.min(0.999, met + dt / 0.7);
+      if (crater > 0) crater += dt * 3;
+    };
+  };
+
+  // ---------- FRESNO NIGHTCRAWLER: Wear Them (redone) ----------
+  // It steps into the foe like a pair of pants: its stilt legs slide up into the foe's legs, the foe's body stretches up
+  // over it, and the foe's upper body strolls off on Nightcrawler legs, its trousers stretched tight over them.
+  S.crawler_wear = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, def0 = V.def, legC = (V.def.col && (V.def.col.legU || V.def.col.torso)) || '#3a3a40';
+    const lift = (A.d.thigh + A.d.shin) * 0.96 - (V.d.thigh + V.d.shin) * 0.96; let wear = 0, walkOff = false;
+    prop({ layer: 'front', draw(g) {
+      if (wear <= 0) return;
+      // the foe's trousers, stretched over the Nightcrawler's thighs and shins, down as far as they've been pulled
+      const h = J(A, 'hip'), u = Math.min(1, wear);
+      for (const [kn, an] of [['kneeB', 'footB'], ['kneeF', 'footF']]) { const k = J(A, kn), a = J(A, an), e = [k[0] + (a[0] - k[0]) * u * 0.8, k[1] + (a[1] - k[1]) * u * 0.8];
+        R.line(g, h[0], h[1], k[0], k[1], legC, 6.4 * A.d.k); R.line(g, k[0], k[1], e[0], e[1], legC, 5.4 * A.d.k);
+        g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 0.8; for (let i = 1; i < 4; i++) { const q = [h[0] + (k[0] - h[0]) * i / 4, h[1] + (k[1] - h[1]) * i / 4]; g.beginPath(); g.moveTo(q[0] - 3, q[1]); g.lineTo(q[0] + 3, q[1] + 1); g.stroke(); } }
+    } });
+    s.at(1.0, () => { api.sfx('squish'); api.sfx('crunch'); const c = J(V, 'hip'); FX.blood(c[0], c[1], 40, 0, 1.0); });
+    s.at(1.5, () => { V.def = Object.assign({}, def0, { noLegs: true }); V.ro.top = true; api.sfx('splat'); FX.burst(V.x, F - 30, 8, ['bone', 'chunk'], 0.7); for (const kind of ['leg', 'leg']) FX.gib('chunk', V.x, F - 20, rnd(-260, 260), rnd(-360, -200), { draw: limb(V, kind), trail: true, s: 1.3 }); });
+    s.at(2.4, () => { walkOff = true; A.face = -A.face; api.bubble('A PERFECT FIT.', V.x, F - 190, { fill: 'white', size: 12 }); });
+    s.at(6.2, () => { V.def = def0; s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 1.0) { walkTo(A, V.x - A.face * 4, dt, api, 90); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 2.4) {
+        // stepping in: one stilt leg lifts and goes in, then the other, and the foe rises and stretches over it
+        const u = Math.min(1, (t - 1.0) / 1.2), st = Math.sin(t * 9);
+        A.x += (V.x - A.x) * Math.min(1, dt * 8); A.scriptPose = P({ hy: 4 - u * 4, lean: 0, head: 0, fF: [6 + st * 8, -Math.max(0, st) * 18 * (1 - u)], fB: [-6 + st * 8, -Math.max(0, -st) * 18 * (1 - u)] });
+        V.y = F - lift * u; V.ro.flat = 1 + Math.sin(u * PI) * 0.35; wear = u; V.scriptPose = PS.dizzy(V.t * 0.4);
+        return;
+      }
+      V.ro.flat = undefined; wear = 1;
+      // strolling off: the Nightcrawler's legs walk, the foe's upper body rides along on them, arms swinging
+      A.wph = (A.wph || 0) + dt * 6; A.x += A.face * 46 * dt; A.scriptPose = PS.walk(A.wph);
+      V.x = A.x; V.y = F - lift; V.face = A.face; const sw = Math.sin(A.wph);
+      V.scriptPose = P({ hy: 0, lean: 0.05, head: 0.1, aF: [0.3 + sw * 0.5, 0.3], aB: [0.3 - sw * 0.5, 0.3], fF: [8, 0], fB: [-8, 0] });
+      if (Math.random() < 0.2) { const h = J(V, 'hip'); FX.blood(h[0], h[1], 2, 0, 0.3); }
+    };
+  };
+
+  // ---------- JERSEY DEVIL: Thirteenth Child (redone) ----------
+  // Mother Leeds' thirteenth child. It rips the foe apart one piece at a time and flings each onto a pile behind it while a
+  // big number counts up; the head goes on top last, as 13.
+  S.jersey_13 = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR; let n = 0, pop = 0, px = null;
+    const kinds = ['arm', 'chunk', 'guts', 'leg', 'heart', 'bone', 'lung', 'arm', 'stomach', 'leg', 'liver', 'kidney'];
+    prop({ layer: 'front', draw(g) {
+      if (px == null) return;
+      // the heap, growing with every piece
+      const h = Math.min(30, n * 2.4), w = 16 + n * 2.2;
+      if (n > 0) { g.fillStyle = '#5a0a10'; g.beginPath(); g.ellipse(px, F + 2, w, h * 0.9 + 3, 0, PI, 0); g.fill(); g.fillStyle = 'rgba(150,20,24,0.8)'; g.beginPath(); g.ellipse(px - w * 0.2, F - h * 0.5, w * 0.5, h * 0.4 + 1, 0, 0, PI * 2); g.fill(); }
+      // the count, big, over the pile
+      if (n > 0) { const sz = 34 + n * 2 + pop * 14; g.save(); g.translate(px, F - 120 - n * 3); g.font = `${sz | 0}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 5; g.strokeStyle = '#1a0204'; g.strokeText(String(n), 0, 0); g.fillStyle = n === 13 ? '#ff2a20' : '#c81818'; g.fillText(String(n), 0, 0); g.restore(); }
+    } });
+    const fling = (i) => {
+      const c = J(V, i === 12 ? 'head' : ['chest', 'belly', 'chest', 'hip'][i % 4]), T = 0.55, fz = F + 2 - Math.min(30, n * 2.4) * 0.8;
+      const vx = (px - c[0]) / T, vy = (fz - c[1] - 0.5 * 900 * T * T) / T;
+      if (i === 12) { V.hidden = true; FX.gib('chunk', c[0], c[1], vx, vy, { draw: g => R.drawHeadAt(g, { def: V.def, d: V.d }, 0, 0, 0, 1, { t: s.t, dead: true }), trail: true, s: 1, fz }); api.shake(10); api.flash(); }
+      else if (kinds[i] === 'arm' || kinds[i] === 'leg') FX.gib('chunk', c[0], c[1], vx, vy, { draw: limb(V, kinds[i]), trail: true, s: 1.3, fz });
+      else FX.gib(kinds[i], c[0], c[1], vx, vy, { trail: true, fz });
+      FX.blood(c[0], c[1], 16, -A.face, 1.1); api.sfx(i % 2 ? 'splat' : 'crunch'); if (i % 4 === 0) api.sfx('scream');
+      if (i === 2) V.ro.noArmF = true; if (i === 6) V.ro.cutAnkles = true;
+      setTimeout(() => { n = i + 1; pop = 1; api.sfx('thud'); }, T * 1000);
+    };
+    for (let i = 0; i < 13; i++) s.at(1.2 + i * 0.34 + (i === 12 ? 0.3 : 0), () => fling(i));
+    s.at(0.6, () => { px = A.x - A.face * 70 * k; });
+    s.at(6.6, () => { api.bubble('THIRTEEN!', A.x, F - 200, { size: 18, fill: 'blood', life: 1.6 }); api.sfx('scream'); });
+    s.at(8.0, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      pop = Math.max(0, pop - dt * 4);
+      if (t < 1.0) { walkTo(A, V.x - A.face * 40 * k, dt, api, 130); V.scriptPose = PS.dizzy(V.t); return; }
+      // tear, then fling back over its shoulder, every piece
+      const ph = ((t - 1.2) % 0.34) / 0.34;
+      A.scriptPose = t > 6.0 ? PS.win(A.t) : ph < 0.5 ? P({ hy: 6, lean: 0.45, head: 0.1, jaw: 1, aF: [1.5, 0.5], aB: [1.4, 0.6], fF: [16, 0], fB: [-14, 0] }) : P({ hy: 4, lean: -0.1, head: -0.1, jaw: 0.6, aF: [2.9, 0.3], aB: [1.2, 0.7], fF: [14, 0], fB: [-14, 0] });
+      if (!V.hidden) { V.scriptPose = PS.dizzy(V.t); V.ro.dx = rnd(-2, 2); }
+    };
+  };
+
+  // ---------- JERSEY DEVIL: Up the Chimney (redone) ----------
+  // A colonial brick chimney. It flies straight up with the foe, no spinning, drops them down the flue, lands beside it and
+  // poses while the chimney spits gore.
+  S.jersey_chimney = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR, cx = V.x + A.face * 60, top = F - 130;
+    let rise = 0, spit = false;
+    prop({ layer: 'front', draw(g) {
+      const h = (F - top) * Math.min(1, rise), y = F - h, sx = spit ? rnd(-2, 2) : 0;
+      if (h <= 0) return;
+      g.fillStyle = '#7a3a26'; g.fillRect(cx - 24 + sx, y, 48, h);
+      g.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 0; r < h / 7; r++) { g.fillRect(cx - 24 + sx, y + r * 7, 48, 1); for (let c = 0; c < 4; c++) g.fillRect(cx - 24 + sx + c * 12 + (r % 2) * 6, y + r * 7, 1, 7); }
+      g.fillStyle = '#5a2a1a'; g.fillRect(cx - 28 + sx, y - 6, 56, 8); g.fillStyle = '#100808'; g.fillRect(cx - 18 + sx, y - 6, 36, 3);
+    } });
+    const fly = t => P({ hy: 0, lean: 0.15, head: 0.1, jaw: 0.4, aF: [1.9, 0.6], aB: [1.7, 0.7], fF: [4, -10], fB: [-6, -14] });
+    const carried = P({ hy: 0, lean: -0.1, head: -0.4, aF: [2.6, 0.3], aB: [2.4, 0.4], fF: [4, -4], fB: [-4, -2] });
+    s.at(0.3, () => { api.sfx('thud'); api.shake(5); });
+    s.at(3.0, () => { api.sfx('scream'); });
+    s.at(4.3, () => { spit = true; api.sfx('crunch'); api.sfx('splat'); api.shake(10); for (let i = 0; i < 4; i++) setTimeout(() => FX.burst(cx, top - 6, 8, ['chunk', 'bone', 'guts', 'heart', 'skullfrag'], 1.2), i * 120); FX.blood(cx, top - 6, 140, 0, 2, 0.8); headGib(V, cx, top - 8, { vx: rnd(-120, 120), vy: -700 }); });
+    s.at(4.9, () => { spit = false; api.bubble('SKREEEE!', A.x, F - 190, { fill: 'blood', size: 14 }); api.sfx('scream'); });
+    s.at(6.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      rise = Math.min(1, t / 0.6);
+      if (t < 1.0) { walkTo(A, V.x - A.face * 24 * k, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 2.6) {
+        // straight up, wings beating, the foe hanging from its claws, then across over the chimney top
+        A.st2.wingOpen = 1; const u = ease(Math.min(1, (t - 1.0) / 1.0)), v = ease(Math.max(0, (t - 2.0) / 0.6));
+        A.y = F - u * 180 + Math.sin(t * 14) * 3; A.x = lerp(V.x0 == null ? (V.x0 = V.x) - A.face * 24 * k : V.x0 - A.face * 24 * k, cx - A.face * 10, v); A.scriptPose = fly(t);
+        V.x = A.x + A.face * 10; V.y = A.y + 46; V.scriptPose = carried; V.ro.noShadow = true;
+        return;
+      }
+      if (t < 3.1) { A.st2.wingOpen = 1; A.scriptPose = fly(t); A.y = F - 180 + Math.sin(t * 14) * 3; V.x = cx; V.y = lerp(F - 134, top + 70, (t - 2.6) / 0.5); V.scriptPose = carried; if (t > 2.9 && !V.hidden) V.hidden = true; return; }
+      // down to land beside the chimney, wings folding, then the pose
+      if (t < 3.9) { const u = ease((t - 3.1) / 0.8); A.x = lerp(cx - A.face * 10, cx - A.face * 64, u); A.y = lerp(F - 180, F, u); A.st2.wingOpen = 1 - u * 0.4; A.scriptPose = fly(t); return; }
+      A.y = F; A.st2.wingOpen = Math.max(0, (A.st2.wingOpen || 0) - dt); A.scriptPose = PS.win(A.t);
+      if (t > 4.3 && t < 4.9 && Math.random() < 0.5) FX.blood(cx, top - 6, 4, 0, 1.4);
+    };
+  };
+
+  // the local angle that points John Henry's hammer (held in his front hand) at a world point
+  const aimClub = (A, pt) => { const w = J(A, 'handF'); return Math.atan2(pt[1] - w[1], (pt[0] - w[0]) * A.face); };
+
+  // ---------- JOHN HENRY: Blasting Charge (redone, step by step) ----------
+  // 1 DRILL: he sets a steel drill against the foe and drives it in with hammer blows, like a blast hole in a tunnel face.
+  // 2 LOAD: he pulls the drill and slides a dynamite stick into the hole. 3 LIGHT: a sputtering fuse. 4 he walks away. 5 BOOM.
+  S.henry_blast = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR; let drill = 0, stick = false, fuse = 1, lit = false;
+    const say2 = (t, str) => s.at(t, () => api.bubble(str, A.x, F - 175, { size: 12, fill: 'gold', life: 1.0 }));
+    prop({ layer: 'front', draw(g) {
+      if (V.hidden) return; const c = J(V, 'belly');
+      if (drill > 0) {
+        // the steel drill bit, its point in the foe, its end toward John Henry; it goes in a little with every blow
+        const into = Math.min(10, drill * 3), x0 = c[0] - A.face * (24 - into), x1 = c[0] + A.face * into * 0.4;
+        R.line(g, x0, c[1], x1, c[1], '#a8acb4', 2.6); R.line(g, x0, c[1] - 0.8, x1, c[1] - 0.8, 'rgba(255,255,255,0.5)', 0.6); g.fillStyle = '#6a6e76'; g.fillRect(x0 - A.face * 3 - 1.5, c[1] - 3, 3, 6);
+      }
+      if (stick) { g.save(); g.translate(c[0] - A.face * 2, c[1]); g.rotate(-A.face * 0.2);
+        g.fillStyle = '#b81c1c'; g.fillRect(-A.face * 12, -2.6, 12 * A.face, 5.2); g.fillStyle = '#e8d8b0'; g.fillRect(-A.face * 9, -2.6, 2 * A.face, 5.2);
+        if (fuse > 0) { const fx = -A.face * (12 + 14 * fuse), fy = -6 * fuse; R.line(g, -A.face * 12, 0, fx, fy, '#c8b070', 0.9); if (lit) { g.fillStyle = Math.random() < 0.5 ? '#ffe080' : '#ff8020'; g.beginPath(); g.arc(fx, fy, 2.4, 0, PI * 2); g.fill(); } }
+        g.restore(); }
+    } });
+    say2(1.0, 'DRILL.');
+    for (let i = 0; i < 4; i++) s.at(1.5 + i * 0.45, () => { drill = i + 1; const c = J(V, 'belly'); api.sfx('clang'); FX.spark(c[0] - A.face * 22, c[1], '#fff0a0', 10); FX.blood(c[0], c[1], 10, A.face, 0.8); api.shake(4); });
+    say2(3.4, 'LOAD.'); s.at(3.4, () => { drill = 0; api.sfx('squish'); }); s.at(3.8, () => { stick = true; api.sfx('thud'); });
+    say2(4.3, 'LIGHT.'); s.at(4.4, () => { lit = true; api.sfx('fire'); });
+    s.at(4.9, () => { A.face = -A.face; api.bubble('FIRE IN THE HOLE!', A.x, F - 175, { size: 12, fill: 'gold', life: 1.4 }); });
+    s.at(6.8, () => { A.face = -A.face; const c = J(V, 'belly'); FX.fire(c[0], c[1], 24, 2); FX.puff(c[0], c[1] - 10, 'rgba(70,64,60,0.85)', 20, 8); api.sfx('boom'); api.shake(12); burst(V, api, 1.6, 36); V.hidden = true; });
+    s.at(8.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 1.0) { walkTo(A, V.x - A.face * 52 * k, dt, api, 110); V.scriptPose = PS.dizzy(V.t); return; }
+      V.scriptPose = PS.dizzy(V.t * 0.3);
+      if (t < 3.4) {
+        // back hand holds the drill level, the hammer comes down on its end
+        const ph = t < 1.5 ? 0 : ((t - 1.5) % 0.45) / 0.45, up = ph > 0.5 || t < 1.5, end = [J(V, 'belly')[0] - A.face * 26, J(V, 'belly')[1]];
+        A.st2.clubA = up ? -2.2 : aimClub(A, end); A.scriptPose = P({ hy: 8, lean: 0.25, head: 0.2, aF: up ? [2.8, 0.3] : [1.6, 0.3], aB: [1.55, 0.25], fF: [16, 0], fB: [-16, 0] });
+        return;
+      }
+      A.st2.clubA = null;
+      if (t < 4.9) { A.scriptPose = P({ hy: 10, lean: 0.4, head: 0.25, aF: [0.6, 0.4], aB: [1.5, 0.3], fF: [16, 0], fB: [-16, 0] }); return; }
+      if (t < 6.8) { fuse = Math.max(0, 1 - (t - 4.4) / 2.4); A.x += A.face * 60 * dt; A.wph = (A.wph || 0) + dt * 9; A.scriptPose = PS.walk(A.wph); return; }
+      A.scriptPose = PS.win(A.t);
+    };
+  };
+
+  // ---------- JOHN HENRY: Hammer Ring (redone) ----------
+  // Rings the foe like a bell, every blow landing square on the head, each one louder, until they shatter.
+  S.henry_ring = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR, rings = []; A.ro.top = true;
+    prop({ layer: 'front', draw(g) {
+      for (const r of rings) { const u = s.t - r.t; if (u > 0.8) continue; g.strokeStyle = `rgba(255,240,180,${0.8 * (1 - u / 0.8)})`; g.lineWidth = 2; g.beginPath(); g.arc(r.x, r.y, 10 + u * 120 * r.p, 0, PI * 2); g.stroke(); }
+    } });
+    const hit = (i) => s.at(1.2 + i * 0.7 + 0.32, () => {
+      const h = J(V, 'head'); rings.push({ x: h[0], y: h[1], t: s.t, p: 1 + i * 0.4 }); api.sfx('gong'); api.sfx('clang'); api.shake(4 + i * 2);
+      FX.blood(h[0], h[1], 10 + i * 10, A.face, 0.8 + i * 0.2); api.bubble(['DONG', 'DONG!', 'DONG!!', 'DONNNG!!!'][i], h[0], h[1] - 30, { size: 11 + i * 3, fill: 'gold', life: 0.6 });
+    });
+    for (let i = 0; i < 4; i++) hit(i);
+    s.at(3.9, () => zoomIn(api, V, 1.3));
+    s.at(4.4, () => { api.zoom(1); burst(V, api, 1.5, 34); api.sfx('shatter'); V.hidden = true; });
+    s.at(6.4, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 1.0) { walkTo(A, V.x - A.face * 46 * k, dt, api, 110); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 4.4) {
+        // raise, then bring it down so the hammer head meets the foe's head on the beat
+        const ph = ((t - 1.2) % 0.7) / 0.7, down = t >= 1.2 && ph > 0.35 && ph < 0.75, hd = J(V, 'head');
+        A.scriptPose = P({ hy: 6, lean: down ? 0.35 : 0.05, head: 0.1, aF: down ? [2.0, 0.1] : [2.9, 0.2], aB: down ? [1.8, 0.2] : [2.7, 0.3], fF: [16, 0], fB: [-16, 0] });
+        A.st2.clubA = down ? aimClub(A, hd) : -2.3;
+        V.scriptPose = PS.dizzy(V.t); V.ro.dx = t > 1.5 ? Math.sin(t * 60) * (1 + (t - 1.2)) : 0; return;
+      }
+      A.st2.clubA = null; A.scriptPose = PS.win(A.t);
+    };
+  };
+
+  // ---------- JOHNNY APPLESEED: Orchard (redone) ----------
+  // Plants a seed in the foe, and a full apple tree bursts up out of them: a gnarled trunk, spreading limbs, a leafy crown,
+  // hung with big skull-apples.
+  S.apple_orchard = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR; let grow = 0, tx = V.x;
+    const limbs = [[-0.9, 60], [-0.45, 66], [0, 52], [0.45, 64], [0.9, 58], [-1.3, 40], [1.3, 42]];
+    prop({ layer: 'front', draw(g) {
+      if (grow <= 0) return; const u = Math.min(1, grow), h = 160 * u, top = F - h, cr = Math.min(1, Math.max(0, (grow - 0.5) / 0.5));
+      // the trunk, thick and twisted, with roots clawing the ground and the foe's blood running down it
+      g.fillStyle = '#3a2414'; g.beginPath(); g.moveTo(tx - 16, F); g.quadraticCurveTo(tx - 8, F - h * 0.4, tx - 7, top + 40 * u); g.lineTo(tx + 7, top + 40 * u); g.quadraticCurveTo(tx + 10, F - h * 0.4, tx + 18, F); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(20,10,6,0.6)'; g.lineWidth = 1; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(tx - 6 + i * 3, F); g.quadraticCurveTo(tx - 4 + i * 2, F - h * 0.5, tx - 3 + i * 1.5, top + 44 * u); g.stroke(); }
+      for (const sd of [-1, 1]) { g.strokeStyle = '#3a2414'; g.lineWidth = 4; g.beginPath(); g.moveTo(tx + sd * 10, F - 4); g.quadraticCurveTo(tx + sd * 24, F - 2, tx + sd * 34, F + 2); g.stroke(); }
+      g.fillStyle = 'rgba(130,10,14,0.7)'; g.fillRect(tx - 3, top + 50 * u, 3, h * 0.6);
+      if (cr <= 0) return;
+      // limbs
+      for (const [a, L] of limbs) { g.strokeStyle = '#3a2414'; g.lineWidth = 5; g.beginPath(); g.moveTo(tx, top + 44); g.quadraticCurveTo(tx + Math.sin(a) * L * 0.5 * cr, top + 30 - L * 0.3 * cr, tx + Math.sin(a) * L * cr, top + 40 - Math.cos(a) * L * 0.6 * cr); g.stroke(); }
+      // the crown: overlapping clumps of leaves, darker underneath
+      R.srand(808); const rr2 = (a, b) => a + R.rr() * (b - a); for (let i = 0; i < 34; i++) { const a = rr2(-PI, 0), r = rr2(10, 64) * cr, x = tx + Math.cos(a) * r * 1.35, y = top + 30 + Math.sin(a) * r * 0.7; g.fillStyle = i % 3 ? '#2e5e22' : '#1f4a18'; g.beginPath(); g.arc(x, y, rr2(11, 18) * cr, 0, PI * 2); g.fill(); }
+      R.srand(809); for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(150,200,100,0.4)'; g.beginPath(); g.arc(tx + rr2(-70, 70) * cr, top + rr2(-10, 30), rr2(3, 6), 0, PI * 2); g.fill(); }
+      // the skull-apples, big enough to read: a stem, a leaf, a red blush and a grin
+      if (cr > 0.7) for (const [dx, dy] of [[-52, 40], [-24, 52], [8, 44], [36, 54], [60, 36], [-40, 12], [22, 14], [-8, 24]]) {
+        const x = tx + dx, y = top + dy; R.line(g, x, y - 13, x + 1, y - 8, '#3a2414', 1.4); R.poly(g, [[x + 1, y - 12], [x + 8, y - 15], [x + 4, y - 10]], '#3a6a2a');
+        R.skull(g, x, y, 7.5, 0, V.def.skull); g.fillStyle = 'rgba(190,20,24,0.45)'; g.beginPath(); g.ellipse(x, y + 1, 7, 6, 0, 0, PI * 2); g.fill(); }
+    } });
+    s.at(1.0, () => { api.sfx('squish'); FX.blood(V.x, F - 70, 10, 0, 0.6); say(api, A, 'PLANTED.', 'gold', 11, 1.0); });
+    s.at(2.0, () => { grow = 0.01; api.sfx('creak'); api.sfx('crunch'); burst(V, api, 1.0, 24, false); V.hidden = true; });
+    s.at(4.6, () => { say(api, A, 'BEAR FRUIT.', 'gold'); api.sfx('ding'); });
+    s.at(6.4, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.9) { walkTo(A, V.x - A.face * 30 * A.d.k, dt, api, 120); V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 2.0) { A.x += (V.x - A.face * 30 * A.d.k - A.x) * 0.1; A.scriptPose = P({ hy: 8, lean: 0.3, head: 0.2, aF: [1.4, 0.3], aB: [0.5, 0.5], fF: [14, 0], fB: [-14, 0] }); V.scriptPose = PS.dizzy(V.t); return; }
+      // he steps back as it grows
+      if (t < 2.8) { A.x -= A.face * 70 * dt; A.wph = (A.wph || 0) + dt * 8; A.scriptPose = PS.walk(A.wph); } else A.scriptPose = PS.win(A.t);
+      grow += dt * 0.8;
+    };
+  };
+
+  // ---------- JOHNNY APPLESEED: Cider Press (redone) ----------
+  // A big screw press drops over the foe; he cranks it, and the plate comes all the way down, pressing the foe flat from the
+  // top down while juice and gore pour out of the spout into his cup.
+  S.apple_cider = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, px = V.x, vh = 150; let press = 0, down = 0;
+    prop({ layer: 'front', draw(g) {
+      if (press <= 0) return; const a = Math.min(1, press), plate = F - vh - 18 + down * (vh + 4);
+      g.globalAlpha = a;
+      // the frame: two heavy uprights, a crossbeam, the screw, the plate, the tub
+      g.fillStyle = '#4a2e18'; g.fillRect(px - 56, F - vh - 50, 12, vh + 50); g.fillRect(px + 44, F - vh - 50, 12, vh + 50); g.fillRect(px - 60, F - vh - 58, 120, 14);
+      R.line(g, px, F - vh - 58, px, plate, '#7a7a80', 5); for (let y = F - vh - 54; y < plate; y += 5) R.line(g, px - 3, y, px + 3, y + 2.5, '#5a5a60', 1);
+      g.fillStyle = '#5a3a20'; g.fillRect(px - 42, plate - 12, 84, 12); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(px - 42, plate - 3, 84, 3);
+      const ang = s.t * 4; R.line(g, px - Math.cos(ang) * 34, F - vh - 64 + Math.sin(ang) * 6, px + Math.cos(ang) * 34, F - vh - 64 - Math.sin(ang) * 6, '#3a2414', 4);
+      g.fillStyle = '#3a2414'; g.fillRect(px - 48, F - 10, 96, 10); g.fillStyle = '#2a1a0e'; g.fillRect(px + 44, F - 8, 18, 4);
+      g.globalAlpha = 1;
+      // juice and gore pouring from the spout
+      if (down > 0.35) { g.fillStyle = 'rgba(150,20,24,0.9)'; g.fillRect(px + 58, F - 6, 3, 6); g.beginPath(); g.ellipse(px + 66, F, 14 * down, 3, 0, 0, PI * 2); g.fill(); }
+    } });
+    s.at(0.6, () => { press = 0.01; api.sfx('thud'); });
+    for (let i = 0; i < 9; i++) s.at(1.6 + i * 0.3, () => { api.sfx(i < 4 ? 'creak' : i % 2 ? 'crunch' : 'squish'); if (i > 2) { FX.blood(px - 40, F - 10, 16, -1, 1.2); FX.blood(px + 40, F - 10, 16, 1, 1.2); } if (i > 5) FX.gib(i % 2 ? 'bone' : 'chunk', px, F - 8, rnd(-300, 300), rnd(-260, -120), { trail: true }); });
+    s.at(4.4, () => { api.sfx('splat'); api.shake(10); FX.blood(px, F - 4, 140, 0, 1.6, 1.2); });
+    s.at(5.0, () => { say(api, A, 'FRESH PRESSED.', 'gold'); api.sfx('gulp'); });
+    s.at(6.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (press > 0) press += dt * 2;
+      if (t < 1.4) { walkTo(A, px - A.face * 80, dt, api, 120); V.scriptPose = PS.dizzy(V.t); return; }
+      // the foe squashes under the plate from the top down: the press keeps pace with the body all the way to the floor
+      down = Math.min(1, (t - 1.4) / 3.0);
+      const plate = F - vh - 18 + down * (vh + 4), room = Math.max(4, F - plate), h0 = V.d ? (V.d.thigh + V.d.shin + V.d.torso + V.d.neck) * 1.25 + 20 : 120;
+      V.ro.flat = Math.min(1, room / h0); V.ro.sx = 1 + (1 - V.ro.flat) * 0.6; V.scriptPose = PS.dizzy(V.t * 0.3);
+      A.scriptPose = t > 4.8 ? P({ hy: 6, lean: -0.1, head: -0.3, aF: [2.6, 2.2], aB: [0.5, 0.5], fF: [12, 0], fB: [-12, 0] }) : P({ hy: 6, lean: 0.2, head: 0, aF: [2.0 + Math.sin(t * 4) * 0.6, 0.4], aB: [1.8 + Math.sin(t * 4) * 0.6, 0.5], fF: [14, 0], fB: [-14, 0] });
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 

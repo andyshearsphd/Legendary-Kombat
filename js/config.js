@@ -194,8 +194,12 @@ window.GAME = {
     antlers: { speed: 320, y: 70, boomerang: true, turn: 0.5, dmg: 7, w: 14, h: 12, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'punch', word: 'SCREW-ON ANTLERS!',
       draw(g, p, s, t) { g.rotate(t * 14); g.strokeStyle = '#e8dcc0'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(-3, -2, -1, -10); g.moveTo(-1.8, -2); g.lineTo(5, -6); g.moveTo(-2, -6); g.lineTo(-8, -9); g.stroke(); } },
     // Jackalope: a tossed whiskey bottle, and the foe staggers
-    whiskey: { speed: 280, vy: -300, grav: 820, dmg: 6, w: 6, h: 12, fx: 'daze', life: 1.6, cool: 1.7, sfx: 'whoosh', hitSfx: 'shatter', word: 'WHISKEY LURE!',
-      draw(g, p, s, t) { g.rotate(t * 10); g.fillStyle = 'rgba(120,70,20,0.9)'; g.fillRect(-3, -4, 6, 10); g.fillRect(-1.2, -9, 2.4, 5); g.fillStyle = '#e8dcc0'; g.fillRect(-3, 0, 6, 3); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-2, -3, 1, 8); } },
+    whiskey: { speed: 280, vy: -300, grav: 820, dmg: 6, w: 10, h: 18, fx: 'daze', life: 1.6, cool: 1.7, sfx: 'whoosh', hitSfx: 'shatter', word: 'WHISKEY LURE!',
+      // a big brown fifth of whiskey with a cork and a label, tumbling end over end
+      draw(g, p, s, t) { g.rotate(t * 9); g.scale(1.8, 1.8);
+        g.fillStyle = 'rgba(110,60,16,0.95)'; g.beginPath(); g.moveTo(-4, 7); g.lineTo(-4, -3); g.quadraticCurveTo(-4, -6, -1.4, -7); g.lineTo(-1.4, -11); g.lineTo(1.4, -11); g.lineTo(1.4, -7); g.quadraticCurveTo(4, -6, 4, -3); g.lineTo(4, 7); g.closePath(); g.fill();
+        g.fillStyle = '#c8a070'; g.fillRect(-1.5, -13, 3, 2.4); g.fillStyle = '#e8dcc0'; g.fillRect(-4, -1, 8, 5); g.fillStyle = '#7a1a10'; g.fillRect(-3, 0.4, 6, 1); g.fillRect(-2, 2.2, 4, 0.8);
+        g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(-3, -4, 1, 10); } },
     // Van Meter Visitor: catches the doctor's five bullets and fires them back
     fiveshots: { speed: 600, y: 84, burst: { n: 5, gap: 0.08, jitter: 14 }, dmg: 2.4, w: 5, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch', word: 'FIVE SHOTS BACK!', life: 0.8,
       draw(g, p, s, t) { RIG.line(g, -s * 9, 0, 0, 0, 'rgba(255,250,200,0.5)', 1.2); RIG.ball(g, 0, 0, 1.8, '#b8a070'); } },
@@ -231,6 +235,23 @@ window.GAME = {
       draw(g, p, s, t) { g.save(); g.scale(s, 1); g.rotate(Math.atan2(p.vy || 0, Math.abs(p.vx || 1)));
         g.fillStyle = '#3a2424'; g.beginPath(); g.moveTo(10, 0); g.lineTo(-8, -2.4); g.lineTo(-10, 0); g.lineTo(-8, 2.4); g.closePath(); g.fill();
         g.fillStyle = '#d8ccb0'; g.beginPath(); g.moveTo(10, 0); g.lineTo(5, -1.1); g.lineTo(5, 1.1); g.closePath(); g.fill(); g.restore(); } },
+    // the Hodag's Spike Volley: spikes off the ridge of its back, arcing onto the foe
+    hodagspikes: { from: 'chest', speed: 340, vy: -200, grav: 520, spread: [-310, -210, -120], dmg: 3.6, w: 7, h: 6, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'slash', word: 'SPIKE VOLLEY!', life: 1.4,
+      draw(g, p, s, t) { g.save(); g.scale(s, 1); g.rotate(Math.atan2(p.vy || 0, Math.abs(p.vx || 1)));
+        g.fillStyle = '#c8c0a0'; g.beginPath(); g.moveTo(12, 0); g.lineTo(-8, -3); g.lineTo(-10, 0); g.lineTo(-8, 3); g.closePath(); g.fill();
+        g.fillStyle = '#3a3020'; g.fillRect(-10, -1, 5, 2); g.restore(); } },
+    // John Henry: Ten-Pound Hammer, thrown end over end; it comes back to his hand
+    hammerthrow: { overhand: true, speed: 360, y: 96, boomerang: true, turn: 0.55, dmg: 12, w: 16, h: 16, fx: 'knock', cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'TEN POUNDS!',
+      draw(g, p, s, t) { g.rotate(t * 16 * s); RIG.line(g, -14, 0, 14, 0, '#5a3a1a', 3.2); g.fillStyle = '#4a4e56'; g.fillRect(11, -8, 9, 16); g.fillStyle = '#8a8e98'; g.fillRect(11, -8, 9, 3); } },
+    // John Henry: Rock Burst, a boulder knocked loose with the hammer, rolling at the foe
+    boulder: { speed: 250, y: 0, low: true, trip: true, dmg: 11, w: 22, h: 26, fx: 'trip', cool: 1.8, sfx: 'thud', hitSfx: 'crunch', word: 'ROCK BURST!', life: 2.6,
+      draw(g, p, s, t) { const r = 13; g.save(); g.translate(0, -r);
+        g.fillStyle = 'rgba(150,140,120,0.35)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-s * (14 + i * 8), r - 2 - i * 2, 4 + i * 2, 0, Math.PI * 2); g.fill(); }
+        g.rotate(t * 12 * s);
+        g.fillStyle = '#7a7268'; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, rr = r * (0.86 + (i * 37 % 7) / 40); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill();
+        g.fillStyle = '#9a9288'; g.beginPath(); g.moveTo(-6, -8); g.lineTo(4, -10); g.lineTo(2, -2); g.lineTo(-7, -2); g.fill();
+        g.strokeStyle = 'rgba(30,26,20,0.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-2, 4); g.lineTo(6, 10); g.moveTo(2, -2); g.lineTo(9, -4); g.stroke();
+        g.restore(); } },
     whistle: { wave: true, speed: 330, y: 100, dmg: 6, w: 22, h: 28, fx: 'stun', cool: 1.6, sfx: 'whippoorwill', hitSfx: 'punch', word: 'WHIPPOORWILL!' },
     // the shared sound-wave stuns (engine 1.24 wave): Dogman's Howl and the Jersey Devil's Leeds Screech
     howlwave: { wave: true, speed: 300, y: 96, dmg: 6, w: 22, h: 28, fx: 'stun', push: 200, cool: 1.6, sfx: 'howlShort', hitSfx: 'punch', word: 'AROOO!' },
@@ -268,14 +289,21 @@ window.GAME = {
     dambreak: { speed: 280, y: 10, low: true, dmg: 11, w: 40, h: 30, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'splat', word: 'DAM BREAK!',
       draw(g, p, s, t) { for (let i = 0; i < 4; i++) { const h = 22 - i * 4 + Math.sin(t * 14 + i) * 3; g.fillStyle = i % 2 ? 'rgba(60,90,90,0.85)' : 'rgba(90,130,120,0.85)'; g.beginPath(); g.moveTo(-s * i * 10 - 16, 8); g.quadraticCurveTo(-s * i * 10, 8 - h * 1.4, -s * i * 10 + s * 14, 8); g.fill(); } g.fillStyle = 'rgba(220,235,230,0.7)'; for (let i = 0; i < 6; i++) g.fillRect(s * 6 - i * s * 6, -14 + Math.sin(t * 20 + i) * 3, 2, 2); } },
     // Flatwoods Monster: calls down a fiery meteor like the light the boys saw in 1952
-    meteor: { sky: { count: 1, spread: 0, delay: 0.5, gap: 0, speed: 600 }, fire: true, dmg: 13, w: 18, h: 18, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'boom', word: 'METEOR DROP!',
+    meteor: { point: true, sky: { count: 1, spread: 0, delay: 0.5, gap: 0, speed: 600 }, fire: true, dmg: 13, w: 18, h: 18, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'boom', word: 'METEOR DROP!',
       draw(g, p, s, t) { const gr = g.createLinearGradient(0, -40, 0, 8); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, 'rgba(255,140,40,0.9)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-6, -40); g.lineTo(6, -40); g.lineTo(8, 0); g.lineTo(-8, 0); g.fill(); RIG.ball(g, 0, 2, 7, '#3a2a20'); g.fillStyle = '#ffb040'; g.beginPath(); g.arc(0, 2, 4, 0, Math.PI * 2); g.fill(); } },
     // Flatwoods Monster: a loud hiss that blasts the foe backward
     hiss: { speed: 300, y: 110, dmg: 7, w: 26, h: 40, fx: 'knock', push: 1, cool: 1.7, sfx: 'hiss', hitSfx: 'punch', word: 'HSSSSSS!',
       draw(g, p, s, t) { for (let i = 0; i < 4; i++) { g.strokeStyle = `rgba(150,230,170,${0.7 - i * 0.15})`; g.lineWidth = 1.6; g.beginPath(); for (let y = -18; y <= 18; y += 3) g.lineTo(-s * i * 6 + Math.sin(y * 0.6 + t * 30 + i) * 3, y); g.stroke(); } } },
     // Fresno Nightcrawler: the little one scuttles out and kicks the foe's shins
-    babycrawler: { speed: 200, y: 0, low: true, trip: true, dmg: 8, w: 12, h: 30, fx: 'trip', cool: 2.0, sfx: 'squeak', hitSfx: 'kick', word: 'BABY NIGHTCRAWLER!', life: 3,
-      draw(g, p, s, t) { const r = Math.sin(t * 16); RIG.line(g, -2, -24, -2 + r * 5, 0, '#e8e8e4', 2.2); RIG.line(g, 2, -24, 2 - r * 5, 0, '#e8e8e4', 2.2); RIG.ball(g, 0, -28, 4.4, '#f0f0ec'); g.fillStyle = 'rgba(200,220,200,0.2)'; g.beginPath(); g.arc(0, -16, 16, 0, Math.PI * 2); g.fill(); } },
+    babycrawler: { speed: 150, y: 0, low: true, trip: true, dmg: 8, w: 12, h: 34, fx: 'trip', cool: 2.0, sfx: 'squeak', hitSfx: 'kick', word: 'BABY NIGHTCRAWLER!', life: 3.6,
+      // a little Nightcrawler toddling along on its own two stilt legs: knees bend, feet lift and plant, the body bobs with each step
+      draw(g, p, s, t) { const ph = t * 11, L = 15, bob = Math.abs(Math.sin(ph)) * 1.6, hip = [0, -32 + bob];
+        g.save(); g.scale(s, 1);
+        for (const o of [0, Math.PI]) { const a = Math.sin(ph + o) * 0.55, lift = Math.max(0, Math.cos(ph + o)) * 4;
+          const knee = [hip[0] + Math.sin(a) * L, hip[1] + Math.cos(a) * L], foot = [knee[0] + Math.sin(a - 0.35 - lift * 0.08) * L, Math.min(0, knee[1] + Math.cos(a - 0.35) * L - lift)];
+          const c = o ? '#c8c8c4' : '#f0f0ec'; RIG.line(g, hip[0], hip[1], knee[0], knee[1], c, 3.2); RIG.line(g, knee[0], knee[1], foot[0], foot[1], c, 2.8); RIG.line(g, foot[0], foot[1], foot[0] + 3.4, foot[1], c, 2); }
+        RIG.ball(g, 0, -37 + bob, 4.6, '#f4f4f0'); g.fillStyle = 'rgba(20,20,20,0.6)'; g.fillRect(2, -38 + bob, 1.8, 1); g.fillStyle = 'rgba(200,220,200,0.2)'; g.beginPath(); g.arc(0, -20, 18, 0, Math.PI * 2); g.fill();
+        g.restore(); } },
   },
 
   // ---------- victory poses (front view) ----------
@@ -290,9 +318,21 @@ window.GAME = {
       mothman: { fp: t => ({ aR: [lerp(0.3, 2.2, Math.min(1, t / 0.6)), 0.2], aL: [lerp(0.3, 2.2, Math.min(1, t / 0.6)), 0.2], head: -0.05 }),
         fx(f, t) { if (once(f, 'flare', t, 0.6)) { SFX.hiss(); game.flash = 0.12; } },
         draw(g, f, t) { if (t > 0.6) { g.fillStyle = `rgba(0,0,0,${Math.min(0.45, (t - 0.6) * 0.5)})`; g.fillRect(f.x - 600, 0, 1200, 400); const h = fj(f, 'head'); for (const dx of [-4, 4]) { g.fillStyle = 'rgba(255,30,20,0.4)'; g.beginPath(); g.arc(h[0] + dx, h[1] - 8, 7, 0, PI * 2); g.fill(); } } } },
-      // screeches at the sky
-      jersey: { fp: t => ({ aR: [1.8 + Math.sin(t * 8) * 0.2, 0.3], aL: [1.8 + Math.sin(t * 8 + 1) * 0.2, 0.3], head: -0.4, jaw: t > 0.5 ? 1 : 0 }),
-        fx(f, t) { if (once(f, 's', t, 0.5)) { SFX.scream(); bubble(f, 'SKREEEE!', 'blood'); } } },
+      // WING WRAP: wrapped in its wings like a cloak, red eyes glowing over the top, then it flares them open and screeches
+      jersey: { fp: t => t < 1.6 ? ({ aR: [0.9, 1.6], aL: [0.9, 1.6], head: 0.2, jaw: 0 }) : ({ aR: [1.8 + Math.sin(t * 8) * 0.2, 0.3], aL: [1.8 + Math.sin(t * 8 + 1) * 0.2, 0.3], head: -0.4, jaw: 1 }),
+        fx(f, t) { if (t < 1.6) f.wingOpen = -1;   // keeps the back wings folded under the cloak until the flare (engine eases them open in a win)
+          if (once(f, 's', t, 1.6)) { SFX.scream(); bubble(f, 'SKREEEE!', 'blood'); game.flash = 0.1; } },
+        draw(g, f, t) {
+          if (t >= 1.6) return;
+          const h = fj(f, 'head'), hip = fj(f, 'hip'), k = f.d.k, top = h[1] - 6 * k, bot = hip[1] + 26 * k, cx = (h[0] + hip[0]) / 2, w = 22 * k;
+          // the two wings folded round the body, overlapping in front, finger bones running down them
+          for (const sd of [-1, 1]) { g.fillStyle = sd < 0 ? '#2a1a16' : '#3a2620'; g.beginPath(); g.moveTo(cx + sd * w * 0.2, top - 6 * k); g.quadraticCurveTo(cx + sd * w * 1.3, top + 20 * k, cx + sd * w * 0.9, bot);
+            for (let i = 0; i < 4; i++) g.quadraticCurveTo(cx + sd * w * (0.8 - i * 0.25), bot - 8 * k, cx + sd * w * (0.65 - i * 0.25), bot); g.quadraticCurveTo(cx - sd * w * 0.3, top + 30 * k, cx + sd * w * 0.2, top - 6 * k); g.fill();
+            g.strokeStyle = 'rgba(10,6,4,0.8)'; g.lineWidth = 1.4 * k; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(cx + sd * w * 0.25, top - 4 * k); g.quadraticCurveTo(cx + sd * w * (1.0 - i * 0.2), top + 30 * k, cx + sd * w * (0.8 - i * 0.25), bot); g.stroke(); } }
+          // the claw hooks at the top of each wing, and the red eyes over the edge
+          for (const sd of [-1, 1]) R.poly(g, [[cx + sd * w * 0.2, top - 6 * k], [cx + sd * w * 0.35, top - 12 * k], [cx + sd * w * 0.32, top - 4 * k]], '#d8ccb0');
+          for (const dx of [-3, 3]) { g.fillStyle = 'rgba(255,40,20,0.45)'; g.beginPath(); g.arc(h[0] + dx * k, top - 2 * k, 5 * k, 0, PI * 2); g.fill(); g.fillStyle = '#ff3020'; g.beginPath(); g.arc(h[0] + dx * k, top - 2 * k, 1.6 * k, 0, PI * 2); g.fill(); }
+        } },
       // howls on two legs
       dogman: { fp: t => ({ aR: [0.5, 0.6], aL: [0.5, 0.6], head: -0.45, jaw: t > 0.4 && t < 2.4 ? 1 : 0 }),
         fx(f, t) { if (once(f, 'h', t, 0.4)) { SFX.howl(); bubble(f, 'AROOOOO!', 'white'); } } },
@@ -320,7 +360,7 @@ window.GAME = {
         fx(f, t) { if (once(f, 's', t, 1.2)) { SFX.sniff(); bubble(f, '*SNIFF*', 'white'); } if (Math.random() < 0.2) { const h = fj(f, 'head'); FX.puff(h[0] + rnd(-20, 20), h[1] + rnd(0, 40), 'rgba(120,150,60,0.25)', 1, 2); } } },
       // thumps a hind foot and strikes a postcard pose
       jackalope: { fp: t => ({ aR: [2.4, 0.4], aL: [0.4, 0.4], liftR: t < 1.2 ? Math.max(0, Math.sin(t * 22)) * 4 : 0, head: -0.05 }),
-        fx(f, t) { if (once(f, 'p', t, 1.3)) { SFX.thud(); bubble(f, 'GREETINGS FROM DOUGLAS'); } } },
+        fx(f, t) { if (once(f, 'p', t, 1.3)) { SFX.thud(); bubble(f, 'WISH YOU WERE HERE'); } } },
       // takes a bite out of a car fender
       lizard: { fp: t => ({ aR: [1.4, 1.2], aL: [1.4, 1.2], head: 0.25, jaw: t > 0.6 && t < 2 ? Math.abs(Math.sin(t * 9)) : 0 }),
         fx(f, t) { if (once(f, 'c', t, 0.8)) { SFX.crunch(); bubble(f, '*CRUNCH*', 'white'); } },

@@ -157,6 +157,15 @@ const ROSTER = (() => {
     col: { torso: DG, armU: DG, armL: DG, hand: DGD, legU: DG, legL: DG, foot: DGD, neck: DG },
     mat: { torso: 'fur', armU: 'fur', armL: 'fur', legU: 'fur', legL: 'fur', neck: 'fur' }, bicep: 0.35, calf: 0.15,
     stats: { speed: 1.1, power: 1.05, weight: 1.05 },
+    // Mauling mixes level, chest-high swipes in with the overhead rakes
+    poseMod(p, f, state) {
+      if (state !== 'attack' || !f.move || f.move.name !== 'MAULING' || f.mt < 0.08) return p;
+      const k = Math.floor(f.mt / 0.045) % 6;
+      if (k === 2) return RIG.P({ hy: 8, lean: 0.4, head: 0.3, jaw: 0.6, aF: [1.75, 0.12], aB: [0.7, 1.5], fF: [18, 0], fB: [-14, 0] });
+      if (k === 3) return RIG.P({ hy: 8, lean: 0.45, head: 0.3, jaw: 0.6, aF: [0.9, 0.4], aB: [1.75, 0.12], fF: [18, 0], fB: [-14, 0] });
+      if (k === 5) return RIG.P({ hy: 10, lean: 0.5, head: 0.35, jaw: 0.8, aF: [1.5, 0.2], aB: [1.6, 0.15], fF: [20, 0], fB: [-14, 0] });
+      return p;
+    },
     torsoDetail(g, d, st, L) { g.fillStyle = 'rgba(70,64,60,0.4)'; g.beginPath(); g.ellipse(d.belly * 0.45, -L * 0.6, d.belly * 0.4, L * 0.32, 0, 0, PI * 2); g.fill(); },
     tail(g, d, J, st) {
       const w = Math.sin((st.t || 0) * 3) * 0.15; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
@@ -202,9 +211,10 @@ const ROSTER = (() => {
     // small clawed arms, "small and rarely used" in the 1909 accounts; the bat wings grow from the back, folded tight while
     // it fights and spread in the air, in flying moves and in the win (engine 1.22 backWings)
     backWings: backBatWings(JDW, 'rgba(70,44,36,0.92)'),
+    // Tail Thrash: the forked tail whips up over its back and lashes down in front
     tail(g, d, J, st) {
-      const w = Math.sin((st.t || 0) * 4) * 0.25; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
-      for (let i = 0; i < 9; i++) { const a = PI * 0.55 + i * 0.12 + w * Math.sin(i), q = R.add(p, R.dir(a, 5 * d.k)); R.seg(g, p, q, 2.2 * d.k * (1 - i / 12), 2 * d.k * (1 - i / 12), JD, 'skin', {}); p = q; }
+      const u = LK.lash(st, 'TAIL THRASH'), w = u == null ? Math.sin((st.t || 0) * 4) * 0.25 : 0; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
+      for (let i = 0; i < 9; i++) { const a = u == null ? PI * 0.55 + i * 0.12 + w * Math.sin(i) : PI * 0.55 + LK.lashAngle(u, i), q = R.add(p, R.dir(a, (u == null ? 5 : 6.6) * d.k)); R.seg(g, p, q, 2.2 * d.k * (1 - i / 12), 2 * d.k * (1 - i / 12), JD, 'skin', {}); p = q; }
       R.poly(g, [p, R.add(p, [-6 * d.k, -3 * d.k]), R.add(p, [-2 * d.k, 1 * d.k]), R.add(p, [-5 * d.k, 4 * d.k])], '#1a0c08');
     },
     head(g, st) {
@@ -225,7 +235,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'LEEDS SCREECH', proj: { kind: 'screech' } },
     sp2: { kind: 'leap', name: 'ROOFTOP HOOFPRINTS', mod: { dmg: 13, word: 'HOOFPRINTS!' } },
-    sp3: { kind: 'slide', name: 'TAIL THRASH', mod: { dmg: 10, word: 'TAIL THRASH!' } },
+    sp3: { kind: 'swing', name: 'TAIL THRASH', mod: { style: 'whip', t: [0.28, 0.1, 0.3], dmg: 10, fx: 'knock', box: [10, 100, 0, 90], word: 'TAIL THRASH!', sfx: 'whoosh' } },
     fatals: [{ id: 'jersey_13', name: 'THIRTEENTH CHILD' }, { id: 'jersey_chimney', name: 'UP THE CHIMNEY' }],
   };
 
@@ -248,7 +258,24 @@ const ROSTER = (() => {
       g.fillStyle = 'rgba(90,70,40,0.35)'; g.beginPath(); g.ellipse(d.chest * 0.2, -L * 0.5, d.chest * 0.5, L * 0.18, 0, 0, PI * 2); g.fill();
       belt(g, { shx: d.chest, hipY: -L * 0.05 }, '#3a2410', '#8a8a90');
     },
+    // Steel Driver hammers from every side (overhead, level, low, uppercut); Rock Burst swings low into the ground;
+    // Ten-Pound Hammer throws the hammer, so the hand is empty until it comes back
+    poseMod(p, f, state) {
+      const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
+      if (state !== 'script') f.st2.clubA = null;
+      if (n === 'TEN-POUND HAMMER' && f.mt > 0.2) f.st2.thrownT = f.t;
+      f.st2.noHammer = f.st2.thrownT != null && f.t - f.st2.thrownT < 1.15;
+      if (n === 'STEEL DRIVER' && f.mt > 0.08) {
+        const k = Math.floor(f.mt / 0.06) % 8;
+        const P8 = [[2.9, 0.2, -2.2, 6, 0.1], [1.5, 0.05, 0.5, 8, 0.4], [1.75, 0.1, 0.0, 6, 0.3], [1.0, 0.1, -0.1, 7, 0.3], [0.9, 0.15, 0.9, 16, 0.6], [1.2, 0.1, 0.6, 15, 0.55], [2.2, 0.15, -1.4, 4, 0.1], [2.7, 0.2, -1.9, 4, 0.0]][k];
+        f.st2.clubA = P8[2];
+        return RIG.P({ hy: P8[3], lean: P8[4], head: 0.1, aF: [P8[0], P8[1]], aB: [P8[0] - 0.2, P8[1] + 0.2], fF: [18, 0], fB: [-14, 0] });
+      }
+      if (n === 'ROCK BURST') { const u = Math.min(1, (f.mt || 0) / 0.2); f.st2.clubA = -2.2 + u * 3.2; return RIG.P({ hy: 8 + u * 8, lean: 0.2 + u * 0.4, head: 0.2, aF: [2.9 - u * 2.0, 0.15], aB: [2.7 - u * 1.9, 0.3], fF: [18, 0], fB: [-14, 0] }); }
+      return p;
+    },
     frontHand(g, d, J, st) {
+      if (st.noHammer) return;
       // the hammer, always in hand and in every punch: a long hickory handle, a squared steel head
       club(g, J, st, 30, (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1a', 3.2); R.line(g, -6, -0.8, L, -0.8, 'rgba(255,220,170,0.3)', 0.8); g.fillStyle = '#4a4e56'; g.fillRect(L - 3, -8, 9, 16); g.fillStyle = '#8a8e98'; g.fillRect(L - 3, -8, 9, 3); });
     },
@@ -260,9 +287,9 @@ const ROSTER = (() => {
         mouth(g) { if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.4, -4.6, 1.5, 1.3, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a0010'; g.fillRect(9.8, -3.8, 1.2, 5); return; } R.line(g, 8.8, -4.6, 11.6, -4.8, 'rgba(40,10,8,0.95)', 1.1); },
       });
     },
-    sp1: { kind: 'swing', name: 'TEN-POUND HAMMER', mod: { style: 'chop', dmg: 14, fx: 'launch', vy: -760, vx: 170, spin: 1, box: [0, 60, 46, 130], word: 'TEN POUNDS!' } },
+    sp1: { kind: 'proj', name: 'TEN-POUND HAMMER', proj: { kind: 'hammerthrow' } },
     sp2: { kind: 'flurry', name: 'STEEL DRIVER', mod: { word: 'STEEL DRIVER!' } },
-    sp3: { kind: 'proj', name: 'ROCK BURST', proj: { kind: 'rockburst' } },
+    sp3: { kind: 'proj', name: 'ROCK BURST', proj: { kind: 'boulder' } },
     fatals: [{ id: 'henry_blast', name: 'BLASTING CHARGE' }, { id: 'henry_ring', name: 'HAMMER RING' }],
   };
 
