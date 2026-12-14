@@ -35,7 +35,8 @@ FATAL.add(K => {
     s.tick = (t, dt) => {
       if (pot > 0) pot += dt * 2;
       if (t < 1.0) { walkTo(A, kx - A.face * 70 * A.d.k, dt, api, 100); V.scriptPose = PS.dizzy(V.t); A.scriptPose = PS.walk(t * 8); return; }
-      if (t < 1.8) { const u = (t - 1.0) / 0.8; V.y = F - Math.sin(u * PI) * 90; V.x = kx; V.scriptPose = PS.air(t * 10); V.ro.noShadow = true; A.scriptPose = rear(t, { aF: [2.6, 0.2], aB: [2.4, 0.3] }); return; }
+      // an easy lift and drop into the kettle: no tumbling, just a limp body sliding in feet first
+      if (t < 1.8) { const u = (t - 1.0) / 0.8, e = u * u * (3 - 2 * u); V.y = F - Math.sin(e * PI) * 70; V.x = kx; V.scriptPose = PS.dizzy(V.t); V.ro.noShadow = true; A.scriptPose = rear(t, { aF: [2.6, 0.2], aB: [2.4, 0.3] }); return; }
       A.scriptPose = rear(t, { aF: [1.8 + Math.sin(t * 5) * 0.5, 0.6], aB: [1.4, 0.7] });
     };
   };

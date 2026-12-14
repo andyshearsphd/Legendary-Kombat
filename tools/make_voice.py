@@ -14,10 +14,10 @@ def slug(t): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', t.lower())
 
 # every line the announcer speaks, as the engine passes it to say() (fighter names are added below).
 # Only the announcer talks: the fighters' own lines stay as text bubbles.
-FIXED = ['fight', 'fatality', 'confirmed sighting', 'choose your fighter', 'finish it',
+FIXED = ['fight', 'fatality', 'flawless victory', 'choose your fighter', 'finish it',
          'round one', 'round two', 'round three', 'round four', 'round five', 'next sighting', 'doppelganger', 'pack hunt']
 # names espeak gets wrong, spelled the way they should sound
-PRONOUNCE = {'dogman': 'dog man', 'mothman': 'moth man', 'pecos': 'pay cuss'}
+PRONOUNCE = {'dogman': 'dog man', 'mothman': 'moth man', 'pecos': 'pay cuss', 'hodag': 'hoe dag'}
 # shouted lines are slower and deeper
 SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish it': (98, 10)}
 

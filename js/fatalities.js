@@ -288,14 +288,17 @@ FATAL.add(K => {
   // Turns her back, sights the foe in a hand mirror, and takes the head off without looking.
   S.annie_mirror = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
-    let mirror = false;
+    let mirror = false, tracer = null;
+    // the bullet's streak from the muzzle on her shoulder back to the loser's head
+    prop({ layer: 'front', draw(g) { if (!tracer || tracer.t <= 0) return; g.strokeStyle = `rgba(255,240,160,${tracer.t * 3})`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(...tracer.a); g.lineTo(...tracer.b); g.stroke(); tracer.t -= 1 / 60; } });
     prop({ layer: 'front', draw(g) {
       if (!mirror) return;
       const h = J(A, 'handBx'); g.fillStyle = '#c8a040'; g.beginPath(); g.ellipse(h[0], h[1] - 4, 5, 7, 0, 0, PI * 2); g.fill(); g.fillStyle = '#b8d0e0'; g.beginPath(); g.ellipse(h[0], h[1] - 4, 3.6, 5.6, 0, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(h[0] - 2, h[1] - 8, 1.2, 4);
     } });
     s.at(0.9, () => { A.face = -A.face; mirror = true; A.st2.gun = true; api.sfx('whoosh'); api.bubble('WATCH THIS.', A.x, F - 160, { size: 11, fill: 'white' }); });
         s.at(3.0, () => {
-      api.sfx('shot'); const h = J(V, 'head'), m = J(A, 'handFx'); FX.spark(m[0], m[1], '#fff0a0', 10);
+      api.sfx('shot'); const h = J(V, 'head'), n = J(A, 'neck'), m = [n[0] - A.face * 34 * k, n[1] - 1 * k]; FX.spark(m[0], m[1], '#fff0a0', 14); FX.puff(m[0], m[1], 'rgba(220,220,220,0.6)', 4, 3);
+      tracer = { a: m, b: h, t: 0.25 };
       V.ro.noHead = true; headGib(V, h[0], h[1], { vx: -A.face * -300, vy: -500 }); FX.blood(h[0], h[1], 90, 0, 1.6); FX.burst(h[0], h[1], 12, ['brain', 'eye', 'skullfrag', 'tooth'], 1.1); api.shake(8); api.flash();
     });
     s.at(3.9, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); });
@@ -304,7 +307,7 @@ FATAL.add(K => {
     s.tick = (t, dt) => {
       if (t < 0.9) { walkTo(A, V.x - A.face * 110 * k, dt, api, 110); V.scriptPose = PS.dizzy(V.t); return; }
       // her back to the loser, the rifle laid back over her shoulder, the mirror held up in front
-      if (t < 4.4) A.scriptPose = P({ hy: 6, lean: -0.1, head: -0.15, aF: [3.6, 0.3], aB: [1.9, 1.6], fF: [12, 0], fB: [-12, 0] });
+      if (t < 4.4) A.scriptPose = P({ hy: 6, lean: -0.1, head: -0.15, aF: [2.7, 2.3], aB: [1.9, 1.6], fF: [12, 0], fB: [-12, 0] });
       else A.scriptPose = PS.win(A.t);
       if (t < 3.9) V.scriptPose = PS.dizzy(V.t);
       if (t > 3.0 && t < 3.9) { const n = J(V, 'neck'); FX.spurt(n[0], n[1], 0, 1); }

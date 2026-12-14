@@ -95,7 +95,17 @@ const LKV = (() => {
   // ---------- extra scenery for each arena, painted over its own (after its draw, before the finish) ----------
   const EXTRA = {
     bluff(B, F) {
-      setSeed(301); for (let i = 0; i < 26; i++) fern(B, rr(0, BW), rr(176, 186), rr(8, 14), shade('#2e5a30', rr(-0.2, 0.2)));
+      // a real temperate rainforest: three depths of redwood trunks, a closed canopy, then the ferns
+      setSeed(299);
+      for (const [n, wMin, wMax, c, top] of [[34, 6, 12, 'rgba(70,90,96,0.85)', 0], [22, 12, 22, '#3a2018', 0], [9, 26, 44, '#4a2618', 0]]) {
+        for (let i = 0; i < n; i++) { const x = rr(-20, BW + 20), w = rr(wMin, wMax);
+          B.fillStyle = c; B.fillRect(x - w / 2, top, w, 186 - top);
+          if (w > 11) { B.fillStyle = 'rgba(0,0,0,0.28)'; for (let f = -2; f <= 2; f++) B.fillRect(x + f * w / 6, top, 1, 186); B.fillStyle = 'rgba(190,110,70,0.18)'; B.fillRect(x - w / 2, top, 2, 186);
+            B.fillStyle = 'rgba(80,110,60,0.45)'; for (let m = 0; m < 4; m++) B.fillRect(x - w / 2, rr(40, 170), rr(3, w * 0.6), rr(4, 10)); }
+        } }
+      for (let i = 0; i < 60; i++) { B.fillStyle = ['#0e2216', '#14301c', '#1a3a22'][i % 3]; B.beginPath(); B.ellipse(rr(0, BW), rr(-10, 46), rr(40, 90), rr(14, 26), 0, 0, PI * 2); B.fill(); }
+      B.strokeStyle = 'rgba(120,150,90,0.5)'; B.lineWidth = 1; for (let i = 0; i < 40; i++) { const x = rr(0, BW), y = rr(20, 60), L = rr(10, 30); B.beginPath(); B.moveTo(x, y); B.quadraticCurveTo(x + rr(-3, 3), y + L / 2, x + rr(-2, 2), y + L); B.stroke(); }
+      setSeed(301); for (let i = 0; i < 60; i++) fern(B, rr(0, BW), rr(172, 186), rr(9, 16), shade('#2e5a30', rr(-0.2, 0.2)));
       B.fillStyle = '#2a1e14'; B.fillRect(320, 178, 120, 7); B.fillStyle = '#3a5a2a'; B.fillRect(320, 177, 120, 2);   // a mossy fallen log
       for (let i = 0; i < 18; i++) fern(F, rr(0, AWX), rr(H - 8, H), rr(10, 16), shade('#1e3a20', rr(-0.2, 0.1)));
     },

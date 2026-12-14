@@ -27,7 +27,7 @@ const MORE3 = (() => {
   const BU = '#4a4a2e', BUD = '#2a2a18', SHL = '#3a3a24';
   const busco = {
     id: 'busco', name: 'BEAST OF BUSCO', short: 'OSCAR', him: 'IT', k: 1.04, claws: true, skull: 'goose', skullK: 1.3,
-    bio: '500 pounds of snapping turtle. Indiana tried to drain his lake. Indiana lost.',
+    bio: '500 pounds of snapping turtle. Indiana tried to drain its lake. Indiana lost.',
     d: dims({ thigh: 22, shin: 18, torso: 34, neck: 12, upper: 20, fore: 18, hipW: 16, shW: 18, chest: 20, belly: 20, back: 22, thighR: 9, kneeR: 6.4, ankleR: 5, shR: 7.6, elbowR: 6, wristR: 5, fist: 5.4, footL: 14, footH: 4.4 }),
     col: { torso: '#6a6a44', armU: BU, armL: BU, hand: BUD, legU: BU, legL: BU, foot: BUD, neck: BU },
     mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.3, bicep: 0.2,

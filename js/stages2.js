@@ -202,7 +202,7 @@ const MORESTAGES = (() => {
     F.fillStyle = '#050302'; F.fillRect(AWX / 2 - 80, FY - 1, 160, 7); F.fillStyle = '#9aa0a8'; for (let x = AWX / 2 - 70; x < AWX / 2 + 70; x += 8) { F.beginPath(); F.moveTo(x, FY + 2); F.lineTo(x + 4, FY - 3); F.lineTo(x + 8, FY + 2); F.fill(); }
   }
 
-  // ---------- FULK LAKE: Churubusco, Indiana. The lakeshore, Turtle Days banners, a Hoosier crowd. Pit: the lake ----------
+  // ---------- FULK LAKE: Churubusco, Indiana. The lakeshore, a Hoosier crowd. Pit: the lake ----------
   function fulk(B, F) {
     LKV.sky(B, 'fulk');   // the vivid night sky (js/stages3.js)
     setSeed(221); stars(B, 80, 60); moon(B, 920, 36, 14, '#e8e0c8');
@@ -210,7 +210,6 @@ const MORESTAGES = (() => {
     water(B, 132, 40, '#101c1e', '#0a1214');
     // a farm pump and pipe at the water's edge, from the 1949 hunt
     B.fillStyle = '#3a3a40'; B.fillRect(1040, 140, 30, 30); B.fillStyle = '#2a2a30'; B.fillRect(1000, 160, 120, 5); B.fillRect(1060, 120, 4, 22);
-    sign(B, 260, 112, 240, 22, 'TURTLE DAYS', '#c8a030', '#3a1a08', 14);
     for (const x of [262, 498]) { B.fillStyle = '#3a3a3a'; B.fillRect(x - 2, 112, 3, 60); }
     // the crowd on the bank: lawn chairs and ball caps
     for (let i = 0; i < 16; i++) { const x = 40 + i * 70 + rr(-10, 10), y = 186; B.fillStyle = ['#2a2a4a', '#4a2a2a', '#2a4a2a', '#4a4a2a'][i % 4]; B.fillRect(x - 6, y - 26, 12, 26); B.fillStyle = '#c8a088'; B.beginPath(); B.arc(x, y - 30, 4.6, 0, PI * 2); B.fill(); B.fillStyle = ['#a81c1c', '#1c3aa8', '#e8e8e8', '#2a2a2a'][i % 4]; B.fillRect(x - 5, y - 35, 10, 3); B.fillRect(x, y - 34, 7, 2); }

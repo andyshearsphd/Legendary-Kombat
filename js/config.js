@@ -29,6 +29,7 @@ window.GAME = {
   lore: LORE,                                            // js/lore.js, for the CHARACTERS guide
   autoAim: true,                                         // engine 1.21: strikes and straight shots aim at the foe's height
   projScale: 1.25,                                       // engine 1.21: thrown things drawn a quarter bigger than scale
+  cloudScale: 1.7,                                       // engine 1.24: mist and smoke stuns reach much farther
   bios: true,                                            // engine 1.18: CHARACTERS guide on the ABOUT page
   oneEye: true,                                          // engine 1.16: side-profile faces show one eye
   // the title screen: a night forest on a trail camera, glowing eyes in the trees, Bigfoot and Mothman on either side
@@ -93,7 +94,7 @@ window.GAME = {
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },
 
   // ---------- the announcer: a late-night paranormal call-in show, crackling over the radio ----------
-  calls: { finish: 'FINISH IT!', flawless: 'CONFIRMED SIGHTING', next: 'NEXT SIGHTING', mirror: 'DOPPELGANGER', endurance: 'PACK HUNT' },
+  calls: { finish: 'FINISH IT!', flawless: 'FLAWLESS VICTORY', next: 'NEXT SIGHTING', mirror: 'DOPPELGANGER', endurance: 'PACK HUNT' },
   voiceClips: 'voice/',
   voice: { pitch: 0.7, rate: 0.95, prefer: /Daniel|Fred|Alex|Google US English|Male/i, radio: true },
 
@@ -145,11 +146,18 @@ window.GAME = {
   // ---------- projectiles ----------
   projectiles: {
     // Bigfoot: the 1958 road crew's gear kept getting moved around. Here it comes back: a fuel drum, lobbed.
-    equipment: { speed: 250, vy: -360, grav: 820, bounce: 0.15, dmg: 11, w: 12, h: 14, fx: 'knock', launch: [220, -300], life: 2, cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'EQUIPMENT TOSS!',
-      draw(g, p, s, t) { g.rotate(t * 7 * s); g.fillStyle = '#3a5a30'; g.fillRect(-9, -12, 18, 24); g.fillStyle = '#2a4022'; for (const y of [-6, 6]) g.fillRect(-9, y - 1, 18, 2); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-6, -12, 2.4, 24); g.fillStyle = '#c8b040'; g.fillRect(-9, -2, 18, 3); g.fillStyle = '#1a1a1a'; g.beginPath(); g.ellipse(0, -12, 9, 2, 0, 0, Math.PI * 2); g.fill(); } },
+    // Bigfoot: the 1958 road crew's 55-gallon fuel drum, big and plain to read: ribbed steel, stenciled FUEL, a rusty rim
+    equipment: { speed: 250, vy: -360, grav: 820, bounce: 0.15, dmg: 11, w: 20, h: 24, fx: 'knock', launch: [220, -300], life: 2, cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'EQUIPMENT TOSS!', burstGibs: ['chunk'],
+      draw(g, p, s, t) { g.rotate(t * 6 * s); const W = 15, H = 21;
+        g.fillStyle = '#2e5a2a'; g.fillRect(-W, -H, W * 2, H * 2); g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(-W + 3, -H, 4, H * 2); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(W - 5, -H, 5, H * 2);
+        g.fillStyle = '#1e3a1c'; for (const y of [-H * 0.4, H * 0.4]) g.fillRect(-W, y - 1.5, W * 2, 3);
+        g.fillStyle = '#8a4a1a'; g.fillRect(-W, -H, W * 2, 2.5); g.fillRect(-W, H - 2.5, W * 2, 2.5);
+        g.fillStyle = '#e8d8a0'; g.font = 'bold 9px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('FUEL', 0, 4);
+        g.fillStyle = '#1a1a1a'; g.beginPath(); g.ellipse(0, -H, W, 3, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#5a5a5a'; g.fillRect(-W * 0.5, -H - 1.5, 4, 2); } },
     // Bigfoot: Ape Canyon, 1924. Rocks rain down on the cabin all night.
-    apecanyon: { sky: { count: 3, spread: 40, delay: 0.4, gap: 0.18, speed: 600 }, dmg: 5, w: 12, h: 12, fx: 'stun', cool: 1.9, sfx: 'whoosh', hitSfx: 'thud', word: 'APE CANYON!',
-      draw(g, p, s, t) { g.rotate(t * 5); g.fillStyle = '#6a6460'; g.beginPath(); g.moveTo(-10, -2); g.lineTo(-5, -9); g.lineTo(5, -10); g.lineTo(10, -2); g.lineTo(7, 8); g.lineTo(-6, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-5, -8, 8, 3); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-4, 4, 10, 3); } },
+    // he points up and calls the rocks down (point), 20% bigger boulders that burst into chunks where they hit
+    apecanyon: { point: true, sky: { count: 3, spread: 40, delay: 0.45, gap: 0.18, speed: 600 }, dmg: 5, w: 14.5, h: 14.5, fx: 'stun', cool: 1.9, sfx: 'whoosh', hitSfx: 'thud', word: 'APE CANYON!', burstGibs: ['chunk'], warn: true,
+      draw(g, p, s, t) { g.rotate(t * 5); g.scale(1.2, 1.2); g.fillStyle = '#6a6460'; g.beginPath(); g.moveTo(-10, -2); g.lineTo(-5, -9); g.lineTo(5, -10); g.lineTo(10, -2); g.lineTo(7, 8); g.lineTo(-6, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-5, -8, 8, 3); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-4, 4, 10, 3); } },
     // Mothman: the red eyes, a glare beam that leaves you reeling
     redeyes: { from: 'head', speed: 430, y: 112, dmg: 7, w: 16, h: 8, fx: 'daze', cool: 1.6, sfx: 'pew', hitSfx: 'punch', word: 'RED EYES!',
       draw(g, p, s, t) { for (const dy of [-3, 3]) { const gr = g.createLinearGradient(-s * 40, 0, s * 8, 0); gr.addColorStop(0, 'rgba(255,30,20,0)'); gr.addColorStop(1, 'rgba(255,40,20,0.9)'); g.fillStyle = gr; g.fillRect(Math.min(-s * 40, s * 8), dy - 1.6, 48, 3.2); g.fillStyle = '#ffd0c0'; g.beginPath(); g.arc(s * 6, dy, 2.2, 0, Math.PI * 2); g.fill(); } } },
@@ -157,10 +165,16 @@ window.GAME = {
     bone: { speed: 340, y: 80, boomerang: true, turn: 0.55, dmg: 7, w: 12, h: 6, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'thud', word: 'FETCH!',
       draw(g, p, s, t) { g.rotate(t * 16); RIG.line(g, -8, 0, 8, 0, '#ece4cc', 3); for (const x of [-9, 9]) for (const y of [-2, 2]) RIG.ball(g, x, y, 2.2, '#ece4cc'); } },
     // Annie Oakley: Riddled Card. Six shots before the card hits the ground.
-    riddle: { speed: 620, y: 92, burst: { n: 6, gap: 0.06, jitter: 20 }, dmg: 1.8, w: 5, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch', word: 'RIDDLED!', life: 0.8,
+    riddle: { hitscan: true, speed: 900, y: 92, burst: { n: 6, gap: 0.06, jitter: 20 }, dmg: 1.8, w: 5, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch', word: 'RIDDLED!', life: 0.8,
       draw(g, p, s, t) { RIG.line(g, -s * 8, 0, 0, 0, 'rgba(255,230,160,0.5)', 1); RIG.ball(g, 0, 0, 1.6, '#e8d8a0'); } },
-    // Annie Oakley: Clay Pigeons. Flung up, shot to pieces, the shards come down on you.
-    pigeons: { sky: { count: 4, spread: 30, delay: 0.45, gap: 0.1, speed: 520 }, dmg: 3, w: 9, h: 6, fx: 'stun', cool: 1.7, sfx: 'shot', sfx2: 'shatter', hitSfx: 'shatter', word: 'PULL!',
+    // Annie Oakley: Clay Pigeons. She flings the clays up over the foe's head (preDraw), shoots them, and the shards come
+    // down right on the foe, following them (track) so they can't step out from under; sure shots, so only a block helps.
+    pigeons: { sky: { count: 4, spread: 26, delay: 0.5, gap: 0.08, speed: 560 }, track: true, hitscan: true, warn: false, dmg: 3, w: 9, h: 6, fx: 'stun', cool: 1.7, sfx: 'whoosh', sfx2: 'shot', hitSfx: 'shatter', word: 'PULL!', burstGibs: ['chunk'],
+      preDraw(g, p, u) {
+        const a = p.o, x0 = a.x + a.face * 10, y0 = 186 - 90 * a.d.k, x1 = p.x, y1 = 26, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 50;
+        if (u > 0.92) { g.fillStyle = 'rgba(255,240,160,0.9)'; g.beginPath(); g.arc(x1, y1, 9 * (u - 0.92) * 12, 0, Math.PI * 2); g.fill(); return; }
+        g.save(); g.translate(x, y); g.rotate(u * 18); g.fillStyle = '#d86a2a'; g.beginPath(); g.ellipse(0, 0, 7, 2.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1a1a1a'; g.fillRect(-3, -0.6, 6, 1.2); g.restore();
+      },
       draw(g, p, s, t) { g.rotate(t * 12); g.fillStyle = '#d86a2a'; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-2, -4); g.lineTo(5, -2); g.lineTo(3, 3); g.closePath(); g.fill(); g.fillStyle = '#1a1a1a'; g.fillRect(-2, -1, 4, 1.2); } },
     // Calamity Jane: three fast shots from the hip
     sixgun: { speed: 640, y: 70, burst: { n: 3, gap: 0.1, jitter: 0 }, dmg: 3.4, w: 5, h: 3, fx: 'stun', cool: 1.5, sfx: 'shot', hitSfx: 'punch', word: 'BANG BANG BANG!', life: 0.8,
@@ -201,8 +215,10 @@ window.GAME = {
     trapperrifle: { speed: 680, y: 92, dmg: 8, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: "TRAPPER'S RIFLE!", life: 1.2,
       draw(g, p, s, t) { RIG.line(g, -s * 14, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
     // Casey Jones: the whippoorwill whistle, so shrill it stuns
-    whistle: { speed: 340, y: 100, dmg: 6, w: 20, h: 26, fx: 'stun', cool: 1.6, sfx: 'horn', hitSfx: 'punch', word: 'WHIPPOORWILL!',
-      draw(g, p, s, t) { for (let i = 0; i < 3; i++) { g.strokeStyle = `rgba(230,240,255,${0.8 - i * 0.22})`; g.lineWidth = 2; g.beginPath(); g.arc(-s * i * 7, 0, 7 + i * 5, s > 0 ? -0.9 : Math.PI - 0.9, s > 0 ? 0.9 : Math.PI + 0.9); g.stroke(); } } },
+    whistle: { wave: true, speed: 330, y: 100, dmg: 6, w: 22, h: 28, fx: 'stun', cool: 1.6, sfx: 'whippoorwill', hitSfx: 'punch', word: 'WHIPPOORWILL!' },
+    // the shared sound-wave stuns (engine 1.24 wave): Dogman's Howl and the Jersey Devil's Leeds Screech
+    howlwave: { wave: true, speed: 300, y: 96, dmg: 6, w: 22, h: 28, fx: 'stun', push: 200, cool: 1.6, sfx: 'howlShort', hitSfx: 'punch', word: 'AROOO!' },
+    screech: { wave: '255,200,200', speed: 320, y: 100, dmg: 6, w: 22, h: 28, fx: 'stun', push: 200, cool: 1.6, sfx: 'scream', hitSfx: 'punch', word: 'SKREEE!' },
     // Casey Jones: a shovelful of burning coal from the firebox
     coal: { speed: 300, vy: -220, grav: 640, spread: [-340, -220, -100], fire: true, dmg: 3.6, w: 7, h: 7, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'fire', word: 'HOT COAL!', life: 1.4,
       draw(g, p, s, t) { RIG.ball(g, 0, 0, 3.4, '#1a1010'); g.fillStyle = Math.sin(t * 30) > 0 ? '#ff7020' : '#ffb040'; g.fillRect(-1.4, -1.4, 2.8, 2.8); } },
@@ -320,10 +336,9 @@ window.GAME = {
       cardiff: { fp: t => ({ aR: [0.1, 0], aL: [0.1, 0], head: 0 }), fx(f, t) { if (once(f, 'c', t, 1)) bubble(f, 'GENUINE PETRIFIED MAN', 'white'); } },
       // shoulders his axe
       bunyan: { fp: t => ({ aR: [2.7, 1.2], aL: [0.4, 0.3], head: -0.05 }), fx(f, t) { if (once(f, 'b', t, 0.9)) { SFX.thud(); bubble(f, 'TIMBER.', 'white'); } } },
-      // rears up and snaps at a passing Turtle Days banner
+      // rears up and snaps
       busco: { fp: t => ({ aR: [1.0, 0.8], aL: [1.0, 0.8], head: -0.2, jaw: Math.sin(t * 6) > 0.3 ? 1 : 0 }),
-        fx(f, t) { if (once(f, 's', t, 0.8)) { SFX.chomp(); bubble(f, 'SNAP!', 'white'); } },
-        draw(g, f, t) { const x = f.x - 120 + t * 60; g.fillStyle = '#c8a030'; g.fillRect(x, f.y - 190, 80, 16); g.fillStyle = '#3a1a08'; g.font = '9px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('TURTLE DAYS', x + 40, f.y - 179); } },
+        fx(f, t) { if (once(f, 's', t, 0.8)) { SFX.chomp(); bubble(f, 'SNAP!', 'white'); } } },
       // rises into the famous long-neck pose; a camera flash goes off
       champ: { fp: t => ({ aR: [0.6, 0.6], aL: [0.6, 0.6], head: -0.1 }),
         fx(f, t) { if (once(f, 'f', t, 1.0)) { SFX.ding(); game.flash = 0.2; bubble(f, '*CLICK*', 'white'); } } },

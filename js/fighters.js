@@ -35,8 +35,8 @@ const ROSTER = (() => {
       // the rifle comes out only to shoot (her shooting specials, or a fatality that sets st.gun), held level and aimed
       const rifle = g => { R.line(g, -16, 3, -2, 1, '#5a3418', 4.4); R.line(g, -2, 0, 34, 0, '#2a2a30', 2); R.line(g, -2, -0.6, 34, -0.6, 'rgba(255,255,255,0.3)', 0.5); };
       if (st.move === 'proj') aim(g, J, rifle);
-      // in Mirror Shot it lies back over her shoulder along the arm
-      else if (st.gun) held(g, J, 16, g => rifle(g));
+      // in Mirror Shot it rests on her shoulder with the barrel pointing straight back at the foe behind her
+      else if (st.gun) { const sh = J.sh; g.save(); g.translate(sh[0] + 2, sh[1] - 3); g.rotate(PI + 0.08); rifle(g); g.restore(); }
     },
     head(g, st) {
       humanHead(g, st, {
@@ -53,7 +53,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'RIDDLED CARD', proj: { kind: 'riddle' } },
     sp2: { kind: 'rise', name: 'JIG KICK', mod: { dmg: 11, word: 'JIG KICK!' } },
-    sp3: { kind: 'proj', name: 'CLAY PIGEONS', proj: { kind: 'pigeons' } },
+    sp3: { kind: 'proj', name: 'CLAY PIGEONS', proj: { kind: 'pigeons' }, motion: ['D', 'F'], btn: 'P', label: 'DOWN, FORWARD + PUNCH' },
     fatals: [{ id: 'annie_mirror', name: 'MIRROR SHOT' }],
   };
 
@@ -73,7 +73,7 @@ const ROSTER = (() => {
     sp1: { kind: 'proj', name: 'EQUIPMENT TOSS', proj: { kind: 'equipment' } },
     sp2: { kind: 'leap', name: 'FOOTPRINT STOMP', mod: { fx: 'trip', dmg: 13, word: 'STOMP!' } },
     sp3: { kind: 'proj', name: 'APE CANYON ROCKS', proj: { kind: 'apecanyon' } },
-    fatals: [{ id: 'bigfoot_hide', name: 'HIDE AND SEEK' }, { id: 'bigfoot_daze', name: 'BIGFOOT DAZE' }],
+    fatals: [{ id: 'bigfoot_hide', name: 'HIDE AND SEEK' }, { id: 'bigfoot_daze', name: 'BIGFOOT DAZE' }, { id: 'bigfoot_dozer', name: 'BULLDOZER' }],
   };
 
   // =====================================================================================
@@ -153,7 +153,7 @@ const ROSTER = (() => {
       eye(g, 9.5, -15, 1.7, st, { animal: 1, iris: '#e8c020', slit: 1, glow: !st.dead, socket: 'rgba(0,0,0,0.5)' });
       if (!st.dead) brow(g, 9.5, -17.6, 5, 0.45, 'rgba(0,0,0,1)', 1.6);
     },
-    sp1: { kind: 'proj', name: 'HOWL', proj: { kind: 'howl' } },
+    sp1: { kind: 'proj', name: 'HOWL', proj: { kind: 'howlwave' } },
     sp2: { kind: 'flurry', name: 'MAULING', mod: { word: 'MAULED!' } },
     sp3: { kind: 'proj', name: 'FETCH', proj: { kind: 'bone' } },
     fatals: [{ id: 'dogman_chew', name: 'CHEW TOY' }],
@@ -194,7 +194,7 @@ const ROSTER = (() => {
       eye(g, 7, -16, 1.6, st, { animal: 1, iris: '#d81818', glow: !st.dead, socket: 'rgba(0,0,0,0.5)' });
       if (!st.dead) brow(g, 7, -18.4, 5, 0.4, 'rgba(0,0,0,1)', 1.4);
     },
-    sp1: { kind: 'proj', name: 'LEEDS SCREECH', proj: { kind: 'howl' } },
+    sp1: { kind: 'proj', name: 'LEEDS SCREECH', proj: { kind: 'screech' } },
     sp2: { kind: 'leap', name: 'ROOFTOP HOOFPRINTS', mod: { dmg: 13, word: 'HOOFPRINTS!' } },
     sp3: { kind: 'slide', name: 'TAIL THRASH', mod: { dmg: 10, word: 'TAIL THRASH!' } },
     fatals: [{ id: 'jersey_13', name: 'THIRTEENTH CHILD' }, { id: 'jersey_chimney', name: 'UP THE CHIMNEY' }],
