@@ -23,11 +23,9 @@ window.GAME = {
   },
   ladderGoal: 'THE RED RIVER',
   gongVol: 0.7,
-  ladderKeep: true,
   endingLine: 'THE WOODS ARE QUIET NOW. FOR NOW.',
   mascot: 'bigfoot',
   lore: LORE,                                            // js/lore.js, for the CHARACTERS guide
-  autoAim: true,                                         // engine 1.21: strikes and straight shots aim at the foe's height
   projScale: 1.25,                                       // engine 1.21: thrown things drawn a quarter bigger than scale
   cloudScale: 1.7,                                       // engine 1.24: mist and smoke stuns reach much farther
   bios: true,                                            // engine 1.18: CHARACTERS guide on the ABOUT page
@@ -84,11 +82,6 @@ window.GAME = {
   },
   cpuSkipFatal: 0.08,
   cpuFumble: 0.08,
-  wordsAtFighter: true,
-  flawlessFull: true,
-  spacing: 1.0,
-  difficulty: true,
-  demo: 20,
   muteKey: 'legendary_muted',
   ladder: { mirror: true, endurance: 2, opponents: 15 },
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },
