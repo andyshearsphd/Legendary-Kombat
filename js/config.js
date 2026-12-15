@@ -279,8 +279,16 @@ window.GAME = {
     bluesnow: { speed: 220, y: 90, dmg: 6, w: 34, h: 60, fx: 'slow', cool: 2.0, sfx: 'whoosh', hitSfx: 'punch', word: 'BLUE SNOW!', life: 2,
       draw(g, p, s, t) { for (let i = 0; i < 26; i++) { const x = ((i * 37 + t * 80 * s) % 40) - 20, y = ((i * 53 + t * 60) % 60) - 30; g.fillStyle = i % 3 ? 'rgba(140,170,255,0.9)' : 'rgba(220,230,255,0.9)'; g.fillRect(x, y, 2, 2); } } },
     // Beast of Busco: the dam bursts and a surge of pumped lake water floods across
-    dambreak: { speed: 280, y: 10, low: true, dmg: 11, w: 40, h: 30, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'splat', word: 'DAM BREAK!',
-      draw(g, p, s, t) { for (let i = 0; i < 4; i++) { const h = 22 - i * 4 + Math.sin(t * 14 + i) * 3; g.fillStyle = i % 2 ? 'rgba(60,90,90,0.85)' : 'rgba(90,130,120,0.85)'; g.beginPath(); g.moveTo(-s * i * 10 - 16, 8); g.quadraticCurveTo(-s * i * 10, 8 - h * 1.4, -s * i * 10 + s * 14, 8); g.fill(); } g.fillStyle = 'rgba(220,235,230,0.7)'; for (let i = 0; i < 6; i++) g.fillRect(s * 6 - i * s * 6, -14 + Math.sin(t * 20 + i) * 3, 2, 2); } },
+    dambreak: { speed: 280, y: 10, low: true, dmg: 11, w: 44, h: 56, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'splat', word: 'DAM BREAK!',
+      // a tall wall of lake water rolling along the ground: layered swells, a curling white crest, spray off the top
+      draw(g, p, s, t) { g.save(); g.scale(s, 1); const B = 10, sw = Math.sin(t * 12) * 2;
+        for (let i = 3; i >= 0; i--) { const h = 62 - i * 12 + Math.sin(t * 14 + i) * 3, x = -i * 14;
+          g.fillStyle = ['rgba(40,80,90,0.92)', 'rgba(60,110,115,0.9)', 'rgba(80,135,130,0.9)', 'rgba(110,160,150,0.9)'][i];
+          g.beginPath(); g.moveTo(x - 34, B); g.bezierCurveTo(x - 24, B - h * 0.4, x - 10, B - h, x + 6, B - h + sw); g.bezierCurveTo(x + 18, B - h, x + 24, B - h * 0.7, x + 20, B - h * 0.45); g.quadraticCurveTo(x + 14, B - h * 0.6, x + 12, B - h * 0.4); g.quadraticCurveTo(x + 20, B - h * 0.1, x + 26, B); g.closePath(); g.fill(); }
+        g.fillStyle = 'rgba(235,245,245,0.95)'; g.beginPath(); g.moveTo(-6, B - 58 + sw); g.bezierCurveTo(2, B - 66 + sw, 18, B - 66 + sw, 22, B - 54); g.quadraticCurveTo(20, B - 50, 16, B - 52); g.quadraticCurveTo(8, B - 60 + sw, -4, B - 54 + sw); g.fill();
+        g.fillStyle = 'rgba(225,240,240,0.8)'; for (let i = 0; i < 10; i++) g.fillRect(14 + Math.sin(t * 20 + i) * 10, B - 70 + i * 3 + Math.cos(t * 17 + i) * 4, 2, 2);
+        for (let i = 0; i < 6; i++) g.fillRect(-60 + i * 14, B - 2 + Math.sin(t * 15 + i) * 1.5, 8, 2);
+        g.restore(); } },
     // Flatwoods Monster: calls down a fiery meteor like the light the boys saw in 1952
     meteor: { point: true, sky: { count: 1, spread: 0, delay: 0.5, gap: 0, speed: 600 }, fire: true, dmg: 13, w: 18, h: 18, fx: 'knock', cool: 2.0, sfx: 'whoosh', hitSfx: 'boom', word: 'METEOR DROP!',
       draw(g, p, s, t) { const gr = g.createLinearGradient(0, -40, 0, 8); gr.addColorStop(0, 'rgba(255,200,80,0)'); gr.addColorStop(1, 'rgba(255,140,40,0.9)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-6, -40); g.lineTo(6, -40); g.lineTo(8, 0); g.lineTo(-8, 0); g.fill(); RIG.ball(g, 0, 2, 7, '#3a2a20'); g.fillStyle = '#ffb040'; g.beginPath(); g.arc(0, 2, 4, 0, Math.PI * 2); g.fill(); } },

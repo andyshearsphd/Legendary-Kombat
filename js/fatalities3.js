@@ -25,7 +25,10 @@ FATAL.add(K => {
       g.fillStyle = '#3a3a40'; g.fillRect(kx - 50, F - 74, 100, 6);
       if (inPot) { g.fillStyle = '#6a1010'; g.beginPath(); g.ellipse(kx, F - 71, 44, 4, 0, 0, PI * 2); g.fill(); for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(200,120,100,0.6)'; g.beginPath(); g.arc(kx - 30 + ((s.t * 30 + i * 20) % 60), F - 72, 2, 0, PI * 2); g.fill(); } }
       g.globalAlpha = 1;
-      if (ladle) { const h = J(A, 'handFx'); R.line(g, h[0], h[1], h[0] + A.face * 30, h[1] - 20, '#6a6a70', 2); R.skull(g, h[0] + A.face * 34, h[1] - 24, 6, 0, V.def.skull); }
+      // the ladle comes up out of the kettle with a big skull in its bowl, held just over the rim (gone once the fatality ends)
+      if (ladle && !s.done) { const h = J(A, 'handFx'), u = Math.min(1, (s.t - 4.4) / 0.6), bx = kx - A.face * 8, by = F - 72 - u * 30;
+        R.line(g, h[0], h[1], bx, by, '#6a6a70', 3); g.fillStyle = '#5a5a60'; g.beginPath(); g.ellipse(bx, by + 4, 16, 6, 0, 0, PI); g.fill();
+        R.skull(g, bx, by - 4, 13, 0, V.def.skull); g.fillStyle = 'rgba(110,14,14,0.8)'; for (let i = 0; i < 3; i++) g.fillRect(bx - 8 + i * 7, by + 4, 2, 4 + i * 2); }
     } });
     s.at(0.4, () => { pot = 0.01; api.sfx('fire'); });
     s.at(1.8, () => { inPot = true; V.hidden = true; api.sfx('splat'); FX.blood(kx, F - 74, 50, 0, 1.2); api.sfx('scream'); });
@@ -37,7 +40,8 @@ FATAL.add(K => {
       if (t < 1.0) { walkTo(A, kx - A.face * 70 * A.d.k, dt, api, 100); V.scriptPose = PS.dizzy(V.t); A.scriptPose = PS.walk(t * 8); return; }
       // an easy lift and drop into the kettle: no tumbling, just a limp body sliding in feet first
       if (t < 1.8) { const u = (t - 1.0) / 0.8, e = u * u * (3 - 2 * u); V.y = F - Math.sin(e * PI) * 70; V.x = kx; V.scriptPose = PS.dizzy(V.t); V.ro.noShadow = true; A.scriptPose = rear(t, { aF: [2.6, 0.2], aB: [2.4, 0.3] }); return; }
-      A.scriptPose = rear(t, { aF: [1.8 + Math.sin(t * 5) * 0.5, 0.6], aB: [1.4, 0.7] });
+      // stirring, then reaching over the kettle to hold the ladle up
+      A.scriptPose = t < 4.4 ? rear(t, { aF: [1.8 + Math.sin(t * 5) * 0.5, 0.6], aB: [1.4, 0.7] }) : rear(t, { aF: [1.75, 0.3], aB: [1.4, 0.7] });
     };
   };
 
