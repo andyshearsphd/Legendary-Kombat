@@ -261,6 +261,7 @@ const ROSTER = (() => {
     // Steel Driver hammers from every side (overhead, level, low, uppercut); Rock Burst swings low into the ground;
     // Ten-Pound Hammer throws the hammer, so the hand is empty until it comes back
     poseMod(p, f, state) {
+      if (!f.st2) return p;   // menus and portraits draw him with no fight state: nothing to change there
       const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
       if (state !== 'script') f.st2.clubA = null;
       if (n === 'TEN-POUND HAMMER' && f.mt > 0.2) f.st2.thrownT = f.t;
