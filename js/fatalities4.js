@@ -966,6 +966,62 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- LIZARD MAN: Roadkill (redone) ----------
+  // A real throw: he grabs the foe, swings them up over his head and heaves them out into the road. Headlights. A full-size
+  // late-1980s sedan comes through at speed, hits the foe and never stops.
+  function sedan(g, x, y, dir, t, L) {
+    // L: length in pixels; drawn facing dir (+1 right)
+    const k = L / 360, wh = t * 30;
+    g.save(); g.translate(x, y); g.scale(dir * k, k);
+    // headlight beams ahead of the car
+    const bg = g.createLinearGradient(170, -40, 520, -20); bg.addColorStop(0, 'rgba(255,250,220,0.45)'); bg.addColorStop(1, 'rgba(255,250,220,0)');
+    g.fillStyle = bg; g.beginPath(); g.moveTo(176, -46); g.lineTo(560, -110); g.lineTo(560, 30); g.lineTo(176, -30); g.fill();
+    // the body: long boxy three-box sedan, maroon, with a chrome strip
+    g.fillStyle = '#5a1a22'; g.beginPath(); g.moveTo(-178, -30); g.lineTo(-176, -64); g.lineTo(-96, -66); g.lineTo(-64, -104); g.lineTo(52, -104); g.lineTo(92, -68); g.lineTo(174, -62); g.lineTo(180, -30); g.lineTo(176, -18); g.lineTo(-176, -18); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(-170, -64, 340, 4);
+    // windows: windshield, side glass, the B pillar
+    g.fillStyle = '#1a2230'; g.beginPath(); g.moveTo(-88, -68); g.lineTo(-60, -98); g.lineTo(-8, -98); g.lineTo(-8, -68); g.fill(); g.beginPath(); g.moveTo(0, -68); g.lineTo(0, -98); g.lineTo(48, -98); g.lineTo(80, -68); g.fill();
+    g.fillStyle = 'rgba(160,190,220,0.25)'; g.beginPath(); g.moveTo(-56, -94); g.lineTo(-40, -94); g.lineTo(-62, -72); g.lineTo(-76, -72); g.fill();
+    // door seams, handles, the chrome side molding
+    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-8, -66); g.lineTo(-10, -22); g.moveTo(84, -66); g.lineTo(86, -22); g.moveTo(-92, -66); g.lineTo(-94, -22); g.stroke();
+    g.fillStyle = '#c8ccd4'; g.fillRect(-170, -42, 344, 3); g.fillRect(6, -56, 10, 2.4); g.fillRect(-80, -56, 10, 2.4);
+    // bumpers, grille, square headlights, taillights
+    g.fillStyle = '#c8ccd4'; g.fillRect(170, -36, 14, 16); g.fillRect(-184, -36, 12, 16);
+    g.fillStyle = '#2a2a30'; g.fillRect(172, -60, 8, 22); for (let i = 0; i < 4; i++) { g.fillStyle = '#8a8e96'; g.fillRect(173, -58 + i * 5, 6, 2); }
+    g.fillStyle = '#fffbe0'; g.fillRect(170, -60, 10, 8); g.fillStyle = 'rgba(255,250,210,0.6)'; g.beginPath(); g.arc(178, -56, 12, 0, PI * 2); g.fill();
+    g.fillStyle = '#d0201a'; g.fillRect(-180, -60, 6, 14);
+    // wheels with turning hubcaps, wheel wells
+    for (const wx of [-112, 116]) { g.fillStyle = '#0a0a0c'; g.beginPath(); g.arc(wx, -18, 26, PI, 0); g.fill(); g.beginPath(); g.arc(wx, -14, 22, 0, PI * 2); g.fill();
+      g.fillStyle = '#9a9ea6'; g.beginPath(); g.arc(wx, -14, 11, 0, PI * 2); g.fill(); g.strokeStyle = '#5a5e66'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { const a = wh + i * 1.256; g.beginPath(); g.moveTo(wx, -14); g.lineTo(wx + Math.cos(a) * 10, -14 + Math.sin(a) * 10); g.stroke(); } }
+    g.restore();
+  }
+  S.lizard_roadkill = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, dir = A.face; let cx = null, roadX = null, hit = false;
+    prop({ layer: 'front', draw(g) { if (cx != null) sedan(g, cx, F + 4, dir, s.t, 360); } });
+    s.at(1.0, () => api.sfx('punch'));
+    s.at(1.9, () => { api.sfx('whoosh'); });
+    s.at(2.5, () => { api.sfx('thud'); FX.dust(V.x, F, 12); });
+    s.at(2.6, () => { cx = A.x - dir * 700; api.sfx('horn'); api.sfx('diesel', 1.4); });
+    s.at(4.8, () => say(api, A, 'NEVER STOPPED.', 'white'));
+    s.at(6.4, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (walkNear(s, A, V, api, 30, 0.9, 140)) { V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 1.4) {
+        // grab and lift the foe up over his head
+        const u = Math.min(1, (t - 0.9) / 0.5); A.scriptPose = P({ hy: 6, lean: 0.1, head: -0.1, jaw: 0.5, aF: [1.6 + u * 1.3, 0.4], aB: [1.5 + u * 1.3, 0.5], fF: [14, 0], fB: [-14, 0] });
+        const h = J(A, 'handF'); V.x = lerp(V.x, A.x + dir * 6, u * 0.4); V.y = lerp(F, h[1] + 40, u); V.scriptPose = P({ rot: -dir * PI / 2 * u, hy: 0, aF: [0.5, 0.4], aB: [0.6, 0.4], lF: [0.2, 0], lB: [-0.1, 0], head: 0 }); V.ro.noShadow = true; return;
+      }
+      if (t < 1.9) { A.scriptPose = P({ hy: 4, lean: -0.35, head: -0.3, jaw: 1, aF: [3.4, 0.3], aB: [3.3, 0.4], fF: [16, 0], fB: [-18, 0] }); V.x = A.x - dir * 4; V.y = F - 150 + Math.sin(t * 20) * 3; return; }   // wind up behind his head
+      if (t < 2.5) { const u = (t - 1.9) / 0.6; A.scriptPose = P({ hy: 10, lean: 0.6, head: 0.2, jaw: 1, aF: [1.2, 0.2], aB: [1.1, 0.3], fF: [22, 0], fB: [-16, 0] });   // the heave
+        roadX = roadX == null ? A.x + dir * 230 : roadX; V.x = lerp(A.x, roadX, u); V.y = F - 150 * (1 - u) - Math.sin(u * PI) * 60; V.scriptPose = PS.air(t * 9); return; }
+      if (!hit) { V.x = roadX; V.y = F; V.scriptPose = PS.down(V); }
+      A.scriptPose = PS.stance(A.t);
+      if (cx != null) { cx += dir * 900 * dt;
+        if (!hit && Math.abs(cx + dir * 170 - V.x) < 30) { hit = true; api.sfx('crunch'); api.sfx('big'); api.shake(16); api.flash(); burst(V, api, 1.8, 40); V.hidden = true; FX.blood(V.x, F - 20, 120, dir, 2); for (let i = 0; i < 8; i++) FX.gib('chunk', V.x, F - 20, dir * rnd(300, 700), rnd(-500, -150), { draw: g => { g.fillStyle = '#c8ccd4'; g.fillRect(-4, -1, 8, 2); }, trail: false }); }
+        if (!hit && cx < A.x + 260 && cx > A.x - 260) {} }
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 
