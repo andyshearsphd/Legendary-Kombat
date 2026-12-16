@@ -142,10 +142,22 @@ const MORESTAGES = (() => {
     LKV.sky(B, 'loveland');   // the vivid night sky (js/stages3.js)
     setSeed(141); treeline(B, 120, 50, '#0a100c', 30, 60);
     water(B, 150, 40, '#0c161e', '#060a10');
-    // the old bridge's trusses across the back
-    B.strokeStyle = '#2a2e34'; B.lineWidth = 2.4; for (let x = -20; x < BW; x += 60) { B.beginPath(); B.moveTo(x, 150); B.lineTo(x + 30, 110); B.lineTo(x + 60, 150); B.stroke(); } B.fillStyle = '#2a2e34'; B.fillRect(0, 108, BW, 4); B.fillRect(0, 148, BW, 4);
-    // headlights coming across, the guardrail
+    // one bridge: we're standing on its deck, and its own steel truss rises right behind the fighters (the river and the
+    // far bank show through the openings), with the guardrail running along the bottom chord
     glow(B, 220, 160, 50, 'rgba(255,250,220,0.4)', 1); glow(B, 260, 160, 50, 'rgba(255,250,220,0.4)', 1);
+    const TB = 182, TT = 92, BAY = 80, ST = '#3a4048', STL = '#5a626c';
+    for (let x = -40; x < BW + 80; x += BAY) {
+      B.strokeStyle = ST; B.lineWidth = 5; B.beginPath(); B.moveTo(x, TB); B.lineTo(x, TT); B.stroke();                       // vertical
+      B.lineWidth = 3.4; B.beginPath(); B.moveTo(x, TT); B.lineTo(x + BAY, TB); B.stroke();                                  // diagonal
+      B.strokeStyle = 'rgba(255,255,255,0.12)'; B.lineWidth = 1; B.beginPath(); B.moveTo(x - 2, TB); B.lineTo(x - 2, TT); B.stroke();
+      for (let y = TT + 8; y < TB; y += 14) { B.fillStyle = STL; B.fillRect(x - 1.2, y, 2.4, 2.4); }                        // rivets
+      B.fillStyle = ST; B.fillRect(x - 7, TT - 2, 14, 10); B.fillRect(x - 7, TB - 8, 14, 10);                                  // gusset plates
+    }
+    B.fillStyle = ST; B.fillRect(0, TT - 4, BW, 8); B.fillRect(0, TB - 6, BW, 8); B.fillStyle = 'rgba(255,255,255,0.14)'; B.fillRect(0, TT - 4, BW, 1.4);
+    // the overhead bracing between the two trusses
+    for (let x = 0; x < BW; x += BAY) { B.strokeStyle = 'rgba(40,46,54,0.8)'; B.lineWidth = 2; B.beginPath(); B.moveTo(x, TT - 4); B.lineTo(x + BAY / 2, TT - 16); B.lineTo(x + BAY, TT - 4); B.stroke(); }
+    B.fillStyle = 'rgba(40,46,54,0.85)'; B.fillRect(0, TT - 18, BW, 3);
+    // the guardrail on the deck, along the foot of the truss
     for (let x = 0; x < BW; x += 40) { B.fillStyle = '#5a5e64'; B.fillRect(x, 170, 3, 16); } B.fillStyle = '#7a7e84'; B.fillRect(0, 172, BW, 5); B.fillStyle = 'rgba(255,255,255,0.18)'; B.fillRect(0, 172, BW, 1);
     sign(B, 1010, 120, 70, 18, 'LOVELAND', '#2a5a2a', '#e8e8e0', 8);
     vignette(B, BW);

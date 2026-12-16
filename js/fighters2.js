@@ -21,10 +21,11 @@ const MORE = (() => {
   }
   function batWingF(film, col) { return (g, d, A) => { const k = d.k; g.fillStyle = film; g.beginPath(); g.moveTo(A.s0[0], A.s0[1]); g.lineTo(A.wr[0] + A.sd * 26 * k, A.wr[1] - 30 * k); g.lineTo(A.wr[0] + A.sd * 30 * k, A.wr[1]); g.lineTo(A.wr[0] + A.sd * 20 * k, A.wr[1] + 18 * k); g.closePath(); g.fill(); R.line(g, A.s0[0], A.s0[1], A.wr[0], A.wr[1], col, 3 * k); }; }
   // a thin tail of tapering segments
-  function thinTail(c, n, len, w0, curl, tipC) {
+  // lash: the name of a swing special that whips the tail up over the back and down in front (LK.lash)
+  function thinTail(c, n, len, w0, curl, tipC, lash) {
     return (g, d, J, st) => {
-      const wv = Math.sin((st.t || 0) * 3) * 0.12; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
-      for (let i = 0; i < n; i++) { const a = PI * 0.6 + i * curl + wv * i, q = R.add(p, R.dir(a, len * d.k)); R.seg(g, p, q, w0 * d.k * (1 - i / (n + 2)), w0 * d.k * (1 - (i + 1) / (n + 2)), i === n - 1 && tipC ? tipC : c, 'skin', {}); p = q; }
+      const u = lash ? LK.lash(st, lash) : null, wv = u == null ? Math.sin((st.t || 0) * 3) * 0.12 : 0; let p = [J.hip[0] - d.back * 0.8, J.hip[1] - 2];
+      for (let i = 0; i < n; i++) { const a = u == null ? PI * 0.6 + i * curl + wv * i : PI * 0.6 + LK.lashAngle(u, i), q = R.add(p, R.dir(a, len * (u == null ? 1 : 1.35) * d.k)); R.seg(g, p, q, w0 * d.k * (1 - i / (n + 2)), w0 * d.k * (1 - (i + 1) / (n + 2)), i === n - 1 && tipC ? tipC : c, 'skin', {}); p = q; }
     };
   }
 
@@ -177,7 +178,18 @@ const MORE = (() => {
       R.srand(77); for (let i = 0; i < 60; i++) { const x = -d.back + R.rr() * (d.back + d.chest), y = -L * R.rr(); g.strokeStyle = 'rgba(10,30,10,0.4)'; g.lineWidth = 0.6; g.beginPath(); g.arc(x, y, 1.8, 0, PI); g.stroke(); }
       g.fillStyle = 'rgba(200,210,150,0.35)'; g.beginPath(); g.ellipse(d.chest * 0.5, -L * 0.5, d.chest * 0.42, L * 0.42, 0, 0, PI * 2); g.fill();
     },
-    tail: thinTail(LZ, 8, 6, 5, 0.06),
+    tail: thinTail(LZ, 8, 6, 5, 0.06, null, 'TAIL WHIP'),
+    // the tire iron: an L-shaped lug wrench, swung in a three-hit combo
+    frontHand(g, d, J, st) {
+      if (st.mname !== 'TIRE IRON') return;
+      held(g, J, 4, g => { R.line(g, -4, 0, 30, 0, '#5a5a62', 3); R.line(g, 30, 0, 30, -9, '#5a5a62', 3); g.fillStyle = '#3a3a40'; g.fillRect(27.5, -12, 5, 4); R.line(g, -4, -1, 28, -1, 'rgba(255,255,255,0.35)', 0.8); });
+    },
+    poseMod(p, f, state) {
+      if (state !== 'attack' || !f.move || f.move.name !== 'TIRE IRON' || f.mt < 0.06) return p;
+      const k = Math.floor(f.mt / 0.09) % 3;
+      if (f.st2) f.st2.clubA = null;
+      return RIG.P([{ hy: 6, lean: 0.3, head: 0.2, jaw: 0.5, aF: [2.9, 0.2], aB: [1.3, 0.8], fF: [18, 0], fB: [-14, 0] }, { hy: 8, lean: 0.4, head: 0.25, jaw: 0.5, aF: [1.6, 0.05], aB: [1.0, 0.9], fF: [20, 0], fB: [-14, 0] }, { hy: 14, lean: 0.55, head: 0.3, jaw: 0.7, aF: [0.9, 0.1], aB: [1.2, 0.8], fF: [20, 0], fB: [-14, 0] }][k]);
+    },
     head(g, st) {
       const jaw = st.jaw || 0;
       g.beginPath(); g.moveTo(-6, -2); g.bezierCurveTo(-9, -14, -3, -24, 5, -22); g.quadraticCurveTo(12, -20, 17, -14); g.quadraticCurveTo(21, -10, 20, -7); g.quadraticCurveTo(12, -4, 4, -1); g.quadraticCurveTo(-2, 1, -6, -2); g.closePath();
@@ -191,10 +203,10 @@ const MORE = (() => {
       eye(g, 8, -14, 1.8, st, { animal: 1, iris: '#e01810', slit: 1, glow: !st.dead, socket: 'rgba(0,0,0,0.5)' });
       if (!st.dead) brow(g, 8, -16.6, 5, 0.4, 'rgba(10,30,10,1)', 1.6);
     },
-    sp1: { kind: 'cgrab', name: 'CHEWED FENDER', mod: { hold: 'shake', dmg: 11, word: 'CHEWED!' } },
-    sp2: { kind: 'slide', name: 'TAIL WHIP', mod: { dmg: 10, word: 'TAIL WHIP!' } },
-    sp3: { kind: 'cgrab', name: 'DOOR HANDLE GRAB', mod: { hold: 'pull', range: 160, dmg: 8, word: 'GOTCHA!' } },
-    fatals: [{ id: 'lizard_roadkill', name: 'ROADKILL' }, { id: 'lizard_hood', name: 'HOOD ORNAMENT' }, { id: 'lizard_reward', name: 'MILLION DOLLAR REWARD' }],
+    sp1: { kind: 'flurry', name: 'TIRE IRON', mod: { dmg: 11, word: 'TIRE IRON!', box: [0, 64, 30, 120], onHit: (f, o, x, y) => { FX.spark(x, y, '#ffe080', 12); SFX.clang(); } } },
+    sp2: { kind: 'swing', name: 'TAIL WHIP', mod: { style: 'whip', t: [0.28, 0.1, 0.3], dmg: 10, fx: 'knock', box: [10, 105, 0, 90], word: 'TAIL WHIP!', sfx: 'whoosh' } },
+    sp3: { kind: 'cgrab', name: 'TONGUE GRAB', mod: { hold: 'pull', range: 160, dmg: 8, word: 'GOTCHA!', tether: { from: 'head', style: 'tongue', color: '#b84858', width: 4.5 } } },
+    fatals: [{ id: 'lizard_roadkill', name: 'ROADKILL' }, { id: 'lizard_reward', name: 'MILLION DOLLAR REWARD' }],
   };
 
   // =====================================================================================
@@ -292,14 +304,15 @@ const MORE = (() => {
       g.save(); g.translate(0, 0); g.beginPath(); g.ellipse(4, 1 + jaw * 2, 9, 3 + jaw * 3, 0, 0, PI); g.fillStyle = FRL; g.fill(); g.restore();
       R.line(g, -2, -3, 18, -5, '#1a2a12', 1);
       if (jaw > 0.1) { g.fillStyle = '#5a1018'; g.beginPath(); g.moveTo(-1, -3); g.lineTo(18, -5); g.lineTo(14, -5 + jaw * 6); g.lineTo(0, -2 + jaw * 3); g.closePath(); g.fill(); }
-      // the bulging eye on top of the head
+      // the bulging eyes on top of the head: the far one peeks up behind the near one, frog style, so both always show
+      g.beginPath(); g.arc(1.5, -18.5, 3.8, 0, PI * 2); fillLit(g, FRD, 1.5, -18.5, 4); eye(g, 2, -18.8, 2.2, st, { animal: 1, iris: '#a87818', slit: 1, socket: 'rgba(0,0,0,0.4)' });
       g.beginPath(); g.arc(6, -16, 4.6, 0, PI * 2); fillLit(g, FR, 6, -16, 5);
       eye(g, 6.6, -16.4, 2.8, st, { animal: 1, iris: '#c89020', slit: 1, socket: 'rgba(0,0,0,0.3)' });
       R.ball(g, 17, -9, 0.8, '#0a1408');
     },
     sp1: { kind: 'proj', name: 'SPARK WAND', proj: { kind: 'sparks' } },
     sp2: { kind: 'leap', name: 'FROG LEAP', mod: { home: true, dmg: 12, vy: -800, fx: 'trip', word: 'FROG LEAP!' } },
-    sp3: { kind: 'cgrab', name: 'TONGUE LASH', mod: { hold: 'pull', range: 170, dmg: 8, word: 'TONGUE LASH!' } },
+    sp3: { kind: 'cgrab', name: 'TONGUE LASH', mod: { hold: 'pull', range: 170, dmg: 8, word: 'TONGUE LASH!', tether: { from: 'head', style: 'tongue', color: '#d86a7a', width: 4 } } },
     fatals: [{ id: 'frog_fireworks', name: 'FIREWORKS' }],
   };
 

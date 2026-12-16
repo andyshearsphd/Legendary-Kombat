@@ -199,7 +199,11 @@ window.GAME = {
       draw(g, p, s, t) { RIG.line(g, -s * 9, 0, 0, 0, 'rgba(255,250,200,0.5)', 1.2); RIG.ball(g, 0, 0, 1.8, '#b8a070'); } },
     // Loveland Frogman: a shower of sparks off the wand
     sparks: { speed: 380, y: 86, burst: { n: 4, gap: 0.07, jitter: 16 }, dmg: 2.6, w: 8, h: 8, fx: 'stun', cool: 1.5, sfx: 'pew', hitSfx: 'punch', word: 'SPARK WAND!', life: 0.9,
-      draw(g, p, s, t) { for (let i = 0; i < 5; i++) { const a = t * 30 + i * 1.3; g.fillStyle = i % 2 ? '#fff4a0' : '#a0d8ff'; g.fillRect(Math.cos(a) * 4 - s * i * 3, Math.sin(a) * 4, 1.6, 1.6); } } },
+      // a bolt of sparks: bright straight streaks trailing the shot, with short spiky rays flickering off the head
+      draw(g, p, s, t) { g.lineCap = 'round';
+        for (let i = 0; i < 4; i++) { const y = (i - 1.5) * 2.4 + Math.sin(t * 40 + i) * 1.2, L = 14 + i * 4; g.strokeStyle = i % 2 ? 'rgba(255,244,160,0.95)' : 'rgba(160,216,255,0.95)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-s * L, y); g.lineTo(0, y * 0.3); g.stroke(); }
+        for (let i = 0; i < 6; i++) { const a = t * 25 + i * 1.05, L = 3 + ((i * 7 + Math.floor(t * 30)) % 5); g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke(); }
+        g.lineCap = 'butt'; } },
     // Davy Crockett: Old Betsy, a long-range rifle shot
     betsy: { speed: 720, y: 96, dmg: 9, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: 'OLD BETSY!', life: 1.2,
       draw(g, p, s, t) { RIG.line(g, -s * 16, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
@@ -384,7 +388,11 @@ window.GAME = {
         draw(g, f, t) { const h = fj(f, 'head'), a = -PI / 2 + Math.sin(t * 1.6) * 0.9; g.fillStyle = 'rgba(255,250,200,0.22)'; g.beginPath(); g.moveTo(h[0], h[1] - 30); g.lineTo(h[0] + Math.cos(a - 0.15) * 300, h[1] - 30 + Math.sin(a - 0.15) * 300); g.lineTo(h[0] + Math.cos(a + 0.15) * 300, h[1] - 30 + Math.sin(a + 0.15) * 300); g.closePath(); g.fill(); } },
       // raises the wand, a shower of sparks
       frogman: { fp: t => ({ aR: [3.0, 0.1], aL: [0.4, 0.3], head: -0.2, jaw: t > 1 ? 0.5 : 0 }),
-        fx(f, t) { if (Math.random() < 0.6) { const h = fj(f, 'handR'); FX.spark(h[0], h[1] - 10, Math.random() < 0.5 ? '#fff4a0' : '#a0d8ff', 2); } if (once(f, 'r', t, 1)) { SFX.chirp(); bubble(f, 'RIBBIT.', 'white'); } } },
+        fx(f, t) { if (once(f, 'r', t, 1)) { SFX.croak(); bubble(f, 'RIBBIT.', 'white'); } },
+        // straight spark streaks crackling off the wand tip
+        draw(g, f, t) { const h = fj(f, 'handR'), x = h[0], y = h[1] - 14; g.lineCap = 'round';
+          for (let i = 0; i < 9; i++) { const a = i * 0.7 + Math.floor(t * 14) * 1.3, L = 8 + ((i * 5 + Math.floor(t * 20)) % 14); g.strokeStyle = i % 2 ? 'rgba(255,244,160,0.95)' : 'rgba(160,216,255,0.95)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+          g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 2.4, 0, PI * 2); g.fill(); g.lineCap = 'butt'; } },
       // tips his coonskin cap, grins
       crockett: { fp: t => ({ aR: t > 0.6 && t < 1.8 ? [2.5, 2.2] : [0.4, 0.3], aL: [0.4, 0.3], head: t > 0.6 && t < 1.8 ? 0.2 : 0 }),
         fx(f, t) { if (once(f, 'g', t, 1.0)) bubble(f, 'BE SURE YOU ARE RIGHT.'); } },
