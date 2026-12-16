@@ -216,7 +216,7 @@ const MORE = (() => {
   const popelick = {
     id: 'popelick', name: 'POPE LICK MONSTER', short: 'POPE LICK', him: 'IT', k: 1.1, skull: 'devil',
     bio: 'Half man, half goat, all bad intentions.',
-    d: dims({ thigh: 24, shin: 30, torso: 35, neck: 6, hipW: 12, shW: 16, chest: 16, belly: 13, back: 12, thighR: 8, kneeR: 4.2, ankleR: 2.6, shR: 6.2, footL: 8, footH: 4.4 }),
+    d: dims({ thigh: 24, shin: 30, torso: 35, neck: 6, hipW: 12, shW: 16, chest: 16, belly: 13, back: 12, thighR: 8, kneeR: 4.2, ankleR: 3.2, shR: 6.2, footL: 11, footH: 7 }),   // big black hooves
     col: { torso: PL, armU: PLS, armL: PLS, hand: PLS, legU: PL, legL: PLD, foot: '#1a1410', neck: PL },
     mat: { torso: 'fur', armU: 'skin', armL: 'skin', legU: 'fur', legL: 'fur', neck: 'fur' }, bicep: 0.3, calf: 0,
     stats: { speed: 1.02, power: 1.06, weight: 1.05 },
@@ -237,10 +237,18 @@ const MORE = (() => {
       if (st.dead) { R.line(g, 6, -15, 10, -12, '#2a0404', 0.8); R.line(g, 10, -15, 6, -12, '#2a0404', 0.8); }
       else { g.fillStyle = '#e8c040'; g.beginPath(); g.ellipse(8, -13.5, 2.4, 1.8, 0, 0, PI * 2); g.fill(); g.fillStyle = '#0a0a0a'; g.fillRect(6.4, -13.9, 3.2, 0.9); }
     },
+    // Goat Buck: it rears back and drives both hooves into the foe; Tin Can Spit: it hocks a chewed-up can
+    poseMod(p, f, state) {
+      const n = state === 'attack' && f.move ? f.move.name || f.projName : null;
+      if (n === 'GOAT BUCK') { const T = f.move.t || [0.18, 0.12, 0.25], u = f.mt < T[0] ? f.mt / T[0] : 1, out = f.mt >= T[0] && f.mt < T[0] + T[1] + 0.08;
+        return out ? RIG.P({ hy: 4, lean: -0.45, head: -0.3, jaw: 0.6, aF: [0.4, 0.8], aB: [0.2, 0.9], fF: [44, -44], fB: [36, -36] }) : RIG.P({ hy: 18 * u, lean: 0.3 * u, head: 0.1, aF: [0.9, 0.9], aB: [0.8, 1.0], fF: [10, -16 * u], fB: [-6, -10 * u] }); }
+      if (n === 'TIN CAN SPIT') { const u = Math.min(1, (f.mt || 0) / 0.18); return RIG.P({ hy: 4, lean: -0.2 + u * 0.6, head: -0.4 + u * 0.8, jaw: u > 0.8 ? 1 : 0.3, aF: [0.5, 0.6], aB: [0.4, 0.7], fF: [16, 0], fB: [-14, 0] }); }
+      return p;
+    },
     sp1: { kind: 'rush', name: 'HORN RAM', mod: { dmg: 12, fx: 'knock', word: 'HORN RAM!' } },
-    sp2: { kind: 'blow', name: 'GOAT BUCK', mod: { dmg: 12, fx: 'knock', word: 'BUCKED!' } },
-    sp3: { kind: 'parry', name: 'WOOL SHIELD', mod: { word: 'WOOL SHIELD!' } },
-    fatals: [{ id: 'pope_eat', name: 'GOATS EAT ANYTHING' }, { id: 'pope_butt', name: 'BUTTED IN HALF' }],
+    sp2: { kind: 'swing', name: 'GOAT BUCK', mod: { t: [0.18, 0.12, 0.25], dmg: 13, fx: 'trip', box: [0, 70, 20, 110], word: 'BUCKED!', sfx: 'whoosh' } },
+    sp3: { kind: 'proj', name: 'TIN CAN SPIT', proj: { kind: 'tincan' } },
+    fatals: [{ id: 'pope_eat', name: 'GOATS EAT ANYTHING' }],
   };
 
   // =====================================================================================

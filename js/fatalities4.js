@@ -859,6 +859,34 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- POPE LICK MONSTER: Goats Eat Anything (redone) ----------
+  // The foe stands there dazed while the goat monster strips the skin off them a mouthful at a time, chewing each one,
+  // working from the head down to the legs, until a bare skeleton is left standing.
+  S.pope_eat = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, c = V.def.col || {}, cols = [c.head || c.neck || '#c89a78', c.torso || '#8a6a4a', c.armU || c.torso || '#8a6a4a', c.legU || '#6a5a4a'];
+    A.ro.top = true;
+    const bites = [['head', 0.55, 0], ['neck', 0.5, 0], ['chest', 0.45, 1], ['armF', 0.4, 2], ['chest', 0.4, 1], ['belly', 0.35, 1], ['hip', 0.25, 3], ['kneeF', -0.1, 3], ['kneeB', -0.15, 3]];
+    let cur = 0;
+    bites.forEach(([j, head, ci], i) => s.at(1.1 + i * 0.5, () => {
+      cur = i; let p; try { p = J(V, j); } catch (e) { p = null; } if (!p || isNaN(p[0])) p = J(V, 'chest');
+      api.sfx(i % 2 ? 'gnaw' : 'chomp'); FX.blood(p[0], p[1], 12, A.face, 0.8);
+      const h = J(A, 'head'); FX.gib('chunk', p[0], p[1], (h[0] - p[0]) * 2.2, -160, { draw: skinStrip(cols[ci]), s: 1.2 });
+      if (i === 3) V.ro.gore = true;
+    }));
+    s.at(5.8, () => { V.ro.skeleton = true; api.sfx('crunch'); api.shake(5); FX.blood(V.x, F - 40, 30, 0, 0.6); });
+    s.at(6.4, () => { api.sfx('bleat'); say(api, A, 'BAAAAAH.', 'blood'); });
+    s.at(8.0, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (walkNear(s, A, V, api, 50, 1.0, 140)) { V.scriptPose = PS.dizzy(V.t); return; }
+      // it works down the body: head bent to each spot, tearing back with every mouthful, jaws chewing
+      const b = bites[Math.min(cur, bites.length - 1)], ph = ((t - 1.1) % 0.5) / 0.5, tear = ph < 0.3 ? 0 : Math.min(1, (ph - 0.3) * 3);
+      if (t < 5.8) A.scriptPose = P({ hy: 4 + Math.max(0, 0.3 - b[1]) * 60, lean: 0.55 + Math.max(0, 0.3 - b[1]) * 1.4 - tear * 0.3, head: 0.3 + (0.5 - b[1]) * 0.8, jaw: tear > 0 ? Math.abs(Math.sin(t * 16)) : 0.9, aF: [1.5, 0.7], aB: [1.3, 0.8], fF: [14, 0], fB: [-18, 0] });
+      else A.scriptPose = P({ hy: 2, lean: -0.25, head: -0.6, jaw: t > 6.4 && t < 7.4 ? 1 : 0.4, aF: [0.6, 0.6], aB: [0.6, 0.6], fF: [12, 0], fB: [-12, 0] });
+      // the foe never moves: dazed, swaying, still standing at the end
+      V.scriptPose = t < 5.8 ? PS.dizzy(V.t * 0.4) : PS.stance(0); V.ro.dx = t < 5.8 ? rnd(-0.6, 0.6) : 0;
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 

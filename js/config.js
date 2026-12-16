@@ -259,6 +259,13 @@ window.GAME = {
         g.fillStyle = '#9a9288'; g.beginPath(); g.moveTo(-6, -8); g.lineTo(4, -10); g.lineTo(2, -2); g.lineTo(-7, -2); g.fill();
         g.strokeStyle = 'rgba(30,26,20,0.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-2, 4); g.lineTo(6, 10); g.moveTo(2, -2); g.lineTo(9, -4); g.stroke();
         g.restore(); } },
+    // the Pope Lick Monster's Tin Can Spit: a chewed-up, crumpled tin can hocked at the foe, spinning
+    tincan: { from: 'head', speed: 330, vy: -160, grav: 500, dmg: 9, w: 12, h: 12, fx: 'knock', cool: 1.6, sfx: 'whoosh', hitSfx: 'clang', word: 'TIN CAN!', life: 1.6,
+      draw(g, p, s, t) { g.rotate(t * 14 * s);
+        g.fillStyle = '#a8acb4'; g.beginPath(); g.moveTo(-6, -7); g.lineTo(5, -8); g.lineTo(7, -2); g.lineTo(4, 1); g.lineTo(7, 7); g.lineTo(-5, 8); g.lineTo(-7, 2); g.lineTo(-4, -1); g.closePath(); g.fill();
+        g.fillStyle = '#c83a28'; g.beginPath(); g.moveTo(-6.5, -2); g.lineTo(6, -3); g.lineTo(5, 2); g.lineTo(-6, 3); g.fill();
+        g.strokeStyle = 'rgba(40,40,48,0.6)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-4, -1); g.lineTo(4, 1); g.moveTo(-2, 4); g.lineTo(3, 6); g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(-5, -6, 1.2, 12); } },
     whistle: { wave: true, speed: 330, y: 100, dmg: 6, w: 22, h: 28, fx: 'stun', cool: 1.6, sfx: 'whippoorwill', hitSfx: 'punch', word: 'WHIPPOORWILL!' },
     // the shared sound-wave stuns (engine 1.24 wave): Dogman's Howl and the Jersey Devil's Leeds Screech
     howlwave: { wave: true, speed: 300, y: 96, dmg: 6, w: 22, h: 28, fx: 'stun', push: 200, cool: 1.6, sfx: 'howlShort', hitSfx: 'punch', word: 'AROOO!' },
@@ -382,7 +389,7 @@ window.GAME = {
         draw(g, f, t) { const h = fj(f, 'handR'); g.fillStyle = '#7a1a1a'; g.beginPath(); g.moveTo(h[0] - 14, h[1] - 6); g.quadraticCurveTo(h[0], h[1] - 14, h[0] + 14, h[1] - 6); g.lineTo(h[0] + 14, h[1] + 2); g.lineTo(h[0] - 14, h[1] + 2); g.fill(); g.fillStyle = '#c8ccd4'; g.fillRect(h[0] - 14, h[1], 28, 2); if (t > 0.8) { g.fillStyle = '#0a0a0a'; g.beginPath(); g.arc(h[0] + 4, h[1] - 9, 5, 0, PI * 2); g.fill(); } } },
       // bleats and stamps a hoof
       popelick: { fp: t => ({ aR: [0.6, 0.6], aL: [0.6, 0.6], head: -0.3, jaw: t > 0.5 && t < 1.5 ? 1 : 0, liftL: Math.max(0, Math.sin(t * 8)) * 5 }),
-        fx(f, t) { if (once(f, 'b', t, 0.5)) { SFX.yelp(); bubble(f, 'BAAAAAH!', 'blood'); } } },
+        fx(f, t) { if (once(f, 'b', t, 0.5)) { SFX.bleat(); bubble(f, 'BAAAAAH!', 'blood'); } } },
       // the horn flashes like a searchlight sweeping the town
       vanmeter: { fp: t => ({ aR: [2.0, 0.2], aL: [2.0, 0.2], head: -0.1 + Math.sin(t * 1.6) * 0.3 }),
         draw(g, f, t) { const h = fj(f, 'head'), a = -PI / 2 + Math.sin(t * 1.6) * 0.9; g.fillStyle = 'rgba(255,250,200,0.22)'; g.beginPath(); g.moveTo(h[0], h[1] - 30); g.lineTo(h[0] + Math.cos(a - 0.15) * 300, h[1] - 30 + Math.sin(a - 0.15) * 300); g.lineTo(h[0] + Math.cos(a + 0.15) * 300, h[1] - 30 + Math.sin(a + 0.15) * 300); g.closePath(); g.fill(); } },
