@@ -1078,6 +1078,84 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- VAN METER VISITOR: Back to the Mine (redone) ----------
+  // It grabs the foe, beats its wings and carries them across the yard to the shaft, then drops straight down it with
+  // them. Screams fade down the shaft; far below, the glow of its horn shrinks and goes out.
+  S.vm_mine = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, sx = api.cam + api.W / 2; let down = 0, glowR = 0, gone = false;
+    prop({ layer: 'front', draw(g) {
+      // the shaft collar, timbered, right where they go in, and the horn's glow sinking in the dark below it
+      g.fillStyle = '#050403'; g.beginPath(); g.ellipse(sx, F + 3, 70, 7, 0, 0, PI * 2); g.fill(); g.fillStyle = '#5a4028'; g.fillRect(sx - 66, F - 2, 132, 5);
+      if (glowR > 0) { const gr = g.createRadialGradient(sx, F + 3, 0, sx, F + 3, 30 * glowR); gr.addColorStop(0, `rgba(255,250,200,${0.8 * glowR})`); gr.addColorStop(1, 'rgba(255,250,200,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(sx, F + 3, 30 * glowR, 5 * glowR, 0, 0, PI * 2); g.fill(); }
+    } });
+    s.at(1.0, () => { api.sfx('punch'); api.sfx('whoosh'); });
+    s.at(3.0, () => { api.sfx('scream'); });
+    s.at(3.6, () => { A.hidden = true; V.hidden = true; gone = true; glowR = 1; api.sfx('whoosh'); });
+    s.at(4.4, () => api.sfx('scream'));
+    s.at(6.0, () => { api.sfx('thud'); api.shake(4); });
+    s.at(6.4, () => { api.bubble('...', sx, F - 120, { fill: 'white', size: 14 }); });
+    s.at(7.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.9) { walkTo(A, V.x - A.face * 30 * A.d.k, dt, api, 140); V.scriptPose = PS.dizzy(V.t); return; }
+      if (!gone) {
+        A.st2.wingOpen = 1;
+        if (t < 2.2) { const u = ease(Math.min(1, (t - 0.9) / 1.3)); A.y = F - u * 120 + Math.sin(t * 16) * 4; A.x += (lerp(A.x, sx, 0.05) - A.x); }
+        else { const u = ease(Math.min(1, (t - 2.2) / 1.4)); A.x = lerp(A.x, sx, 0.15); A.y = F - 120 + u * 116 + Math.sin(t * 16) * 3; }
+        A.scriptPose = P({ hy: 0, lean: 0.2, head: 0.2, jaw: 0.6, aF: [1.8, 0.8], aB: [1.6, 0.9], fF: [4, -10], fB: [-6, -12] });
+        V.x = A.x + A.face * 18; V.y = A.y + 50; V.scriptPose = P({ hy: 0, lean: -0.2, head: -0.4, jaw: 1, aF: [2.6 + Math.sin(t * 20) * 0.4, 0.3], aB: [2.4 - Math.sin(t * 20) * 0.4, 0.4], fF: [6 + Math.sin(t * 18) * 8, -4], fB: [-6, -2] }); V.ro.noShadow = true;
+        if (V.y > F + 10) V.hidden = true;   // gone down the shaft
+        return;
+      }
+      glowR = Math.max(0, 1 - (t - 3.6) / 2.6);
+    };
+  };
+
+  // ---------- VAN METER VISITOR: Town Posse (redone) ----------
+  // A 1903 posse comes up behind the Visitor: townsmen in hats and coats with rifles and shotguns. They open fire; every
+  // shot passes straight through it (it flickers like it isn't really there) and shreds the foe standing behind it.
+  S.vm_posse = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, k = A.d.k, posse = [], tracers = [];
+    for (let i = 0; i < 5; i++) posse.push({ x: A.x - A.face * (700 + i * 40), tx: A.x - A.face * (110 + i * 30), ph: i, rifle: i % 2 === 0, flash: 0, hat: i % 3 });
+    const man = (g, m, t) => {
+      g.save(); g.translate(m.x, F); g.scale(A.face, 1);
+      const walk = m.walking ? Math.sin(t * 10 + m.ph) : 0;
+      // legs, long coat, vest, arms holding the gun up, head, hat, a mustache
+      g.fillStyle = '#1a1612'; g.fillRect(-5 + walk * 3, -36, 4, 36); g.fillRect(1 - walk * 3, -36, 4, 36);
+      g.fillStyle = ['#3a3028', '#2a2a30', '#4a3a2a'][m.ph % 3]; g.beginPath(); g.moveTo(-9, -30); g.lineTo(-7, -72); g.lineTo(8, -72); g.lineTo(10, -30); g.fill();
+      g.fillStyle = '#8a7a5a'; g.fillRect(-2, -70, 5, 20);
+      g.fillStyle = '#d8b090'; g.beginPath(); g.arc(1, -80, 6.5, 0, PI * 2); g.fill(); g.fillStyle = '#3a2a1a'; g.fillRect(2, -77, 6, 1.6);
+      g.fillStyle = '#14100c'; if (m.hat === 0) { g.fillRect(-8, -86, 18, 2.4); g.fillRect(-4, -94, 11, 8); } else if (m.hat === 1) { g.beginPath(); g.arc(1, -86, 7, PI, 0); g.fill(); g.fillRect(-8, -86, 18, 2); } else { g.fillRect(-7, -86, 16, 2); g.fillRect(-5, -92, 12, 6); }
+      // the gun, shouldered and aimed level
+      g.fillStyle = ['#3a3028', '#2a2a30', '#4a3a2a'][m.ph % 3]; g.save(); g.translate(2, -66); g.rotate(-0.1); g.fillRect(0, -3, 16, 6); g.restore();
+      g.fillStyle = '#4a2e18'; g.fillRect(2, -70, 12, 4); g.fillStyle = '#2a2a2e'; g.fillRect(12, -70, m.rifle ? 30 : 22, m.rifle ? 2 : 3.4);
+      if (m.flash > 0) { g.fillStyle = `rgba(255,220,120,${m.flash})`; g.beginPath(); g.moveTo(42, -69); g.lineTo(56, -76); g.lineTo(52, -69); g.lineTo(58, -63); g.closePath(); g.fill(); }
+      g.restore();
+    };
+    prop({ layer: 'front', draw(g) {
+      for (const m of posse) man(g, m, s.t);
+      g.lineCap = 'round'; for (const tr of tracers) { const u = (s.t - tr.t) / 0.12; if (u > 1.4) continue; g.strokeStyle = 'rgba(255,240,190,0.85)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(lerp(tr.x0, tr.x1, Math.max(0, u - 0.4)), tr.y); g.lineTo(lerp(tr.x0, tr.x1, Math.min(1, u)), tr.y + (u - 0.5) * 2); g.stroke(); }
+      g.lineCap = 'butt';
+    } });
+    s.at(0.8, () => { api.sfx('whoosh'); api.bubble('THERE IT IS!', A.x - A.face * 180, F - 140, { fill: 'white', size: 12 }); });
+    s.at(2.0, () => api.bubble('FIRE!', A.x - A.face * 180, F - 150, { fill: 'gold', size: 13 }));
+    for (let i = 0; i < 16; i++) s.at(2.2 + i * 0.16, () => {
+      const m = posse[i % 5]; m.flash = 1; api.sfx('shot');
+      const y = F - 69 + rnd(-6, 6) - (i % 3) * 14; tracers.push({ t: s.t, x0: m.x + A.face * 56, x1: V.x + A.face * 40, y });
+      FX.blood(V.x, y, 10, A.face, 1); if (i % 3 === 0) FX.gib(['chunk', 'bone', 'tooth', 'eye', 'guts'][i % 5], V.x, y, A.face * rnd(120, 320), rnd(-300, -80), { trail: true });
+      if (i === 6) V.ro.gore = true; if (i === 10) V.ro.noArmF = true; if (i === 12) V.ro.cutAnkles = true;
+    });
+    s.at(4.9, () => { burst(V, api, 1.4, 30); V.hidden = true; api.shake(10); });
+    s.at(5.6, () => { api.bubble('IT WAS NEVER THERE.', A.x - A.face * 180, F - 150, { fill: 'white', size: 11 }); });
+    s.at(7.4, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      for (const m of posse) { const d = m.tx - m.x; m.walking = Math.abs(d) > 2; m.x += Math.sign(d) * Math.min(Math.abs(d), 260 * dt); m.flash = Math.max(0, m.flash - dt * 8); }
+      if (t < 0.8) { walkTo(A, V.x - A.face * 70 * k, dt, api, 150); }
+      // the Visitor stands between them and the foe, untouched, flickering as the shots go through it
+      A.scriptPose = PS.stance(A.t); A.alpha = t > 2.2 && t < 4.9 ? 0.45 + Math.random() * 0.4 : 1;
+      if (t < 4.9) V.scriptPose = t > 2.2 ? P({ hy: 6, lean: -0.2 + Math.sin(t * 40) * 0.1, head: -0.3 + Math.sin(t * 33) * 0.2, jaw: 1, aF: [1.4 + Math.sin(t * 27), 0.5], aB: [1.2, 0.6], fF: [10, 0], fB: [-10, 0] }) : PS.dizzy(V.t);
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 

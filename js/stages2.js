@@ -124,18 +124,46 @@ const MORESTAGES = (() => {
   function vanmeter(B, F) {
     LKV.sky(B, 'vanmeter');   // the vivid night sky (js/stages3.js)
     setSeed(131); stars(B, 80, 60); clouds(B, 20, 70, 10, 'rgba(14,10,16,0.75)', 'rgba(160,140,130,0.18)', 1);
-    // the brick works: kilns, a smokestack
-    for (const [x, w, h] of [[80, 160, 90], [300, 120, 70], [860, 200, 100]]) { wall(B, x, 186 - h, w, h, '#6a3020'); B.fillStyle = 'rgba(0,0,0,0.3)'; for (let r = 186 - h; r < 186; r += 5) { B.fillRect(x, r, w, 0.8); } for (let i = 0; i < 3; i++) win(B, x + 16 + i * (w - 40) / 2, 186 - h + 20, 14, 18, i === 1); }
-    B.fillStyle = '#4a2018'; B.fillRect(960, 20, 22, 70); B.fillStyle = '#2a1410'; B.fillRect(956, 16, 30, 6);
-    // the mine headframe, timber
-    const hx = 640; B.strokeStyle = '#3a2a1a'; B.lineWidth = 4; B.beginPath(); B.moveTo(hx - 50, 186); B.lineTo(hx, 70); B.lineTo(hx + 50, 186); B.moveTo(hx - 30, 140); B.lineTo(hx + 30, 140); B.stroke(); B.fillStyle = '#5a5a60'; B.beginPath(); B.arc(hx, 76, 10, 0, PI * 2); B.fill();
-    // the mob: a line of silhouettes with rifles and lanterns
-    for (let i = 0; i < 12; i++) { const x = 380 + i * 40 + (i > 5 ? 120 : 0), y = 186; if (Math.abs(x - hx) < 60) continue; B.fillStyle = '#0a0808'; B.fillRect(x - 5, y - 30, 10, 30); B.beginPath(); B.arc(x, y - 34, 5, 0, PI * 2); B.fill(); B.fillRect(x - 7, y - 40, 14, 3); R.line(B, x + 4, y - 26, x + 14, y - 46, '#0a0808', 1.6); if (i % 3 === 0) glow(B, x - 8, y - 18, 8, 'rgba(255,180,80,0.8)', 1); }
+    // the brick works behind: beehive kilns glowing at their doors, drying sheds, a tall smokestack with smoke
+    B.fillStyle = '#4a2018'; B.fillRect(1010, 10, 24, 110); B.fillStyle = '#2a1410'; B.fillRect(1006, 6, 32, 8);
+    for (let i = 0; i < 6; i++) { B.fillStyle = `rgba(90,80,80,${0.35 - i * 0.05})`; B.beginPath(); B.arc(1022 - i * 16, 0 - i * 4, 10 + i * 5, 0, PI * 2); B.fill(); }
+    for (const [x, r] of [[880, 34], [960, 30], [1100, 36]]) { B.fillStyle = '#6a3020'; B.beginPath(); B.arc(x, 150, r, PI, 0); B.fill(); B.fillRect(x - r, 150, r * 2, 36);
+      for (let y = 120; y < 186; y += 5) { B.fillStyle = 'rgba(0,0,0,0.2)'; B.fillRect(x - r, y, r * 2, 0.8); }
+      B.fillStyle = '#1a0a06'; B.beginPath(); B.moveTo(x - 8, 186); B.lineTo(x - 8, 166); B.arc(x, 166, 8, PI, 0); B.lineTo(x + 8, 186); B.fill(); glow(B, x, 176, 18, 'rgba(255,120,40,0.5)', 1); }
+    txt2(B, 'VAN METER BRICK & TILE WORKS', 990, 104, 9);
+    // the hillside on the left with the timbered mine entrance (the adit), rails running out of it
+    B.fillStyle = '#2a2218'; B.beginPath(); B.moveTo(0, 186); B.lineTo(0, 80); B.quadraticCurveTo(160, 70, 300, 120); B.quadraticCurveTo(360, 150, 380, 186); B.fill();
+    for (let i = 0; i < 30; i++) { B.fillStyle = 'rgba(60,80,40,0.5)'; B.fillRect(rr(0, 300), rr(90, 180), 2, 4); }
+    const ax = 180; B.fillStyle = '#050403'; B.beginPath(); B.moveTo(ax - 30, 186); B.lineTo(ax - 30, 136); B.quadraticCurveTo(ax, 124, ax + 30, 136); B.lineTo(ax + 30, 186); B.fill();
+    B.fillStyle = '#5a4028'; B.fillRect(ax - 36, 132, 8, 54); B.fillRect(ax + 28, 132, 8, 54); B.fillRect(ax - 40, 126, 80, 10);   // the timber set
+    B.fillStyle = 'rgba(0,0,0,0.3)'; B.fillRect(ax - 40, 134, 80, 2);
+    B.fillStyle = '#d8c8a0'; B.fillRect(ax - 26, 112, 52, 12); B.fillStyle = '#3a1a10'; B.font = '8px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.textBaseline = 'middle'; B.fillText('MINE No. 2', ax, 118);
+    glow(B, ax + 44, 140, 20, 'rgba(255,200,120,0.5)', 1); B.fillStyle = '#ffd890'; B.fillRect(ax + 42, 138, 4, 6);   // a lantern on a nail
+    // the rail track out of the adit, and a loaded ore cart on it
+    B.strokeStyle = '#6a6a70'; B.lineWidth = 1.6; B.beginPath(); B.moveTo(ax - 18, 186); B.lineTo(ax - 10, 168); B.moveTo(ax + 18, 186); B.lineTo(ax + 10, 168); B.stroke();
+    for (let y = 170; y < 186; y += 4) { B.fillStyle = '#3a2a1a'; B.fillRect(ax - 16 - (y - 170) * 0.4, y, 32 + (y - 170) * 0.8, 1.6); }
+    const cx2 = 300; B.fillStyle = '#4a4440'; B.beginPath(); B.moveTo(cx2 - 22, 160); B.lineTo(cx2 + 22, 160); B.lineTo(cx2 + 18, 178); B.lineTo(cx2 - 18, 178); B.fill(); B.fillStyle = '#2a2420'; B.beginPath(); B.arc(cx2 - 11, 180, 5, 0, PI * 2); B.arc(cx2 + 11, 180, 5, 0, PI * 2); B.fill();
+    B.fillStyle = '#1a1410'; B.beginPath(); B.ellipse(cx2, 160, 20, 6, 0, PI, 0); B.fill(); B.strokeStyle = '#6a6a70'; B.lineWidth = 1.2; B.beginPath(); B.moveTo(260, 186); B.lineTo(360, 186); B.stroke();
+    // the shaft headframe over the pit: a tall timber A-frame, braces, the big hoist wheel on top, cable down the shaft
+    const hx = 640; B.strokeStyle = '#5a4028'; B.lineWidth = 6; B.beginPath(); B.moveTo(hx - 60, 186); B.lineTo(hx - 14, 54); B.moveTo(hx + 60, 186); B.lineTo(hx + 14, 54); B.stroke();
+    B.lineWidth = 3; B.beginPath(); for (const y of [150, 112, 76]) { const w = 60 - (186 - y) * 0.35; B.moveTo(hx - w, y); B.lineTo(hx + w, y); } B.moveTo(hx - 52, 150); B.lineTo(hx + 40, 112); B.moveTo(hx + 52, 150); B.lineTo(hx - 40, 112); B.stroke();
+    B.lineWidth = 4; B.beginPath(); B.moveTo(hx + 60, 186); B.lineTo(hx + 130, 120); B.lineTo(hx + 14, 60); B.stroke();   // the back leg toward the engine house
+    B.strokeStyle = '#2a2a2e'; B.lineWidth = 3; B.beginPath(); B.arc(hx, 48, 18, 0, PI * 2); B.stroke(); B.lineWidth = 1.4; for (let i = 0; i < 6; i++) { const a = i * PI / 3; B.beginPath(); B.moveTo(hx, 48); B.lineTo(hx + Math.cos(a) * 18, 48 + Math.sin(a) * 18); B.stroke(); }
+    B.fillStyle = '#2a2a2e'; B.beginPath(); B.arc(hx, 48, 3, 0, PI * 2); B.fill();
+    B.strokeStyle = '#8a8a90'; B.lineWidth = 1; B.beginPath(); B.moveTo(hx + 18, 48); B.lineTo(hx + 18, 186); B.moveTo(hx - 18, 48); B.lineTo(hx + 140, 150); B.stroke();
+    // the engine house with its lit window
+    B.fillStyle = '#3a2418'; B.fillRect(hx + 130, 140, 70, 46); B.beginPath(); B.moveTo(hx + 126, 140); B.lineTo(hx + 165, 120); B.lineTo(hx + 204, 140); B.fill(); B.fillStyle = 'rgba(255,200,120,0.6)'; B.fillRect(hx + 150, 154, 12, 10);
+    // the 1903 townsfolk with rifles and lanterns, watching from both sides of the yard
+    for (let i = 0; i < 10; i++) { const x = (i < 5 ? 400 + i * 28 : 760 + (i - 5) * 30), y = 186, h = 30 + (i % 3) * 2;
+      B.fillStyle = '#100c0a'; B.fillRect(x - 5, y - h, 10, h); B.beginPath(); B.arc(x, y - h - 4, 4, 0, PI * 2); B.fill(); B.fillRect(x - 6, y - h - 9, 12, 2); B.fillRect(x - 4, y - h - 12, 8, 3);
+      if (i % 2) { B.strokeStyle = '#100c0a'; B.lineWidth = 1.6; B.beginPath(); B.moveTo(x + 2, y - h + 6); B.lineTo(x + 14, y - h - 12); B.stroke(); } else { B.fillStyle = '#ffd890'; B.fillRect(x + 6, y - h + 10, 3, 4); glow(B, x + 7, y - h + 12, 12, 'rgba(255,200,120,0.5)', 1); } }
     fog(B, 150, 40, 'rgba(80,60,50,0.3)'); vignette(B, BW);
     pfloor(F, 'plain', '#3a2a1e', '#1a120c', { rows: 8 });
     for (let i = 0; i < 30; i++) { F.fillStyle = 'rgba(140,60,40,0.5)'; F.fillRect(rr(0, AWX), rr(FY + 4, H), 6, 3); }
-    F.fillStyle = '#050403'; F.beginPath(); F.ellipse(AWX / 2, FY + 3, 70, 6, 0, 0, PI * 2); F.fill(); F.strokeStyle = '#3a2a1a'; F.lineWidth = 2; F.strokeRect(AWX / 2 - 60, FY - 1, 120, 7);
+    // the shaft collar in the yard: a timbered square opening into the dark
+    F.fillStyle = '#050403'; F.beginPath(); F.ellipse(AWX / 2, FY + 3, 70, 6, 0, 0, PI * 2); F.fill(); F.fillStyle = '#5a4028'; F.fillRect(AWX / 2 - 66, FY - 1, 132, 4); F.fillRect(AWX / 2 - 74, FY + 3, 8, 6); F.fillRect(AWX / 2 + 66, FY + 3, 8, 6);
   }
+  function txt2(B, s2, x, y, size) { B.fillStyle = '#d8c8a0'; B.font = `${size}px Georgia, "Times New Roman", serif`; B.textAlign = 'center'; B.textBaseline = 'middle'; B.fillText(s2, x, y); }
 
   // ---------- LITTLE MIAMI BRIDGE: Loveland, Ohio. Night, rain, headlights, a guardrail above the river ----------
   function loveland(B, F) {
