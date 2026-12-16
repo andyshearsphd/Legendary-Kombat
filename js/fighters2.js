@@ -254,18 +254,38 @@ const MORE = (() => {
   // =====================================================================================
   // VAN METER VISITOR: Van Meter, Iowa, 1903. Bat wings, one glowing horn, a beaked face, gray leather hide.
   // =====================================================================================
-  const VM = '#4a4a50', VMD = '#26262c', VML = '#6a6a74';
+  // Dec 2026 redesign (our own, from Andy's direction): more creature than man. Gaunt and long-limbed with a long neck,
+  // hunched forward, leathery brown hide, clawed feet, big leathery bat wings held high behind it, and the glowing horn.
+  const VM = '#6a5444', VMD = '#3a2c22', VML = '#8a7262';
+  function vmWings(g, d, J, st) {
+    const k = d.k, sh = J.sh, t = st.t || 0, flap = st.move === 'leap' ? Math.sin(t * 18) * 0.3 : Math.sin(t * 1.8) * 0.05;
+    for (const far of [true, false]) {
+      const sd = far ? -1 : 1; g.save(); g.translate(sh[0] - (far ? 8 : 0) * k, sh[1] + 2 * k); g.rotate((far ? -0.28 : -0.05) + flap * sd);
+      // the arm of the wing: up and back, an elbow, then four long finger bones fanning out, the membrane between
+      const el = [-22 * k, -44 * k], wr = [-34 * k, -96 * k], tips = [[-6, -150], [-40, -138], [-70, -100], [-82, -54]].map(([x, y]) => [x * k, y * k]);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(el[0], el[1]); g.lineTo(wr[0], wr[1]); g.lineTo(tips[0][0], tips[0][1]);
+      for (let i = 1; i < tips.length; i++) { const a = tips[i - 1], b = tips[i]; g.quadraticCurveTo((a[0] + b[0]) / 2 + 8 * k, (a[1] + b[1]) / 2 + 10 * k, b[0], b[1]); }
+      g.quadraticCurveTo(-46 * k, -10 * k, -6 * k, 28 * k); g.closePath();
+      const gr = g.createLinearGradient(0, -150 * k, 0, 30 * k); gr.addColorStop(0, far ? '#4a3a2e' : '#7a6250'); gr.addColorStop(1, far ? '#2a2018' : '#5a4636');
+      g.fillStyle = gr; g.globalAlpha = far ? 1 : 0.94; g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = far ? '#2a2018' : '#3a2c22'; g.lineWidth = 3.4 * k; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(el[0], el[1]); g.lineTo(wr[0], wr[1]); g.stroke();
+      g.lineWidth = 1.8 * k; for (const tp of tips) { g.beginPath(); g.moveTo(wr[0], wr[1]); g.lineTo(tp[0], tp[1]); g.stroke(); }
+      R.poly(g, [[wr[0], wr[1]], [wr[0] + 4 * k, wr[1] - 8 * k], [wr[0] + 5 * k, wr[1] + 1 * k]], '#d8ccb0');   // the thumb claw
+      g.restore();
+    }
+  }
   const vanmeter = {
-    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.12, wings: true, skull: 'goose', skullK: 1.2,
-    poseMod: (p, f, state) => LK.wingRest(p, f, state, [-0.35, 0.5], [-0.55, 0.5]),   // wings folded behind the back at rest, brought round only to strike
+    id: 'vanmeter', name: 'VAN METER VISITOR', short: 'VISITOR', him: 'IT', k: 1.2, skull: 'goose', skullK: 1.2,
+    backWings: vmWings,
+    // hunched forward on its long legs at rest and on the move
+    poseMod(p, f, state) { if (['idle', 'walk', 'crouch', 'block', 'cblock'].includes(state) && p) { const q = Object.assign({}, p); q.lean = (p.lean || 0) + 0.32; q.head = (p.head || 0) - 0.35; return q; } return p; },
     bio: "1903's bat-winged terror with a headlamp horn.",
-    d: dims({ thigh: 26, shin: 28, torso: 35, neck: 8, upper: 24, fore: 26, hipW: 11, shW: 15, chest: 15, belly: 11, back: 12, thighR: 7, kneeR: 4.4, ankleR: 3, shR: 6, footL: 13 }),
-    col: { torso: VM, armU: VMD, hand: VMD, legU: VM, legL: VM, foot: VMD, neck: VM },
-    mat: { torso: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.1, talons: true,
+    d: dims({ thigh: 32, shin: 34, torso: 32, neck: 18, upper: 27, fore: 29, hipW: 9, shW: 13, chest: 12, belly: 8, back: 10, thighR: 5, kneeR: 3.6, ankleR: 2.4, shR: 4.6, elbowR: 3, wristR: 2.2, fist: 3, footL: 15 }),
+    col: { torso: VM, armU: VM, armL: VML, hand: VMD, legU: VM, legL: VMD, foot: VMD, neck: VM },
+    mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, calf: 0.05, talons: true,
     stats: { speed: 1.06, power: 1.02, weight: 0.98 },
-    // bat wings in place of arms; the membrane trails behind the arm and the near wing is see-through
-    wing: trailBatWing(VMD, 'rgba(70,66,74,0.92)'),
-    torsoDetail(g, d, st, L) { g.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 5; i++) g.fillRect(-d.back * 0.6, -L * (0.2 + i * 0.15), d.back + d.chest * 0.6, 1); },
+    // gaunt: ribs showing through the leathery hide
+    torsoDetail(g, d, st, L) { g.strokeStyle = 'rgba(30,20,14,0.45)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-d.back * 0.4, -L * (0.35 + i * 0.09)); g.quadraticCurveTo(d.chest * 0.4, -L * (0.32 + i * 0.09), d.chest * 0.8, -L * (0.36 + i * 0.09)); g.stroke(); } },
     head(g, st) {
       const jaw = st.jaw || 0;
       g.beginPath(); g.moveTo(-6, -3); g.bezierCurveTo(-9, -15, -2, -25, 5, -23); g.quadraticCurveTo(11, -21, 12, -14); g.quadraticCurveTo(13, -10, 11, -7); g.quadraticCurveTo(4, 0, -6, -3); g.closePath(); fillLit(g, VM, 3, -13, 12, 0.22, -0.6);
