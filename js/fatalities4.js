@@ -1022,6 +1022,62 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- MOTHMAN: Prophecy (redone as TOMORROW'S HEADLINE) ----------
+  // His red eyes flare and a newspaper spins onto the screen: tomorrow's front page, the foe crushed under a falling water
+  // tower. Back in the fight he points up; the water tower behind the foe creaks, tips and comes down, exactly as printed.
+  S.mothman_prophecy = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, SERIF = 'Georgia, "Times New Roman", serif', tx = V.x + A.face * 175; let tip = 0, show = false, crushed = false;
+    const tower = (g, x, base, ang, sc) => {
+      g.save(); g.translate(x, base); g.rotate(ang); g.scale(sc, sc);
+      g.strokeStyle = '#2a2c30'; g.lineWidth = 4; for (const dx of [-30, -10, 10, 30]) { g.beginPath(); g.moveTo(dx, 0); g.lineTo(dx * 0.6, -150); g.stroke(); }
+      g.lineWidth = 1.6; for (let y = -30; y > -150; y -= 40) { g.beginPath(); g.moveTo(-30 + (-y / 150) * 12, y); g.lineTo(30 - (-y / 150) * 12, y - 40); g.moveTo(30 - (-y / 150) * 12, y); g.lineTo(-30 + (-y / 150) * 12, y - 40); g.stroke(); }
+      g.fillStyle = '#7a7e86'; g.beginPath(); g.ellipse(0, -150, 34, 8, 0, 0, PI * 2); g.fill(); g.fillRect(-34, -200, 68, 50); g.fillStyle = '#5a5e66'; g.beginPath(); g.moveTo(-36, -200); g.lineTo(0, -232); g.lineTo(36, -200); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(-30, -196, 10, 42); g.fillStyle = '#2a2c30'; g.font = `bold 11px ${SERIF}`; g.textAlign = 'center'; g.fillText('POINT PLEASANT', 0, -172);
+      g.restore();
+    };
+    prop({ layer: 'back', draw(g) { if (show && !crushed) tower(g, tx, F, -A.face * tip * PI / 2, 1); } });
+    prop({ layer: 'front', draw(g) { if (crushed) tower(g, tx, F, -A.face * PI / 2, 1); } });
+    s.at(0.6, () => { api.sfx('hiss'); api.flash(); });
+    s.at(1.0, () => {
+      api.sfx('whoosh');
+      api.scene((g, W, H) => {
+        const u = Math.min(1, (s.t - 1.0) / 0.7), spin = (1 - u) * PI * 4, sc = 0.2 + u * 0.8;
+        g.fillStyle = '#05030a'; g.fillRect(0, 0, W, H);
+        for (const dx of [-24, 24]) { g.fillStyle = 'rgba(255,30,20,0.85)'; g.beginPath(); g.ellipse(W / 2 + dx * 6, 40, 30, 10, 0, 0, PI * 2); g.fill(); }
+        g.save(); g.translate(W / 2, H / 2 + 14); g.rotate(spin); g.scale(sc, sc);
+        const pw = Math.min(W * 0.62, 420), ph = H * 0.78;
+        g.fillStyle = '#ece4d0'; g.fillRect(-pw / 2, -ph / 2, pw, ph); g.strokeStyle = '#2a2420'; g.lineWidth = 1;
+        g.fillStyle = '#1a1612'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `bold 22px ${SERIF}`; g.fillText("TOMORROW'S NEWS", 0, -ph / 2 + 24);
+        g.font = `9px ${SERIF}`; g.fillText('POINT PLEASANT, W. VA.          TOMORROW          ONE PENNY', 0, -ph / 2 + 42);
+        g.fillRect(-pw / 2 + 10, -ph / 2 + 50, pw - 20, 2);
+        g.font = `bold 20px Anton, Impact, sans-serif`; g.fillText('CRUSHED BY WATER TOWER', 0, -ph / 2 + 70);
+        g.font = `italic 10px ${SERIF}`; g.fillText('Witnesses report tall winged figure with red eyes nearby', 0, -ph / 2 + 88);
+        // the picture: the falling tower and the foe under it, inked
+        const px = -pw / 2 + 20, py = -ph / 2 + 100, pW = pw * 0.5, pH = ph - 120;
+        g.fillStyle = '#d8d0bc'; g.fillRect(px, py, pW, pH); g.strokeRect(px, py, pW, pH);
+        g.save(); g.beginPath(); g.rect(px, py, pW, pH); g.clip(); tower(g, px + pW * 0.75, py + pH - 6, -0.9, 0.42);
+        g.save(); g.translate(px + pW * 0.32, py + pH - 6); g.scale(0.34, 0.34); R.draw(g, { def: V.def, d: V.d, x: 0, y: 0, face: 1, t: 0, st: { hurt: true } }, PS.dizzy(0), {}); g.restore(); g.restore();
+        // the columns of type beside it
+        g.fillStyle = 'rgba(30,24,20,0.6)'; for (let c = 0; c < 2; c++) for (let l = 0; l < 14; l++) g.fillRect(px + pW + 12 + c * (pw * 0.21), py + l * (pH / 14) + 2, pw * 0.18 - (l % 4 === 3 ? 20 : 0), 2);
+        g.restore();
+      });
+    });
+    s.at(3.8, () => { api.scene(null); show = true; api.sfx('creak'); });
+    s.at(4.4, () => { say(api, A, 'AS FORETOLD.', 'blood', 11, 1.4); api.sfx('creak'); });
+    s.at(6.8, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.5) { walkTo(A, V.x - A.face * 140, dt, api, 120); V.scriptPose = PS.dizzy(V.t); return; }
+      V.scriptPose = crushed ? V.scriptPose : PS.dizzy(V.t);
+      // he points straight up at the tower
+      A.scriptPose = t > 3.8 ? P({ hy: 2, lean: -0.05, head: -0.3, aF: [3.0, 0.05], aB: [0.4, 0.4], fF: [12, 0], fB: [-12, 0] }) : PS.stance(A.t);
+      if (show && !crushed) { tip = t < 4.6 ? Math.sin(t * 30) * 0.01 : Math.min(1, tip + dt * (0.6 + tip * 4));
+        if (tip >= 1) { crushed = true; api.sfx('crunch'); api.sfx('big'); api.sfx('splat'); api.shake(18); api.flash(); FX.blood(V.x, F - 20, 140, 0, 1.6, 1.2);
+          for (let i = 0; i < 30; i++) FX.gib('chunk', V.x + rnd(-40, 40), F - 40, rnd(-300, 300), rnd(-500, -200), { draw: gg => { gg.fillStyle = 'rgba(150,190,230,0.8)'; gg.beginPath(); gg.arc(0, 0, 3, 0, PI * 2); gg.fill(); } });
+          V.ro.flat = 0.12; V.scriptPose = PS.down(V); V.snapPose = true; } }
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 
