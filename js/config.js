@@ -87,7 +87,8 @@ window.GAME = {
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },
 
   // ---------- the announcer: a late-night paranormal call-in show, crackling over the radio ----------
-  calls: { finish: 'FINISH IT!', flawless: 'FLAWLESS VICTORY', next: 'NEXT SIGHTING', mirror: 'DOPPELGANGER', endurance: 'PACK HUNT' },
+  // the finish call follows each fighter's pronoun (engine default): FINISH HIM, FINISH HER or FINISH IT
+  calls: { flawless: 'FLAWLESS VICTORY', next: 'NEXT SIGHTING', mirror: 'DOPPELGANGER', endurance: 'PACK HUNT' },
   voiceClips: 'voice/',
   voice: { pitch: 0.7, rate: 0.95, prefer: /Daniel|Fred|Alex|Google US English|Male/i, radio: true },
 
@@ -206,11 +207,20 @@ window.GAME = {
     apples: { speed: 380, y: 88, burst: { n: 4, gap: 0.11, jitter: 18 }, dmg: 2.8, w: 7, h: 7, fx: 'stun', cool: 1.6, sfx: 'whoosh', hitSfx: 'thud', word: 'APPLE BARRAGE!', life: 1,
       draw(g, p, s, t) { g.rotate(t * 9); RIG.ball(g, 0, 0, 3.6, '#a8241a'); RIG.ball(g, -1, -1, 1.2, 'rgba(255,200,180,0.5)'); RIG.line(g, 0, -3.4, 0.6, -5.4, '#4a2a10', 0.8); } },
     // Kit Carson: a steel beaver trap skidded along the floor that snaps the foe's ankle
-    beavertrap: { speed: 220, y: 4, low: true, trip: true, dmg: 9, w: 16, h: 8, fx: 'slow', cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'SNAP!',
-      draw(g, p, s, t) { g.strokeStyle = '#6a6a70'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 0, 9, 3, 0, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#4a4a50'; for (let i = -7; i <= 7; i += 2) g.fillRect(i, -3, 1, 2); RIG.line(g, -9, 0, -s * 20, 1, '#5a5a60', 0.8); } },
-    // Kit Carson: a long, steady rifle shot
-    trapperrifle: { speed: 680, y: 92, dmg: 8, w: 6, h: 3, fx: 'knock', cool: 1.7, sfx: 'shot', hitSfx: 'punch', word: "TRAPPER'S RIFLE!", life: 1.2,
-      draw(g, p, s, t) { RIG.line(g, -s * 14, 0, 0, 0, 'rgba(255,230,160,0.5)', 1.2); RIG.ball(g, 0, 0, 2, '#9a9aa0'); } },
+    // Kit Carson: a big, bright steel beaver trap skidding along the floor, jaws open; it snaps shut on the foe and knocks them down
+    beavertrap: { speed: 230, y: 4, low: true, trip: true, dmg: 10, w: 30, h: 14, fx: 'trip', cool: 1.8, sfx: 'whoosh', hitSfx: 'clang', word: 'SNAP!',
+      draw(g, p, s, t) { g.save(); g.scale(1.9, 1.9);
+        g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(0, 3, 12, 2.4, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#c8ccd4'; g.lineWidth = 1.8; g.beginPath(); g.ellipse(0, 0, 10, 3.4, 0, 0, Math.PI * 2); g.stroke();   // the base ring
+        g.fillStyle = '#e8ecf2'; g.beginPath(); g.moveTo(-10, 0); g.quadraticCurveTo(0, -9, 10, 0); g.lineTo(9, 0.6); g.quadraticCurveTo(0, -7.6, -9, 0.6); g.closePath(); g.fill();   // the open jaws
+        g.fillStyle = '#ffffff'; for (let i = -7; i <= 7; i += 2.3) { g.beginPath(); g.moveTo(i, -6.5 + Math.abs(i) * 0.35); g.lineTo(i + 0.9, -4.2 + Math.abs(i) * 0.3); g.lineTo(i - 0.9, -4.2 + Math.abs(i) * 0.3); g.fill(); }
+        g.fillStyle = '#d8b040'; g.fillRect(-2, -1, 4, 2);   // the pan
+        g.strokeStyle = '#b8bcc4'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, 0); for (let i = 1; i <= 5; i++) g.lineTo(-10 - s * i * 3, (i % 2) * 1.4); g.stroke();   // the chain
+        g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(-6, -1.6, 4, 0.8);
+        g.restore(); } },
+    // Kit Carson: a rifle shot from the shoulder, a sure shot with a long bright tracer (block it, don't dodge it)
+    trapperrifle: { speed: 900, y: 92, hitscan: true, dmg: 9, w: 8, h: 4, fx: 'knock', cool: 1.6, sfx: 'shot', hitSfx: 'punch', word: "TRAPPER'S RIFLE!", life: 1.0,
+      draw(g, p, s, t) { const gr = g.createLinearGradient(-s * 60, 0, 0, 0); gr.addColorStop(0, 'rgba(255,230,160,0)'); gr.addColorStop(1, 'rgba(255,240,190,0.95)'); g.strokeStyle = gr; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-s * 60, 0); g.lineTo(0, 0); g.stroke(); RIG.ball(g, 0, 0, 2.6, '#fff4d0'); } },
     // Casey Jones: the whippoorwill whistle, so shrill it stuns
     // Champ: Bulwagga Bay Surge, a big curling wave rolling across the floor (it stays low, so it can be jumped)
     surge: { speed: 260, y: 14, low: true, dmg: 9, w: 26, h: 14, fx: 'trip', cool: 1.8, sfx: 'splat', hitSfx: 'splat', word: 'BAY SURGE!', life: 2.4,

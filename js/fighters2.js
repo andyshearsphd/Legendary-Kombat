@@ -259,7 +259,7 @@ const MORE = (() => {
       if (!st.dead) brow(g, 7, -17.4, 4.6, 0.3, 'rgba(10,10,12,1)', 1.4);
     },
     sp1: { kind: 'cloud', name: 'STUPEFYING STENCH', mod: { fx: 'daze', word: 'STUPEFYING!' } },
-    sp2: { kind: 'leap', name: 'ROOFTOP DIVE', mod: { dmg: 13, vy: -520, word: 'ROOFTOP DIVE!' } },
+    sp2: { kind: 'leap', name: 'ROOFTOP DIVE', mod: { home: true, dmg: 13, vy: -950, fx: 'trip', word: 'ROOFTOP DIVE!' } },
     sp3: { kind: 'proj', name: 'FIVE SHOTS BACK', proj: { kind: 'fiveshots' } },
     fatals: [{ id: 'vm_mine', name: 'BACK TO THE MINE' }, { id: 'vm_posse', name: 'TOWN POSSE' }],
   };
@@ -298,7 +298,7 @@ const MORE = (() => {
       R.ball(g, 17, -9, 0.8, '#0a1408');
     },
     sp1: { kind: 'proj', name: 'SPARK WAND', proj: { kind: 'sparks' } },
-    sp2: { kind: 'leap', name: 'FROG LEAP', mod: { dmg: 12, vy: -560, word: 'FROG LEAP!' } },
+    sp2: { kind: 'leap', name: 'FROG LEAP', mod: { home: true, dmg: 12, vy: -800, fx: 'trip', word: 'FROG LEAP!' } },
     sp3: { kind: 'cgrab', name: 'TONGUE LASH', mod: { hold: 'pull', range: 170, dmg: 8, word: 'TONGUE LASH!' } },
     fatals: [{ id: 'frog_fireworks', name: 'FIREWORKS' }],
   };
@@ -447,7 +447,21 @@ const MORE = (() => {
       g.strokeStyle = '#5a5a60'; g.lineWidth = 1.2; g.beginPath(); g.arc(-d.back * 0.5, L * 0.1, 4, 0, PI * 2); g.stroke(); R.line(g, -d.back * 0.5, -L * 0.04, -d.back * 0.5, L * 0.04, '#5a5a60', 1);
     },
     // the rifle comes out only for the Trapper's Rifle, held level
-    frontHand(g, d, J, st) { if (st.move === 'proj' && st.mname === "TRAPPER'S RIFLE") aim(g, J, g => { R.line(g, -14, 3, -2, 1, '#5a3418', 4); R.line(g, -2, 0, 34, 0, '#2a2a30', 1.8); }); },
+    // the Trapper's Rifle is shouldered properly: butt to the shoulder, cheek down, the far hand under the barrel
+    poseMod(p, f, state) {
+      if (state === 'attack' && f.move && (f.move.name || f.projName) === "TRAPPER'S RIFLE") return RIG.P({ hy: 6, lean: 0.12, head: 0.32, aF: [1.05, 2.05], aB: [1.5, 0.25], fF: [16, 0], fB: [-14, 0] });
+      return p;
+    },
+    frontHand(g, d, J, st) {
+      if (st.mname !== "TRAPPER'S RIFLE") return;
+      const k = d.k, a = J.AF.s0, b = J.AB.wr, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      g.save(); g.translate(a[0] - dx / L * 4 * k, a[1] - dy / L * 4 * k); g.rotate(Math.atan2(dy, dx));
+      g.fillStyle = '#5a3418'; g.beginPath(); g.moveTo(-6, -2); g.lineTo(44, -1.2); g.lineTo(44, 1.6); g.lineTo(2, 5); g.lineTo(-6, 4.6); g.closePath(); g.fill();
+      R.line(g, 10, -2.2, 70, -2.2, '#2a2a30', 2.2);
+      // a muzzle flash at the moment of the shot
+      const mt = st.mt || 0; if (mt > 0.14 && mt < 0.24) { g.fillStyle = 'rgba(255,220,120,0.95)'; g.beginPath(); g.moveTo(70, -2.2); g.lineTo(86, -7); g.lineTo(82, -2); g.lineTo(90, 1); g.lineTo(78, 1); g.closePath(); g.fill(); }
+      g.restore();
+    },
     head(g, st) {
       humanHead(g, st, {
         skin: KC_S, chin: 1.4, nose: 1.2, eyeC: '#5a6a7a', browC: 'rgba(110,80,40,0.9)',

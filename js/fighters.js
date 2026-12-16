@@ -318,7 +318,7 @@ const ROSTER = (() => {
       for (const [x, r] of [[5, 2.6], [10, 3.4]]) { g.fillStyle = `rgba(255,30,20,${0.35 * fl})`; g.beginPath(); g.arc(x, -10, r * 2.4, 0, PI * 2); g.fill(); g.fillStyle = '#ff2a1a'; g.beginPath(); g.ellipse(x, -10, r, r * 0.8, 0, 0, PI * 2); g.fill(); g.fillStyle = '#ffd0b0'; g.fillRect(x - 0.6, -11, 1.2, 1); }
     },
     sp1: { kind: 'proj', name: 'RED EYES', proj: { kind: 'redeyes' } },
-    sp2: { kind: 'leap', name: 'GRAVEYARD PERCH', mod: { dmg: 13, vy: -520, word: 'FROM THE TREES!' } },
+    sp2: { kind: 'leap', name: 'GRAVEYARD PERCH', mod: { home: true, dmg: 13, vy: -1300, fx: 'trip', word: 'FROM THE TREES!' } },
     sp3: { kind: 'proj', name: 'WINGBEAT GALE', proj: { kind: 'gust' } },
     fatals: [{ id: 'mothman_cocoon', name: 'COCOON' }, { id: 'mothman_prophecy', name: 'PROPHECY' }],
   };

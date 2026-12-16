@@ -14,12 +14,12 @@ def slug(t): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', t.lower())
 
 # every line the announcer speaks, as the engine passes it to say() (fighter names are added below).
 # Only the announcer talks: the fighters' own lines stay as text bubbles.
-FIXED = ['fight', 'fatality', 'flawless victory', 'choose your fighter', 'finish it',
+FIXED = ['fight', 'fatality', 'flawless victory', 'choose your fighter', 'finish it', 'finish him', 'finish her',
          'round one', 'round two', 'round three', 'round four', 'round five', 'next sighting', 'doppelganger', 'pack hunt']
 # names espeak gets wrong, spelled the way they should sound
 PRONOUNCE = {'dogman': 'dog man', 'mothman': 'moth man', 'pecos': 'pay cuss', 'hodag': 'hoe dag'}
 # shouted lines are slower and deeper
-SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish it': (98, 10)}
+SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish it': (98, 10), 'finish him': (98, 10), 'finish her': (98, 10)}
 
 # fighters (and, once there are bosses, js/bosses.js)
 src = ''.join(open(os.path.join(ROOT, 'js', f)).read() for f in ('fighters.js', 'fighters2.js', 'fighters3.js', 'bosses.js') if os.path.exists(os.path.join(ROOT, 'js', f)))
