@@ -322,6 +322,8 @@ FATAL.add(K => {
     prop({ layer: 'front', draw(g) {
       if (tw.on <= 0) return;
       for (let i = 0; i < 22; i++) { const y = F - i * 10, w = 8 + i * i * 0.12, ph = s.t * 14 + i * 0.6; g.fillStyle = `rgba(120,110,96,${0.55 * tw.on})`; g.beginPath(); g.ellipse(tw.x + Math.sin(ph * 0.3 + i * 0.2) * 6, y, w, 5, 0, 0, PI * 2); g.fill(); g.fillStyle = `rgba(200,190,170,${0.25 * tw.on})`; g.fillRect(tw.x + Math.cos(ph) * w - 2, y - 1, 4, 2); }
+      // his lasso on the twister, holding it off to the side
+      if (s.t > 0.6 && s.t < 3.4) { const h = J(A, 'handF'); g.strokeStyle = '#d8c090'; g.lineWidth = 2; g.beginPath(); g.moveTo(h[0], h[1]); g.quadraticCurveTo((h[0] + tw.x) / 2, Math.min(h[1], F - 120) - 30, tw.x, F - 110); g.stroke(); g.beginPath(); g.ellipse(tw.x, F - 110, 22, 6, 0, 0, PI * 2); g.stroke(); }
       if (tw.inside) for (let i = 0; i < 3; i++) { const a = s.t * 16 + i * 2.1, y = F - 60 - i * 40; g.fillStyle = '#7a0a10'; g.beginPath(); g.arc(tw.x + Math.cos(a) * (14 + i * 10), y, 4, 0, PI * 2); g.fill(); }
     } });
     s.at(0.4, () => { api.sfx('whoosh'); api.bubble('YEEHAW!', A.x, F - 170, { fill: 'gold', size: 13 }); });
@@ -334,7 +336,7 @@ FATAL.add(K => {
       if (t < 2.0) { tw.x = lerp(tw.x, V.x, dt * 1.4); V.scriptPose = PS.dizzy(V.t); return; }
       if (t < 3.2) { tw.x = lerp(tw.x, V.x, dt * 4); const u = (t - 2.0) / 1.2; V.y = F - u * 140; V.x = tw.x + Math.sin(t * 16) * 20 * u; V.scriptPose = PS.air(t * 14); V.ro.noShadow = true; return; }
       if (!tw.inside) { tw.inside = true; V.hidden = true; }
-      tw.x += -A.face * 30 * dt;
+      tw.x += A.face * 30 * dt;   // it drifts off away from Bill, never across him
     };
   };
 
@@ -343,29 +345,46 @@ FATAL.add(K => {
   S.pecos_coyote = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, pack = [];
     for (let i = 0; i < 5; i++) pack.push({ x: api.cam + (i % 2 ? api.W + 40 + i * 30 : -40 - i * 30), tx: 0, ph: i, face: i % 2 ? -1 : 1, off: (i - 2) * 16 });
+    // a coyote: lean, long-legged, long narrow snout, big upright ears, a bushy black-tipped tail carried low,
+    // a gray-tan coat with a pale throat and belly; it trots in, then lunges and tears
     const coyote = (g, c, t) => {
-      g.save(); g.translate(c.x, F); g.scale(c.face * 1.5, 1.5);
-      const run = Math.sin(t * 20 + c.ph), eat = c.eat ? Math.sin(t * 30 + c.ph) * 2 : 0;
-      g.fillStyle = '#8a6a48'; for (const [lx, a] of [[-12, run], [-8, -run], [8, run], [12, -run]]) { g.save(); g.translate(lx, -14); g.rotate(a * 0.5); g.fillRect(-1.4, 0, 2.8, 14); g.restore(); }
-      g.beginPath(); g.ellipse(0, -18, 16, 7, 0, 0, PI * 2); g.fill();
-      g.fillStyle = '#b8987a'; g.beginPath(); g.ellipse(2, -15, 10, 3, 0, 0, PI * 2); g.fill();
-      g.fillStyle = '#6a4a30'; g.beginPath(); g.moveTo(-15, -20); g.quadraticCurveTo(-26, -26, -30, -16); g.quadraticCurveTo(-24, -18, -15, -16); g.fill();
-      g.fillStyle = '#8a6a48'; g.save(); g.translate(16, -22 + (c.eat ? 6 : 0) + eat); g.beginPath(); g.ellipse(0, 0, 6, 5, 0, 0, PI * 2); g.fill(); g.beginPath(); g.moveTo(3, -2); g.lineTo(13, 1); g.lineTo(3, 3); g.fill();
-      R.poly(g, [[-2, -4], [0, -11], [2, -4]], '#6a4a30'); R.poly(g, [[1, -4], [4, -10], [5, -3]], '#6a4a30'); g.fillStyle = '#e8c020'; g.fillRect(2, -2, 1.6, 1.2);
-      if (c.eat) { g.fillStyle = '#8a0010'; g.fillRect(6, 1, 6, 1.6); }
-      g.restore(); g.restore();
+      g.save(); g.translate(c.x, F); g.scale(c.face * 1.45, 1.45);
+      const run = c.mv ? Math.sin(t * 18 + c.ph) * 0.7 : 0.08, eat = c.eat ? Math.sin(t * 30 + c.ph) : 0, low = c.eat ? 5 : 0;
+      const COAT = '#7a6650', DARK = '#4a3a2a', PALE = '#b8a688';
+      // far legs, then body, then near legs (two-jointed, with paws)
+      const leg = (x, a, c2, back) => { g.save(); g.translate(x, -22 + low * 0.5); g.rotate(a * 0.55); g.fillStyle = c2; g.beginPath(); g.moveTo(-2.4, 0); g.lineTo(2.4, 0); g.lineTo(1.6, 10); g.lineTo(-1.2, 10); g.fill();
+        g.translate(0.2, 10); g.rotate(back ? 0.5 : -0.35 + a * 0.3); g.fillRect(-1, 0, 2, 10); g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(back ? -1 : 1.4, 10.5, 2.4, 1.2, 0, 0, PI * 2); g.fill(); g.restore(); };
+      leg(-11, -run, DARK, true); leg(10, run, DARK, false);
+      // tail: bushy, low, black tip
+      g.fillStyle = COAT; g.beginPath(); g.moveTo(-15, -26 + low); g.quadraticCurveTo(-26, -22 + run, -30, -12 + run * 2); g.quadraticCurveTo(-24, -14, -15, -21 + low); g.fill();
+      g.fillStyle = '#1a1410'; g.beginPath(); g.ellipse(-29, -13 + run * 2, 3, 2.2, 0.6, 0, PI * 2); g.fill();
+      // the body: deep chest, tucked waist, a darker saddle on the back
+      const gr = g.createLinearGradient(0, -34, 0, -16); gr.addColorStop(0, '#6a5a46'); gr.addColorStop(0.5, COAT); gr.addColorStop(1, PALE);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(-16, -27 + low); g.quadraticCurveTo(-4, -32 + low, 10, -30 + low); g.quadraticCurveTo(16, -28 + low, 15, -19 + low); g.quadraticCurveTo(4, -17 + low, -4, -21 + low); g.quadraticCurveTo(-12, -19 + low, -16, -22 + low); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(40,30,20,0.35)'; g.beginPath(); g.ellipse(-2, -29 + low, 11, 2.4, 0, 0, PI * 2); g.fill();
+      leg(-8, run, COAT, true); leg(13, -run, COAT, false);
+      // the head: neck up and forward (down to the meal when eating), long snout, big ears, yellow eye
+      g.save(); g.translate(14, -29 + low * 1.6 + eat * 1.5); g.rotate(c.eat ? 0.6 : -0.1);
+      g.fillStyle = COAT; g.beginPath(); g.moveTo(-4, 4); g.quadraticCurveTo(0, -6, 6, -5); g.lineTo(17, -1.5); g.quadraticCurveTo(18, 1.5, 15, 2); g.lineTo(6, 4); g.closePath(); g.fill();
+      g.fillStyle = PALE; g.beginPath(); g.moveTo(4, 1.5); g.lineTo(15, 1.8); g.lineTo(6, 4); g.fill();
+      g.fillStyle = '#1a1410'; g.beginPath(); g.arc(17, -1.2, 1.1, 0, PI * 2); g.fill();
+      R.poly(g, [[1, -4.5], [2, -13], [5.5, -5]], DARK); R.poly(g, [[2.2, -5], [2.8, -10.5], [4.6, -5.2]], '#d8b8a0');
+      g.fillStyle = '#e8c020'; g.beginPath(); g.ellipse(7.5, -3, 1.3, 0.8, -0.2, 0, PI * 2); g.fill(); g.fillStyle = '#0a0806'; g.fillRect(7.3, -3.4, 0.6, 0.8);
+      if (c.eat) { g.fillStyle = '#8a0010'; g.beginPath(); g.moveTo(8, 2.5); g.lineTo(16, 2.2); g.lineTo(12, 4.5 + Math.abs(eat) * 2); g.fill(); g.fillStyle = '#f0e8d8'; g.fillRect(13, 1.8, 0.8, 1.4); }
+      g.restore();
+      g.restore();
     };
     prop({ layer: 'front', draw(g) { for (const c of pack) coyote(g, c, s.t); } });
     s.at(0.6, () => { api.sfx('whoosh'); api.bubble('*WHISTLE*', A.x, F - 170, { fill: 'white', size: 12 }); });
-    s.at(1.0, () => { api.sfx('howl'); });
+    s.at(1.0, () => { api.sfx('coyote'); });
     s.at(2.6, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); api.sfx('scream'); for (const c of pack) c.eat = true; });
     for (let i = 0; i < 7; i++) s.at(3.0 + i * 0.35, () => { api.sfx(i % 2 ? 'chomp' : 'gnaw'); FX.blood(V.x + rnd(-30, 30), F - 10, 16, rnd(-1, 1), 1); if (i % 2) FX.gib(ALL_GIBS[i], V.x, F - 12, rnd(-220, 220), rnd(-360, -200), { trail: true }); });
-    s.at(5.6, () => { V.ro.skeleton = true; V.ro.gore = true; for (const c of pack) { c.eat = false; c.face = -c.face; c.tx = c.face > 0 ? api.cam + api.W + 120 : api.cam - 120; } api.sfx('howl'); });
+    s.at(5.6, () => { V.ro.skeleton = true; V.ro.gore = true; for (const c of pack) { c.eat = false; c.face = -c.face; c.tx = c.face > 0 ? api.cam + api.W + 120 : api.cam - 120; } api.sfx('coyote'); });
     s.at(7.4, () => { s.done = true; });
     s.tick = (t, dt) => {
       for (const c of pack) {
-        if (t < 5.6) c.tx = V.x - c.face * (22 + Math.abs(c.off)) ;
-        c.x += Math.sign(c.tx - c.x) * Math.min(Math.abs(c.tx - c.x), 300 * dt);
+        if (t < 5.6) c.tx = V.x - c.face * (26 + Math.abs(c.off) * 1.6);
+        const step = Math.sign(c.tx - c.x) * Math.min(Math.abs(c.tx - c.x), 300 * dt); c.x += step; c.mv = Math.abs(step) > 0.5;
       }
       // he leans back and grins
       A.scriptPose = t < 1.0 ? P({ hy: 6, lean: 0.0, head: -0.2, aF: [2.6, 2.4], aB: [0.4, 0.5], fF: [14, 0], fB: [-14, 0] }) : P({ hy: 9, lean: -0.3, head: -0.25, aF: [2.4, 2.6], aB: [2.4, 2.6], fF: [16, 0], fB: [-12, 0] });

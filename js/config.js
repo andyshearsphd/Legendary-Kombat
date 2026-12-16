@@ -361,7 +361,7 @@ window.GAME = {
         draw(g, f, t) { if (t < 1.2) { const h = fj(f, 'handR'); g.save(); g.translate(h[0], h[1] - 4); g.rotate(t * 14); R.line(g, -14, 0, 14, 0, '#2a2a30', 2); R.line(g, -14, 0, -6, 0, '#5a3418', 3.6); g.restore(); } } },
       // twirls the rattlesnake like a lasso and howls like a coyote
       pecos: { fp: t => ({ aR: [2.9, 0.2], aL: [0.3, 0.3], head: t > 1.4 ? -0.4 : 0, jaw: t > 1.4 && t < 2.6 ? 1 : 0 }),
-        fx(f, t) { if (once(f, 'y', t, 1.4)) { SFX.howl(); bubble(f, 'YIP YIP AROOO!', 'white'); } },
+        fx(f, t) { if (once(f, 'y', t, 0.9)) { SFX.coyote(); } if (once(f, 'yb', t, 1.4)) bubble(f, 'YIP YIP AROOO!', 'white'); },
         draw(g, f, t) { const h = fj(f, 'handR'); g.strokeStyle = '#8a7040'; g.lineWidth = 2; g.beginPath(); g.ellipse(h[0], h[1] - 8, 18, 5, 0, 0, PI * 2); g.stroke(); const a = t * 12; R.ball(g, h[0] + Math.cos(a) * 18, h[1] - 8 + Math.sin(a) * 5, 2.4, '#7a6030'); } },
       // cracks the whip, spits, tips her hat
       calamity: { fp: t => t < 0.6 ? { aR: [2.6, 0.4], aL: [0.3, 0.2] } : t < 1.4 ? { aR: [1.2, 0.2], aL: [0.3, 0.2], head: -0.1 } : { aR: [2.4, 2.3], aL: [0.3, 0.2] },

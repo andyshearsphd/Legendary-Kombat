@@ -1,5 +1,5 @@
 // Legendary Kombat: home arenas added in the Dec 2026 playtest (the Alamo, the Wexford County woods, Leeds Point and
-// a Fresno park), plus rebuilt Flatwoods Hill, Oneida County Fair and Johnny Appleseed Park.
+// a Fresno park, the Pecos River Canyon), plus rebuilt Flatwoods Hill, Oneida County Fair and Johnny Appleseed Park.
 // js/stages.js merges these in; each still gets the shared gothic finish from js/stages3.js.
 'use strict';
 const STAGES4 = (() => {
@@ -10,6 +10,7 @@ const STAGES4 = (() => {
     alamo:    { sky: ['#060a20', '#141c44', '#3a2c58', '#8a4a48'], moon: [980, 46, 14, '#f4ecd8'], stars: 110, light: [980, 46, 'rgba(230,210,180,0.42)'], band: 'rgba(210,150,130,0.15)', fog: 'rgba(170,150,150,0.16)', grade: ['#3a3a8a', '#b06a4a'], sheen: 'rgba(240,200,160,0.12)', live: ['fireflies'] },
     wexford:  { sky: ['#02060e', '#071624', '#10283a', '#1e3c44'], moon: [300, 40, 16, '#eef4f0'], stars: 150, light: [300, 40, 'rgba(180,220,230,0.45)'], shafts: 6, band: 'rgba(110,170,190,0.14)', fog: 'rgba(120,160,170,0.2)', grade: ['#1a4a6a', '#2a5a3a'], sheen: 'rgba(160,210,220,0.12)', live: ['mist'] },
     leeds:    { sky: ['#04060e', '#0e1426', '#26263a', '#4a3a3a'], moon: [1010, 52, 12, '#f0e8e0'], stars: 120, light: [1010, 52, 'rgba(220,200,200,0.4)'], shafts: 3, band: 'rgba(180,140,150,0.14)', fog: 'rgba(170,160,170,0.2)', grade: ['#3a2a5a', '#7a4a3a'], sheen: 'rgba(230,220,200,0.14)', live: ['mist'] },
+    pecos:    { sky: ['#0a0a22', '#2a1a3a', '#7a3a3a', '#d8803a'], stars: 40, light: [300, 120, 'rgba(255,170,90,0.42)'], band: 'rgba(240,150,80,0.2)', fog: 'rgba(200,140,100,0.16)', grade: ['#4a2a6a', '#d0803a'], sheen: 'rgba(255,190,130,0.14)', live: ['fireflies'] },
     fresno:   { sky: ['#050822', '#121a46', '#3a2456', '#a8543c'], stars: 50, light: [760, 120, 'rgba(255,190,120,0.42)'], band: 'rgba(230,140,90,0.18)', fog: 'rgba(180,140,150,0.16)', grade: ['#3a3aa0', '#c0703a'], sheen: 'rgba(255,200,150,0.14)', live: ['fireflies'] },
   });
   const sky = (B, id) => LKV.sky(B, id);
@@ -170,6 +171,40 @@ const STAGES4 = (() => {
   }
 
   // =====================================================================================
+  // PECOS RIVER CANYON: West Texas at dusk. Layered limestone canyon walls, the Pecos far below, desert scrub, and a
+  // tornado on the horizon (the one Pecos Bill rode).
+  // =====================================================================================
+  function pecos(B, F) {
+    sky(B, 'pecos'); setSeed(441); stars(B, 30, 40);
+    // the far mesas, flat-topped, purple in the dusk
+    B.fillStyle = '#3a2440'; B.beginPath(); B.moveTo(0, 130); for (const [x, y] of [[90, 130], [110, 104], [300, 104], [330, 128], [520, 128], [540, 112], [700, 112], [730, 132], [980, 132], [1000, 100], [1180, 100], [1210, 126], [BW, 126]]) B.lineTo(x, y); B.lineTo(BW, 200); B.lineTo(0, 200); B.fill();
+    // the tornado on the horizon: a dark funnel from the cloud base down to a dust skirt
+    const tx = 720; B.fillStyle = 'rgba(60,50,60,0.9)'; B.beginPath(); B.ellipse(tx + 40, 40, 160, 22, 0, 0, PI * 2); B.fill();
+    for (let i = 0; i < 30; i++) { const u = i / 30, y = 52 + u * 74, w = 26 - u * 22 + Math.sin(u * 9) * 2, x = tx + Math.sin(u * 3.2) * 18; B.fillStyle = `rgba(110,96,100,${0.9 - u * 0.2})`; B.beginPath(); B.ellipse(x, y, w, 3.4, 0, 0, PI * 2); B.fill(); }
+    B.fillStyle = 'rgba(120,90,70,0.45)'; B.beginPath(); B.ellipse(tx + 4, 128, 30, 7, 0, 0, PI * 2); B.fill();
+    // the canyon: two banded limestone walls dropping to the river, near the edges
+    const wall = (x0, x1, top, dir) => { for (let b = 0; b < 7; b++) { const y = top + b * 10, c = ['#9a5a3a', '#b8764a', '#8a4a30', '#c88a58', '#7a4030', '#a86a42', '#6a3628'][b];
+        B.fillStyle = c; B.beginPath(); B.moveTo(x0, y); for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * 12) B.lineTo(x + rr(-2, 2), y + rr(-2, 2) + (x - x0) * dir * 0.02 * b); B.lineTo(x1, y + 14); B.lineTo(x0, y + 14); B.fill(); }
+      B.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 26; i++) B.fillRect(rr(Math.min(x0, x1), Math.max(x0, x1)), top + rr(0, 70), rr(1, 2), rr(6, 16)); };
+    wall(0, 420, 110, 1); wall(BW, 860, 116, -1);
+    // the cliff faces dropping into the gorge: jagged edges, shadowed, with fallen talus at the foot
+    for (const [ex, dir] of [[420, 1], [860, -1]]) { B.fillStyle = '#4a2418'; B.beginPath(); B.moveTo(ex - dir * 30, 110); for (let y = 110; y <= 190; y += 8) B.lineTo(ex + dir * (rr(-6, 10) + (y - 110) * 0.35), y); B.lineTo(ex - dir * 30, 190); B.fill();
+      for (let i = 0; i < 10; i++) { B.fillStyle = '#6a3a26'; B.beginPath(); B.ellipse(ex + dir * rr(10, 50), rr(178, 188), rr(3, 7), rr(2, 4), 0, 0, PI * 2); B.fill(); } }
+    // the Pecos down in the gorge, a thin bright ribbon
+    B.fillStyle = '#4a2a20'; B.fillRect(420, 150, 440, 40); B.fillStyle = '#c8a070'; B.beginPath(); B.moveTo(420, 176); B.quadraticCurveTo(640, 166, 860, 178); B.lineTo(860, 184); B.quadraticCurveTo(640, 172, 420, 182); B.fill();
+    // desert scrub on the rim: prickly pear, yucca, mesquite, a longhorn skull
+    const pear = (x, y) => { for (const [dx, dy, r] of [[0, 0, 6], [6, -8, 5], [-6, -9, 5], [2, -16, 4]]) { B.fillStyle = '#3a5a2a'; B.beginPath(); B.ellipse(x + dx, y + dy, r * 0.8, r, 0, 0, PI * 2); B.fill(); } B.fillStyle = '#c83a5a'; B.fillRect(x + 4, y - 20, 2, 2); };
+    const yucca = (x, y) => { B.strokeStyle = '#4a6a3a'; B.lineWidth = 1.4; for (let i = 0; i < 12; i++) { const a = -PI / 2 + (i - 5.5) * 0.18; B.beginPath(); B.moveTo(x, y); B.lineTo(x + Math.cos(a) * 16, y + Math.sin(a) * 16); B.stroke(); } B.strokeStyle = '#3a2a18'; B.beginPath(); B.moveTo(x, y - 14); B.lineTo(x + 2, y - 40); B.stroke(); for (let i = 0; i < 6; i++) { B.fillStyle = '#e8e0c0'; B.fillRect(x + 1 + rr(-3, 3), y - 40 + i * 4, 2, 2); } };
+    const mesq = (x, y, s2) => { B.strokeStyle = '#2a1e14'; B.lineWidth = 2 * s2; for (let i = 0; i < 4; i++) { B.beginPath(); B.moveTo(x, y); B.quadraticCurveTo(x + (i - 1.5) * 10 * s2, y - 20 * s2, x + (i - 1.5) * 18 * s2, y - 32 * s2); B.stroke(); } for (let i = 0; i < 14; i++) { B.fillStyle = 'rgba(70,80,40,0.8)'; B.beginPath(); B.ellipse(x + rr(-28, 28) * s2, y - rr(24, 40) * s2, 6 * s2, 3 * s2, 0, 0, PI * 2); B.fill(); } };
+    mesq(130, 186, 1.2); mesq(1150, 186, 1.3); pear(330, 186); pear(980, 184); yucca(240, 186); yucca(1060, 186); pear(560, 188); yucca(760, 188);
+    B.fillStyle = '#e8e0d0'; B.beginPath(); B.ellipse(700, 184, 6, 4, 0, 0, PI * 2); B.fill(); B.strokeStyle = '#e8e0d0'; B.lineWidth = 2; B.beginPath(); B.moveTo(694, 182); B.quadraticCurveTo(680, 176, 670, 180); B.moveTo(706, 182); B.quadraticCurveTo(720, 176, 730, 180); B.stroke();
+    fog(B, 150, 30, 'rgba(200,130,90,0.2)'); vignette(B, BW);
+    // the floor: red caliche and rock
+    pfloor(F, 'plain', '#7a4a30', '#3a2014', { rows: 8 });
+    setSeed(442); speckle(F, 0, FY, AWX, H - FY, 1200, 0.5, 0.1); for (let i = 0; i < 40; i++) { F.fillStyle = shade('#6a4030', rr(-0.2, 0.2)); F.beginPath(); F.ellipse(rr(0, AWX), rr(FY + 4, H), rr(4, 10), rr(2, 4), 0, 0, PI * 2); F.fill(); }
+  }
+
+  // =====================================================================================
   // FLATWOODS HILL 1952 (rebuilt): the fight is up on the hill. The ground climbs from the misty valley and the farm on the
   // left to the summit on the right, where the pulsing light marks the spot the "meteor" came down.
   // =====================================================================================
@@ -286,9 +321,10 @@ const STAGES4 = (() => {
       wexford: { name: 'WEXFORD COUNTY WOODS', draw: wexford, tune: 0 },
       leeds: { name: 'LEEDS POINT', draw: leeds, tune: 6 },
       fresno: { name: 'FRESNO PARK', draw: fresno, tune: 7 },
+      pecos: { name: 'PECOS RIVER CANYON', draw: pecos, tune: 3 },
     },
     // rebuilt arenas replace the old draw functions
     redraw: { flatwoods, oneida, appleseed },
-    rotation: ['alamo', 'wexford', 'leeds', 'fresno'],
+    rotation: ['alamo', 'wexford', 'leeds', 'fresno', 'pecos'],
   };
 })();

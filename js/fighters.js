@@ -345,11 +345,12 @@ const ROSTER = (() => {
       if (st.move === 'swing') {
         // a live rattlesnake for a whip
         held(g, J, 6, g => { g.strokeStyle = '#8a7040'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(20, -12, 40, 10, 62, 0); g.stroke(); g.strokeStyle = '#4a3a1a'; g.setLineDash([2, 3]); g.lineWidth = 1.2; g.stroke(); g.setLineDash([]); R.ball(g, 63, 0, 2.6, '#7a6030'); R.poly(g, [[64, -1], [69, 1], [64, 2]], '#e0d0b0'); });
-      } else if (st.move === 'blow') {
+      } else if (st.mname === 'BRANDING IRON') {
         // the branding iron, glowing
         held(g, J, 26, (g, L) => { R.line(g, -4, 0, L, 0, '#3a3a40', 1.8); g.strokeStyle = '#ff6a1a'; g.lineWidth = 2; g.strokeRect(L, -4, 6, 8); g.fillStyle = 'rgba(255,140,40,0.4)'; g.beginPath(); g.arc(L + 3, 0, 7, 0, PI * 2); g.fill(); });
-      } else if (st.move === 'cgrab') {
-        held(g, J, 4, g => { g.strokeStyle = '#d8c090'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(14, 0, 10, 6, 0, 0, PI * 2); g.stroke(); });
+      } else if (st.mname === 'LASSO' && (st.mt || 0) < 0.12) {
+        // the loop twirling in his hand before the throw (the engine's rope tether takes over once it's thrown)
+        held(g, J, 4, g => { g.strokeStyle = '#d8c090'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(14, 0, 10, 6, (st.t || 0) * 12, 0, PI * 2); g.stroke(); });
       }
     },
     head(g, st) {
@@ -361,8 +362,17 @@ const ROSTER = (() => {
         mouth(g) { if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.4, -4.6, 1.5, 1.3, 0, 0, PI * 2); g.fill(); return; } R.line(g, 8.6, -4.6, 11.4, -5.4, 'rgba(90,30,25,0.9)', 0.9); },
       });
     },
-    sp1: { kind: 'cgrab', name: 'LASSO', mod: { hold: 'pull', range: 170, dmg: 9, word: 'ROPED!' } },
-    sp2: { kind: 'blow', name: 'BRANDING IRON', mod: { dmg: 10, fire: true, fx: 'knock', word: 'BRANDED!' } },
+    // Branding Iron: the arm drives the iron into the foe and holds it there, smoke and a sizzle
+    poseMod(p, f, state) {
+      if (state !== 'attack' || !f.move || f.move.name !== 'BRANDING IRON') return p;
+      if (f.grabbed) { if (!f.st2.sizzled) { f.st2.sizzled = true; SFX.sizzle && SFX.sizzle(0.7); }
+        if (Math.random() < 0.6) FX.puff(f.x + f.face * 46 * f.d.k, f.y - 70 * f.d.k, 'rgba(200,200,200,0.5)', 1, 3);
+        return RIG.P({ hy: 8, lean: 0.4, head: 0.2, aF: [1.6, 0.05], aB: [1.4, 0.5], fF: [18, 0], fB: [-14, 0] }); }
+      f.st2.sizzled = false; return p;
+    },
+    sp1: { kind: 'cgrab', name: 'LASSO', mod: { hold: 'pull', range: 170, dmg: 9, word: 'ROPED!', pullDaze: 1.1, tether: { from: 'handF', style: 'rope', color: '#d8c090', width: 2 } } },
+    // the iron lands and stays on the foe for about half a second, sizzling, then lets go
+    sp2: { kind: 'cgrab', name: 'BRANDING IRON', mod: { hold: 'stun', range: 62, dmg: 12, word: 'BRANDED!' } },
     sp3: { kind: 'swing', name: 'RATTLESNAKE WHIP', mod: { style: 'whip', dmg: 11, fx: 'stun', box: [0, 110, 30, 100], word: 'RATTLER!' } },
     fatals: [{ id: 'pecos_twister', name: 'TWISTER' }, { id: 'pecos_coyote', name: 'COYOTE SUPPER' }],
   };
