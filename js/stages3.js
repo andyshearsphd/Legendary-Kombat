@@ -160,9 +160,7 @@ const LKV = (() => {
       for (let i = 0; i < 40; i++) tuft(B, rr(0, BW), 186, rr(8, 16), '#2a4030');
     },
     taos(B, F) {
-      setSeed(313); B.fillStyle = 'rgba(20,16,40,0.9)'; B.beginPath(); B.moveTo(0, 120); B.lineTo(200, 84); B.lineTo(420, 62); B.lineTo(640, 80); B.lineTo(900, 70); B.lineTo(1280, 110); B.lineTo(1280, 140); B.lineTo(0, 140); B.fill();   // Taos Mountain behind the plaza
-      for (const x of [150, 330, 950, 1130]) ristra(B, x, 128, 22);
-      farolitos(B, 40, 1260, 186);
+      setSeed(313); farolitos(B, 40, 1260, 186);   // the mountain and the pueblo are in the arena itself (js/stages2.js)
     },
     canton(B, F) {
       setSeed(314); for (const x of [380, 900]) steamCloud(B, x, 140, 1.6, 'rgba(210,200,200,0.13)');

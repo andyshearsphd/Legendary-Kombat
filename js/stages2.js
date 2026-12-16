@@ -222,21 +222,63 @@ const MORESTAGES = (() => {
     setSeed(162); for (let i = 0; i < 80; i++) { F.fillStyle = shade('#4a3018', rr(-0.3, 0.2)); F.beginPath(); F.ellipse(rr(0, AWX), rr(FY + 2, H), rr(2, 4), rr(1, 2), rr(0, 3), 0, PI * 2); F.fill(); }
   }
 
-  // ---------- TAOS PLAZA: Taos, New Mexico. Adobe walls, fur-trade goods, the mountains ----------
+  // ---------- TAOS PLAZA: Taos, New Mexico. The plaza's stepped adobe buildings, Taos Mountain, and Taos Pueblo in the
+  // distance beyond the town (the fight stays in the plaza). Ladders, vigas, ristras, lit windows, farolitos and a crowd ----------
+  // a stepped, multilevel adobe block: tiers set back one above another, each with vigas, small windows and doors,
+  // ladders leaning up to the roofs; s scales it, lit lights some windows
+  function adobeBlock(B, x, base, tiers, s, col, lit) {
+    let w = tiers[0][0] * s, left = x;
+    for (let t = 0; t < tiers.length; t++) {
+      const [tw, th, off] = tiers[t], W = tw * s, Hh = th * s, bx = x + off * s, by = base - tiers.slice(0, t).reduce((a, r) => a + r[1] * s, 0);
+      B.fillStyle = shade(col, -t * 0.04); B.beginPath(); B.moveTo(bx, by); B.lineTo(bx, by - Hh + 2 * s); B.quadraticCurveTo(bx + 1 * s, by - Hh, bx + 4 * s, by - Hh); B.lineTo(bx + W - 4 * s, by - Hh); B.quadraticCurveTo(bx + W - 1 * s, by - Hh, bx + W, by - Hh + 2 * s); B.lineTo(bx + W, by); B.fill();
+      B.fillStyle = 'rgba(0,0,0,0.22)'; B.fillRect(bx + W - 5 * s, by - Hh, 5 * s, Hh);   // the shaded side
+      B.fillStyle = 'rgba(255,230,190,0.08)'; B.fillRect(bx, by - Hh, W, 1.6 * s);
+      for (let vx = bx + 5 * s; vx < bx + W - 4 * s; vx += 9 * s) { B.fillStyle = '#3a2414'; B.fillRect(vx, by - Hh + 3 * s, 2.4 * s, 2 * s); }   // vigas
+      for (let k = 0; k < Math.floor(W / (16 * s)); k++) { const wx = bx + 6 * s + k * 16 * s, wy = by - Hh * 0.62; if (rand() < 0.35) { B.fillStyle = '#1a100a'; B.fillRect(wx, wy, 4 * s, 7 * s); } else { B.fillStyle = lit && rand() < 0.5 ? 'rgba(255,190,110,0.85)' : '#1a120c'; B.fillRect(wx, wy, 4 * s, 4 * s); } }
+      // a ladder up to the next roof
+      if (t < tiers.length - 1) { const lx = bx + W * 0.7; B.strokeStyle = '#5a3a20'; B.lineWidth = Math.max(1, 0.9 * s); B.beginPath(); B.moveTo(lx, by - Hh); B.lineTo(lx + 2 * s, by - Hh - 16 * s); B.moveTo(lx + 5 * s, by - Hh); B.lineTo(lx + 7 * s, by - Hh - 16 * s); B.stroke();
+        for (let r = 3; r < 16; r += 3) { B.beginPath(); B.moveTo(lx + r * 0.12 * s, by - Hh - r * s); B.lineTo(lx + 5 * s + r * 0.12 * s, by - Hh - r * s); B.stroke(); } }
+    }
+  }
   function taos(B, F) {
     LKV.sky(B, 'taos');   // the vivid night sky (js/stages3.js)
     setSeed(171); stars(B, 140, 80); moon(B, 1000, 34, 14, '#f0e4c8');
-    B.fillStyle = '#16121a'; B.beginPath(); B.moveTo(0, 110); B.lineTo(200, 60); B.lineTo(380, 100); B.lineTo(600, 46); B.lineTo(820, 96); B.lineTo(1040, 64); B.lineTo(BW, 100); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
-    // adobe fronts with vigas (roof beams) sticking out, a portal walkway, strings of chiles
-    for (const [x, w, h] of [[30, 220, 80], [270, 180, 64], [470, 240, 90], [730, 200, 70], [950, 280, 84]]) {
-      B.fillStyle = '#6a4a34'; B.beginPath(); B.moveTo(x, 186); B.lineTo(x, 186 - h + 4); B.quadraticCurveTo(x + 2, 186 - h, x + 8, 186 - h); B.lineTo(x + w - 8, 186 - h); B.quadraticCurveTo(x + w - 2, 186 - h, x + w, 186 - h + 4); B.lineTo(x + w, 186); B.fill();
-      B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(x, 186 - h * 0.4, w, h * 0.4);
-      for (let i = x + 10; i < x + w - 6; i += 18) { B.fillStyle = '#3a2414'; B.fillRect(i, 186 - h + 8, 5, 4); }
-      win(B, x + w * 0.3, 186 - h + 24, 16, 18, (x / 10) % 2 === 1); B.fillStyle = '#2a1a10'; B.fillRect(x + w * 0.6, 186 - 34, 18, 34);
-      for (let k = 0; k < 2; k++) { const cx2 = x + 20 + k * (w - 40); for (let j = 0; j < 7; j++) { B.fillStyle = '#7a1010'; B.beginPath(); B.ellipse(cx2, 186 - h + 22 + j * 4, 2, 2.4, 0, 0, PI * 2); B.fill(); } }
+    // Taos Mountain, big and dark behind everything
+    B.fillStyle = '#1a1424'; B.beginPath(); B.moveTo(0, 120); B.lineTo(160, 86); B.lineTo(330, 70); B.lineTo(520, 40); B.lineTo(700, 58); B.lineTo(900, 76); B.lineTo(1100, 92); B.lineTo(BW, 110); B.lineTo(BW, 190); B.lineTo(0, 190); B.fill();
+    B.fillStyle = 'rgba(200,190,220,0.08)'; B.beginPath(); B.moveTo(480, 52); B.lineTo(520, 40); B.lineTo(560, 50); B.lineTo(520, 60); B.fill();
+    // Taos Pueblo in the distance: the multistory north house, terraces stepping up five levels, ladders, the creek
+    setSeed(172);
+    adobeBlock(B, 640, 146, [[150, 12, 0], [120, 11, 10], [92, 11, 18], [62, 11, 26], [34, 10, 32]], 1.05, '#8a6a52', false);
+    adobeBlock(B, 815, 148, [[110, 11, 0], [84, 11, 8], [56, 10, 16], [30, 9, 22]], 1.05, '#86684e', false);
+    B.fillStyle = 'rgba(150,170,200,0.3)'; B.fillRect(800, 147, 20, 2);
+    B.fillStyle = 'rgba(230,210,190,0.55)'; B.font = '8px Georgia, "Times New Roman", serif'; B.textAlign = 'center'; B.fillText('TAOS PUEBLO', 720, 82);
+    // the plaza: stepped two- and three-level adobe buildings around it, portals with posts, kiva chimneys
+    setSeed(173);
+    const blocks = [[0, [[230, 46, 0], [170, 32, 20], [96, 26, 48]]], [250, [[200, 52, 0], [140, 34, 34]]], [880, [[210, 50, 0], [150, 36, 30], [80, 26, 56]]], [1100, [[200, 44, 0], [130, 30, 40]]]];
+    for (const [x, tiers] of blocks) {
+      adobeBlock(B, x, 186, tiers, 1, '#8a5e40', true);
+      // the portal along the ground floor: a roof on carved posts
+      const W0 = tiers[0][0]; B.fillStyle = '#4a2e1a'; B.fillRect(x - 4, 186 - 34, W0 + 8, 5); for (let px = x; px <= x + W0; px += 34) { B.fillRect(px, 186 - 30, 4, 30); B.fillRect(px - 3, 186 - 32, 10, 3); }
+      // a rounded kiva chimney
+      const cx = x + W0 * 0.3, top = 186 - tiers.reduce((a, r) => a + r[1], 0); B.fillStyle = '#7a523a'; B.beginPath(); B.moveTo(cx - 6, top + 2); B.lineTo(cx - 5, top - 12); B.quadraticCurveTo(cx, top - 16, cx + 5, top - 12); B.lineTo(cx + 6, top + 2); B.fill();
+      for (let k = 0; k < 3; k++) { B.fillStyle = `rgba(160,150,160,${0.2 - k * 0.05})`; B.beginPath(); B.arc(cx + k * 4, top - 20 - k * 10, 4 + k * 3, 0, PI * 2); B.fill(); }
+      // ristras hanging from the portal
+      for (let k = 0; k < 2; k++) { const rx = x + 20 + k * (W0 - 40); for (let j = 0; j < 7; j++) { B.fillStyle = j % 2 ? '#8a1410' : '#6a0e0a'; B.beginPath(); B.ellipse(rx, 186 - 28 + j * 3.6, 3, 2.2, 0, 0, PI * 2); B.fill(); } }
     }
+    // the old church front at the far end of the plaza: a plain adobe facade, a small bell arch
+    B.fillStyle = '#9a6a4a'; B.fillRect(470, 112, 120, 74); B.fillStyle = '#8a5e40'; B.fillRect(510, 96, 40, 18); B.fillStyle = '#1a100a'; B.beginPath(); B.arc(530, 106, 6, PI, 0); B.fillRect(524, 106, 12, 6); B.fill();
+    B.fillStyle = '#3a2414'; B.fillRect(514, 150, 32, 36); B.fillStyle = '#e8dcc0'; B.fillRect(527, 82, 6, 14); B.fillRect(523, 86, 14, 4);
     // furs stacked for trade
-    for (let i = 0; i < 4; i++) { B.fillStyle = ['#4a3020', '#5a4028', '#3a2818', '#6a4a30'][i]; B.beginPath(); B.ellipse(660, 182 - i * 5, 22 - i * 2, 4, 0, 0, PI * 2); B.fill(); }
+    for (let i = 0; i < 4; i++) { B.fillStyle = ['#4a3020', '#5a4028', '#3a2818', '#6a4a30'][i]; B.beginPath(); B.ellipse(700, 182 - i * 5, 22 - i * 2, 4, 0, 0, PI * 2); B.fill(); }
+    // the crowd around the plaza: serapes and blankets, broad hats, rebozos, a few kids
+    setSeed(174);
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 34; i++) { const x = rr(0, BW), y = 186 - row * 5, h = rr(24, 32) * (i % 7 === 0 ? 0.65 : 1); if (x > 450 && x < 610) continue;
+      const blanket = ['#7a2a1a', '#2a4a6a', '#6a5a2a', '#4a2a3a', '#3a3a3a'][i % 5];
+      B.fillStyle = '#1a140e'; B.fillRect(x - 4, y - h * 0.45, 8, h * 0.45);
+      B.fillStyle = blanket; B.beginPath(); B.moveTo(x - 7, y - h * 0.4); B.lineTo(x - 5, y - h); B.lineTo(x + 5, y - h); B.lineTo(x + 7, y - h * 0.4); B.fill();
+      B.fillStyle = 'rgba(255,255,255,0.15)'; for (let k = 0; k < 3; k++) B.fillRect(x - 6, y - h + 4 + k * 4, 12, 1);
+      B.fillStyle = '#b8805a'; B.beginPath(); B.arc(x, y - h - 4, 3.6, 0, PI * 2); B.fill();
+      B.fillStyle = '#14100c'; if (i % 3 === 0) { B.beginPath(); B.ellipse(x, y - h - 6, 9, 2, 0, 0, PI * 2); B.fill(); B.beginPath(); B.arc(x, y - h - 7, 3.6, PI, 0); B.fill(); } else if (i % 3 === 1) { B.beginPath(); B.arc(x, y - h - 5, 5, PI, 0); B.fill(); B.fillRect(x - 5, y - h - 5, 2, 8); } }
     fog(B, 160, 30, 'rgba(110,80,70,0.25)'); vignette(B, BW);
     pfloor(F, 'plain', '#5a4030', '#2a1c12', { rows: 8 });
     speckle(F, 0, FY, AWX, H - FY, 1400, 0.45, 0.08);
