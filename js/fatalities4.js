@@ -887,6 +887,85 @@ FATAL.add(K => {
     };
   };
 
+  // ---------- SKUNK APE: Fumigated (redone) ----------
+  // One huge blast of stench rolls over the foe, the swamp gas in it catches fire, and the skin sags, drips and sloughs
+  // off in the heat until the bones show and the skeleton drops.
+  S.skunk_fumigated = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, c = V.def.col || {}, skin = c.head || c.neck || '#c89a78'; let burn = 0;
+    const drip = col => (g, o) => { g.fillStyle = col; g.beginPath(); g.moveTo(-2.4, -4); g.quadraticCurveTo(-3, 2, 0, 5); g.quadraticCurveTo(3, 2, 2.4, -4); g.closePath(); g.fill(); g.fillStyle = 'rgba(140,10,10,0.6)'; g.fillRect(-1, 2, 2, 3); };
+    prop({ layer: 'front', draw(g) {
+      if (burn <= 0) return; const b = Math.min(1, burn), x = V.x;
+      for (let i = 0; i < 12; i++) { const h = (40 + Math.sin(s.t * 16 + i * 1.7) * 14) * b, px = x - 34 + i * 6.2, base = F - (i % 3) * 22;
+        for (const [w, c] of [[9, 'rgba(220,60,10,0.55)'], [6, 'rgba(255,140,30,0.7)'], [3, 'rgba(255,230,140,0.8)']]) { g.fillStyle = c; g.beginPath(); g.moveTo(px - w, base); g.bezierCurveTo(px - w, base - h * 0.5, px - w * 0.2, base - h * 0.7, px + Math.sin(s.t * 11 + i) * 3, base - h * (w / 9)); g.bezierCurveTo(px + w * 0.2, base - h * 0.7, px + w, base - h * 0.5, px + w, base); g.fill(); } }
+    } });
+    s.at(0.8, () => { A.face = -A.face; api.sfx('fart'); });
+    for (let i = 0; i < 12; i++) s.at(1.0 + i * 0.1, () => FX.puff(lerp(A.x, V.x, i / 12), F - 60 - rnd(0, 40), 'rgba(110,150,50,0.55)', 3, 8));
+    s.at(1.9, () => { burn = 0.01; api.sfx('flame', 2.6); api.flash(); api.shake(6); A.face = -A.face; FX.fire(V.x, F - 60, 30, 2); });
+    s.at(2.2, () => { api.sfx('scream'); zoomIn(api, V, 1.2); });
+    for (let i = 0; i < 16; i++) s.at(2.4 + i * 0.1, () => { const p = J(V, ['head', 'chest', 'armF', 'belly', 'hip'][i % 5]); FX.gib('chunk', p[0] + rnd(-6, 6), p[1], rnd(-30, 30), rnd(-40, 20), { draw: drip(i % 3 ? skin : '#b04040'), s: 1.3 }); if (i % 4 === 0) api.sfx('squish'); });
+    s.at(3.0, () => { V.ro.gore = true; });
+    s.at(4.2, () => { V.ro.skeleton = true; api.sfx('splat'); FX.blood(V.x, F - 10, 60, 0, 0.5); api.shake(6); });
+    s.at(4.8, () => { api.zoom(1); V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('crunch'); say(api, A, '*SNIFF*', 'white'); });
+    s.at(6.6, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      if (walkNear(s, A, V, api, 70, 0.8, 140)) { V.scriptPose = PS.dizzy(V.t); return; }
+      if (burn > 0) burn = t < 5.6 ? Math.min(1, burn + dt * 2) : Math.max(0, burn - dt);
+      A.scriptPose = t > 0.8 && t < 1.9 ? P({ hy: 10, lean: 0.5, head: -0.3, aF: [0.4, 0.4], aB: [0.4, 0.4], fF: [14, 0], fB: [-14, 0] }) : PS.stance(A.t);
+      // the body sags as the skin melts
+      if (t < 4.8) { V.scriptPose = PS.dizzy(V.t); V.ro.flat = t > 2.4 ? 1 - Math.min(0.12, (t - 2.4) * 0.06) : undefined; }
+      else V.ro.flat = undefined;
+    };
+  };
+
+  // ---------- SKUNK APE: Apple in the Mouth (redone) ----------
+  // A swamp cookout: a log fire, a spit on two forked posts, the foe trussed on it with an apple in the mouth, turned
+  // by the crank while the skin browns, then blackens.
+  S.skunk_apple = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR, fx = V.x; let fire = 0, spit = false, brown = 0, turn = 0;
+    prop({ layer: 'front', draw(g) {
+      if (fire > 0) {
+        // crossed logs, embers, and tall layered flames
+        for (const [a, c] of [[0.25, '#4a2c18'], [-0.25, '#3a2214'], [0.05, '#5a3820']]) { g.save(); g.translate(fx, F - 4); g.rotate(a); g.fillStyle = c; g.fillRect(-36, -4, 72, 8); g.fillStyle = '#c87a40'; g.beginPath(); g.ellipse(36, 0, 2.5, 4, 0, 0, PI * 2); g.fill(); g.restore(); }
+        g.fillStyle = 'rgba(255,90,20,0.6)'; g.beginPath(); g.ellipse(fx, F - 2, 40, 5, 0, 0, PI * 2); g.fill();
+        for (let i = 0; i < 9; i++) { const h = (34 + Math.sin(s.t * 14 + i * 1.3) * 10) * fire, px = fx - 30 + i * 7.5;
+          for (const [w, c] of [[7, 'rgba(220,60,10,0.75)'], [4.6, 'rgba(255,150,30,0.85)'], [2.2, 'rgba(255,240,150,0.9)']]) { g.fillStyle = c; g.beginPath(); g.moveTo(px - w, F - 6); g.quadraticCurveTo(px - w * 0.4, F - 6 - h * 0.6, px + Math.sin(s.t * 9 + i) * 2, F - 6 - h * (w / 7)); g.quadraticCurveTo(px + w * 0.4, F - 6 - h * 0.6, px + w, F - 6); g.fill(); } }
+      }
+      if (spit) {
+        const RY = F - (F - J(V, 'hip')[1]);   // the spit runs right through the body, at its middle
+        // forked posts, the iron spit, the crank
+        for (const sd of [-1, 1]) { const x = fx + sd * 62; R.line(g, x, F, x, RY + 2, '#4a3020', 4); R.line(g, x, RY + 4, x - 8, RY - 8, '#4a3020', 3); R.line(g, x, RY + 4, x + 8, RY - 8, '#4a3020', 3); }
+        R.line(g, fx - 74, RY, fx + 74, RY, '#6a6a72', 2.6);
+        const cx = fx - A.face * 74, a = turn * 3; R.line(g, cx, RY, cx + Math.cos(a) * 10, RY + Math.sin(a) * 10, '#6a6a72', 2.2);
+        // browning: a glaze over the body that deepens
+        if (brown > 0) { g.fillStyle = `rgba(140,70,20,${Math.min(0.55, brown * 0.55)})`; g.beginPath(); g.ellipse(fx, RY, 52, 12, 0, 0, PI * 2); g.fill(); }
+        // the ropes trussing wrists and ankles to the spit
+        for (const dx of [-40, 40]) { g.strokeStyle = '#d8c090'; g.lineWidth = 1.6; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(fx + dx + k * 3, RY, 3, 7, 0, 0, PI * 2); g.stroke(); } }
+        // the apple in the mouth
+        const h = J(V, 'head'); g.fillStyle = '#b8241a'; g.beginPath(); g.arc(h[0] + V.face * 9, h[1] + 4, 5, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(h[0] + V.face * 7.5, h[1] + 2.5, 1.6, 0, PI * 2); g.fill();
+        R.line(g, h[0] + V.face * 9, h[1] - 1, h[0] + V.face * 10, h[1] - 4, '#3a2414', 1); R.poly(g, [[h[0] + V.face * 10, h[1] - 3], [h[0] + V.face * 15, h[1] - 5], [h[0] + V.face * 12, h[1] - 2]], '#3a6a2a');
+        // drips into the fire
+        if (Math.random() < 0.3) FX.blood(fx + rnd(-30, 30), F - 54, 1, 0, 0.1);
+      }
+    } });
+    s.at(1.0, () => { api.sfx('squish'); api.bubble('*CHOMP*', V.x, F - 170, { fill: 'white', size: 11 }); });
+    s.at(1.6, () => { fire = 0.01; api.sfx('flame', 1.2); });
+    s.at(2.2, () => { spit = true; V.scriptPose = P({ rot: -PI / 2, hy: 0, aF: [3.1, 0], aB: [3.1, 0], lF: [0.1, 0], lB: [-0.1, 0], head: 0 }); V.snapPose = true; api.sfx('thud'); });
+    s.at(2.6, () => api.sfx('sizzle', 2));
+    s.at(4.8, () => { V.ro.char = true; api.sfx('fire'); });
+    s.at(5.6, () => say(api, A, 'SUPPER.', 'gold'));
+    s.at(7.2, () => { s.done = true; });
+    s.tick = (t, dt) => {
+      fire = fire > 0 ? Math.min(1, fire + dt) : 0;
+      if (walkNear(s, A, V, api, 30, 0.9)) { V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 2.2) { V.scriptPose = PS.dizzy(V.t); A.scriptPose = PS.stance(A.t); return; }
+      turn += dt; brown = Math.min(1, (t - 2.4) / 2.4);
+      // turning on the spit: the body rolls over every so often
+      V.x = fx; V.y = F - 40; V.ro.noShadow = true; V.ro.dx = 0; V.ro.dy = Math.sin(t * 3) * 1.5; if (Math.floor(turn / 0.9) % 2) V.face = A.face; else V.face = -A.face;
+      A.x = fx - A.face * 86; A.scriptPose = P({ hy: 8, lean: 0.2, head: 0.1, aF: [1.5 + Math.sin(turn * 3) * 0.5, 0.6], aB: [1.3, 0.9], fF: [14, 0], fB: [-14, 0] });
+      if (Math.random() < 0.3) FX.puff(fx + rnd(-30, 30), F - 70, 'rgba(70,64,60,0.6)', 1, 4);
+    };
+  };
+
   S.champlain = lakePit('champlain', 214);
   S.fulklake = lakePit('fulklake', 214);
 

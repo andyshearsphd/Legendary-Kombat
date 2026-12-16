@@ -176,14 +176,36 @@ window.GAME = {
     // John Henry: drives the hammer into the ground, a wave of broken rock along the floor
     rockburst: { speed: 300, y: 8, low: true, trip: true, dmg: 10, w: 22, h: 14, fx: 'trip', cool: 1.7, sfx: 'thud', hitSfx: 'crunch', word: 'ROCK BURST!',
       draw(g, p, s, t) { for (let i = 0; i < 5; i++) { const x = -s * i * 6, h = 10 - i * 1.6 + Math.sin(t * 30 + i) * 2; g.fillStyle = i % 2 ? '#6a625a' : '#8a827a'; g.beginPath(); g.moveTo(x - 5, 6); g.lineTo(x - 2, 6 - h); g.lineTo(x + 3, 6 - h * 0.7); g.lineTo(x + 5, 6); g.closePath(); g.fill(); } g.fillStyle = 'rgba(160,150,130,0.4)'; g.beginPath(); g.ellipse(-s * 10, 4, 18, 4, 0, 0, Math.PI * 2); g.fill(); } },
-    // Skunk Ape: a belch of swamp gas that catches fire in midair
-    swampgas: { speed: 260, y: 96, fire: true, dmg: 9, w: 18, h: 14, fx: 'knock', cool: 1.7, sfx: 'fart', hitSfx: 'fire', word: 'SWAMP GAS!',
-      draw(g, p, s, t) { const lit = t > 0.25; for (let i = 0; i < 5; i++) { const r = 5 + i * 1.6; g.fillStyle = lit ? `rgba(255,${120 + i * 20},30,${0.7 - i * 0.1})` : `rgba(120,160,60,${0.6 - i * 0.1})`; g.beginPath(); g.arc(-s * i * 4 + Math.sin(t * 20 + i) * 2, Math.cos(t * 17 + i) * 2, r, 0, Math.PI * 2); g.fill(); } } },
-    // Skunk Ape: hurls a live alligator
-    gator: { speed: 300, vy: -260, grav: 700, dmg: 12, w: 30, h: 10, fx: 'knock', launch: [240, -280], life: 2, cool: 2.0, sfx: 'whoosh', hitSfx: 'chomp', word: 'GATOR TOSS!',
-      draw(g, p, s, t) { g.scale(s, 1); g.rotate(Math.sin(t * 9) * 0.15); g.fillStyle = '#3a4a2a'; g.beginPath(); g.moveTo(-26, 2); g.quadraticCurveTo(-10, -6, 8, -4); g.lineTo(22, -2); g.lineTo(24, 1); g.lineTo(8, 3); g.quadraticCurveTo(-10, 5, -26, 2); g.fill();
-        g.fillStyle = '#2a3a1e'; for (let i = 0; i < 6; i++) g.fillRect(-20 + i * 5, -5, 2, 2); g.fillStyle = '#e8e0c8'; for (let i = 0; i < 4; i++) g.fillRect(10 + i * 3, 0, 1, 1.6); g.fillStyle = '#c8a020'; g.fillRect(9, -4, 1.6, 1.2);
-        g.fillStyle = '#3a4a2a'; for (const x of [-14, 2]) { g.fillRect(x, 3, 2, 4 + Math.sin(t * 20 + x) * 2); } } },
+    // Skunk Ape: a belch of swamp gas that it lights into a roaring flamethrower jet, a long cone of fire from its mouth
+    swampgas: { from: 'head', speed: 430, fire: true, dmg: 10, w: 26, h: 18, fx: 'knock', cool: 1.8, sfx: 'flame', hitSfx: 'fire', word: 'SWAMP GAS!', life: 0.75,
+      draw(g, p, s, t) { const L = Math.min(170, 40 + t * 430), fl = Math.sin(t * 50) * 2;
+        g.save(); g.scale(s, 1);
+        // outer red-orange, then orange, then the white-yellow core, each a flickering cone pointing back at the mouth
+        for (const [w, c] of [[22, 'rgba(200,40,10,0.55)'], [15, 'rgba(255,130,20,0.8)'], [8, 'rgba(255,230,120,0.95)'], [3.5, 'rgba(255,255,230,1)']]) {
+          g.fillStyle = c; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(-L * 0.5, -w * 0.7 + fl, 0, -w); g.quadraticCurveTo(w * 0.9, 0, 0, w); g.quadraticCurveTo(-L * 0.5, w * 0.7 - fl, -L, 0); g.fill(); }
+        // licks of flame curling off the top
+        for (let i = 0; i < 5; i++) { const x = -L * (0.2 + i * 0.15), y = -10 - Math.abs(Math.sin(t * 30 + i)) * 10; g.fillStyle = 'rgba(255,150,30,0.7)'; g.beginPath(); g.moveTo(x - 4, -6); g.quadraticCurveTo(x, y - 4, x + 4, -6); g.fill(); }
+        g.restore(); } },
+    // Skunk Ape: hurls a live alligator, big and unmistakable: armored snout full of teeth, eye bumps, a ridged back,
+    // splayed clawed legs and a long tail, thrashing in the air
+    gator: { speed: 300, vy: -260, grav: 700, dmg: 13, w: 46, h: 16, fx: 'knock', launch: [240, -280], life: 2, cool: 2.0, sfx: 'whoosh', hitSfx: 'chomp', word: 'GATOR TOSS!',
+      draw(g, p, s, t) { g.save(); g.scale(s * 1.5, 1.5); g.rotate(Math.sin(t * 9) * 0.15); const th = Math.sin(t * 14) * 4, jaw = Math.abs(Math.sin(t * 8)) * 3;
+        const G = '#3e5228', GD = '#26341a', GL = '#a8a878';
+        // tail
+        g.fillStyle = G; g.beginPath(); g.moveTo(-10, -4); g.quadraticCurveTo(-24, -3 + th * 0.5, -36, th); g.quadraticCurveTo(-24, 3 + th * 0.5, -10, 4); g.fill();
+        // body and the pale belly
+        g.beginPath(); g.ellipse(0, 0, 13, 5.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = GL; g.beginPath(); g.ellipse(0, 3, 11, 2.2, 0, 0, Math.PI * 2); g.fill();
+        // legs, splayed with claws
+        g.fillStyle = GD; for (const [x, a] of [[-8, 1], [7, -1]]) for (const sd of [-1, 1]) { const lx = x, ly = sd * 4; g.beginPath(); g.moveTo(lx - 2, ly); g.lineTo(lx + 2, ly); g.lineTo(lx + 3 + a * 2, ly + sd * 6); g.lineTo(lx - 1 + a * 2, ly + sd * 6); g.fill(); g.fillRect(lx + a * 2 - 1, ly + sd * 6 - 0.5, 5, 1.2); }
+        // head: long flat snout, upper jaw with teeth, lower jaw dropping open
+        g.fillStyle = G; g.beginPath(); g.moveTo(10, -4.5); g.lineTo(28, -2.5); g.quadraticCurveTo(31, -1, 28, 0); g.lineTo(10, 1); g.fill();
+        g.fillStyle = GD; g.beginPath(); g.moveTo(10, 1); g.lineTo(27, 0.5 + jaw); g.lineTo(26, 2.5 + jaw); g.lineTo(10, 3.5); g.fill();
+        g.fillStyle = '#f0e8d0'; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(13 + i * 2.6, 0); g.lineTo(14 + i * 2.6, 1.8); g.lineTo(15 + i * 2.6, 0); g.fill(); }
+        g.fillStyle = '#8a0a10'; g.fillRect(12, 1, 14, Math.max(0, jaw - 0.5));
+        g.fillStyle = G; g.beginPath(); g.arc(14, -4.6, 1.8, 0, Math.PI * 2); g.fill(); g.fillStyle = '#e8c020'; g.fillRect(13.6, -5.4, 1.8, 1.2); g.fillStyle = '#000'; g.fillRect(14.3, -5.4, 0.5, 1.2);
+        // the ridged scutes down the back and tail
+        g.fillStyle = GD; for (let i = 0; i < 12; i++) { const x = 10 - i * 3.8, y = i < 5 ? -5.5 : -3 + (i - 5) * 0.1 + th * (i - 4) / 10; g.beginPath(); g.moveTo(x - 1.4, y + 1); g.lineTo(x, y - 1.6); g.lineTo(x + 1.4, y + 1); g.fill(); }
+        g.restore(); } },
     // Jackalope: unscrews its antlers and flings them like boomerangs
     antlers: { speed: 320, y: 70, boomerang: true, turn: 0.5, dmg: 7, w: 14, h: 12, fx: 'stun', cool: 1.7, sfx: 'whoosh', hitSfx: 'punch', word: 'SCREW-ON ANTLERS!',
       draw(g, p, s, t) { g.rotate(t * 14); g.strokeStyle = '#e8dcc0'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(-3, -2, -1, -10); g.moveTo(-1.8, -2); g.lineTo(5, -6); g.moveTo(-2, -6); g.lineTo(-8, -9); g.stroke(); } },
