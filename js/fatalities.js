@@ -429,7 +429,8 @@ FATAL.add(K => {
 
   // ---------- stage fatalities: uppercut into the pit ----------
   // a fall into the scene under the arena, landing on rock or rubble
-  function pitFall(kind, landY, landSfx) {
+  // soft: the body lands in a heap and breaks (blood and a few bones) instead of bursting apart
+  function pitFall(kind, landY, landSfx, soft) {
     return (s, A, V, api) => {
       const PS = api.PS;
       let by = -40, bvy = 0, landed = false;
@@ -455,7 +456,7 @@ FATAL.add(K => {
           bvy += 1300 * dt; by += bvy * dt;
           if (by >= landY) {
             by = landY; landed = true; api.sfx('splat'); api.sfx('crunch'); api.sfx(landSfx); api.shake(10); api.flash();
-            FX.burst(bx(), landY - 10, 24, ['chunk', 'bone', 'guts', 'skullfrag', 'eye', 'brain', 'bone', 'tooth'], 1.3);
+            if (soft) { FX.dust(bx(), landY, 18); FX.burst(bx(), landY - 4, 6, ['bone', 'tooth', 'chunk'], 0.6); } else FX.burst(bx(), landY - 10, 24, ['chunk', 'bone', 'guts', 'skullfrag', 'eye', 'brain', 'bone', 'tooth'], 1.3);
             FX.blood(bx(), landY - 6, 140, 0, 1.8, 1.2);
           }
         }
@@ -463,7 +464,7 @@ FATAL.add(K => {
     };
   }
   // THE TNT AREA: down into the blasted bunker, onto the rubble and the rebar
-  S.crater = pitFall('crater', 206, 'clang');
+  S.crater = pitFall('crater', 228, 'clang', true);
   // BIG BEND TUNNEL: off the railbed and down onto the rocks of the Greenbrier River
   S.greenbrier = pitFall('greenbrier', 198, 'thud');
   // VAN METER MINE: down the shaft onto the mine-car rails

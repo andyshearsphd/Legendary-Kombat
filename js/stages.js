@@ -67,9 +67,13 @@
     pfloor(F, 'plain', '#4a4a46', '#2a2a28', { rows: 9 });
     setSeed(22); for (let i = 0; i < 40; i++) { const x = rr(0, AWX), y = rr(FY + 4, H); F.strokeStyle = 'rgba(0,0,0,0.5)'; F.lineWidth = 0.8; F.beginPath(); F.moveTo(x, y); for (let k = 0; k < 4; k++) F.lineTo(x + rr(-20, 20), y + rr(-3, 3)); F.stroke(); }
     for (let i = 0; i < 60; i++) { const x = rr(0, AWX), y = rr(FY + 2, H); F.fillStyle = 'rgba(60,90,50,0.6)'; F.fillRect(x, y - 3, 1, 3); F.fillRect(x + 2, y - 2, 1, 2); }
-    // the blasted-open bunker crater at the back edge
-    F.fillStyle = '#0a0a0a'; F.beginPath(); F.ellipse(AWX / 2, FY + 3, 80, 6, 0, 0, PI * 2); F.fill();
-    F.fillStyle = 'rgba(150,140,120,0.3)'; F.beginPath(); F.ellipse(AWX / 2, FY + 1, 84, 3, 0, PI, 0); F.fill();
+    // the blasted-open bunker roof at the back edge: a scorched ring, a jagged hole through broken concrete, rebar sticking up, chunks around it
+    const hx = AWX / 2, hy = FY + 4;
+    F.fillStyle = 'rgba(20,16,12,0.55)'; F.beginPath(); F.ellipse(hx, hy, 120, 10, 0, 0, PI * 2); F.fill();
+    F.fillStyle = '#5a5850'; F.beginPath(); F.ellipse(hx, hy, 96, 8, 0, 0, PI * 2); F.fill();
+    F.fillStyle = '#060606'; F.beginPath(); for (let k = 0; k <= 24; k++) { const a = k / 24 * PI * 2, r = 74 + ((k * 37) % 11) - 5; F.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * (r / 74) * 5.5); } F.fill();
+    F.strokeStyle = '#7a4a26'; F.lineWidth = 1.6; for (let k = 0; k < 9; k++) { const a = PI + k * 0.35, x = hx + Math.cos(a) * 76, y = hy + Math.sin(a) * 5; F.beginPath(); F.moveTo(x, y); F.quadraticCurveTo(x + rr(-6, 6), y - 10, x + rr(-10, 10), y - rr(12, 20)); F.stroke(); }
+    setSeed(23); for (let i = 0; i < 14; i++) { const a = rr(0, PI * 2), r = rr(96, 130); F.fillStyle = shade('#6a6860', rr(-0.3, 0.1)); F.fillRect(hx + Math.cos(a) * r, hy + Math.sin(a) * 9, rr(4, 10), rr(2, 4)); }
   }
 
   // ---------- BIG BEND TUNNEL: Talcott, West Virginia. The tunnel mouth, the steam drill, the river below ----------
@@ -156,17 +160,31 @@
   }
 
   // ---------- the pits, seen from below during a stage fatality ----------
+  // inside the blasted bunker, seen from the side: the arched concrete igloo shell split open, the roof blown away to the
+  // night sky, twisted rebar sticking out of the broken edges, scorched walls, and a heap of rubble on the floor
   function belowCrater(g, W, t) {
-    vg(g, 0, 0, W, H, ['#020308', '#080c14', '#100e0e']);
+    vg(g, 0, 0, W, H, ['#060810', '#0c1018', '#141414']);
     setSeed(51); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + rand() * 0.4})`; g.fillRect(rand() * W, rand() * 40, 1, 1); }
-    // looking down into the blasted bunker: broken concrete walls, twisted rebar, black water at the bottom
-    g.fillStyle = '#3a3a36'; g.beginPath(); g.moveTo(0, 40); g.lineTo(W * 0.25, 60); g.lineTo(W * 0.2, 240); g.lineTo(0, 240); g.fill();
-    g.beginPath(); g.moveTo(W, 40); g.lineTo(W * 0.75, 64); g.lineTo(W * 0.8, 240); g.lineTo(W, 240); g.fill();
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(W * 0.16, 60, W * 0.08, 180); g.fillRect(W * 0.76, 64, W * 0.06, 176);
-    g.strokeStyle = '#5a3a22'; g.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const x = i < 5 ? W * 0.22 : W * 0.78, y = 70 + (i % 5) * 30, s = i < 5 ? 1 : -1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 20, y - 6, x + s * 34, y + 10); g.stroke(); }
-    vg(g, W * 0.2, 200, W * 0.6, 40, ['#0a0a0c', '#141418']);
-    g.fillStyle = 'rgba(255,40,20,0.7)'; for (const dx of [-4, 4]) g.fillRect(W * 0.86 + dx, 120, 3, 2);
-    for (let i = 0; i < 12; i++) { const x = W * 0.25 + ((i * 47 + t * 20) % (W * 0.5)); g.fillStyle = 'rgba(160,170,190,0.18)'; g.fillRect(x, 226 + (i % 3) * 3, 10, 0.8); }
+    // the light falling in from the blast hole above
+    const lg = g.createLinearGradient(0, 0, 0, 220); lg.addColorStop(0, 'rgba(150,160,190,0.25)'); lg.addColorStop(1, 'rgba(150,160,190,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(W * 0.32, 0); g.lineTo(W * 0.68, 0); g.lineTo(W * 0.8, 220); g.lineTo(W * 0.2, 220); g.fill();
+    // the igloo's arched concrete shell, thick, broken off jagged at the top on both sides
+    for (const sd of [-1, 1]) {
+      const x0 = W / 2 + sd * W * 0.46, x1 = W / 2 + sd * W * 0.3;
+      g.fillStyle = '#34322e'; g.beginPath(); g.moveTo(x0, 240); g.quadraticCurveTo(x0 - sd * 6, 120, x0 - sd * W * 0.1, 52);
+      for (let k = 0; k <= 6; k++) g.lineTo(x0 - sd * W * (0.1 + k * 0.012), 52 + (k % 2 ? 10 : -4) + k * 3);
+      g.quadraticCurveTo(x1 + sd * 10, 130, x1, 240); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.moveTo(x1, 240); g.quadraticCurveTo(x1 + sd * 10, 130, x0 - sd * W * 0.17, 70); g.lineTo(x0 - sd * W * 0.15, 80); g.quadraticCurveTo(x1 + sd * 20, 140, x1 + sd * 12, 240); g.fill();   // scorch inside
+      for (let y = 70; y < 240; y += 14) { g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(Math.min(x0, x1), y, Math.abs(x0 - x1), 1); }   // form lines
+      // twisted rebar out of the broken edge
+      g.strokeStyle = '#6a3a1e'; g.lineWidth = 2; for (let k = 0; k < 5; k++) { const bx = x0 - sd * W * (0.1 + k * 0.014), by = 52 + k * 3; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + sd * 6, by - 16 - k * 2, bx - sd * (6 + k * 3), by - 26 - k * 3); g.stroke(); }
+    }
+    // the heap of broken concrete on the floor, slabs and chunks, a few red lights of eyes in the dark corner
+    g.fillStyle = '#2a2a28'; g.beginPath(); g.moveTo(W * 0.16, 240); g.quadraticCurveTo(W * 0.3, 210, W * 0.5, 212); g.quadraticCurveTo(W * 0.7, 210, W * 0.84, 240); g.fill();
+    setSeed(52); for (let i = 0; i < 26; i++) { const x = W * (0.2 + rand() * 0.6), y = 212 + rand() * 22, w = 6 + rand() * 18; g.save(); g.translate(x, y); g.rotate(rand() - 0.5); g.fillStyle = shade('#5a5850', -rand() * 0.4); g.fillRect(-w / 2, -w * 0.35, w, w * 0.7); g.restore(); }
+    g.strokeStyle = '#6a3a1e'; g.lineWidth = 1.6; for (let i = 0; i < 6; i++) { const x = W * (0.3 + i * 0.08); g.beginPath(); g.moveTo(x, 222); g.lineTo(x + (i % 2 ? 8 : -8), 196 - i * 2); g.stroke(); }
+    g.fillStyle = 'rgba(255,40,20,0.7)'; for (const dx of [-4, 4]) g.fillRect(W * 0.12 + dx, 150, 3, 2);
+    // smoke still curling up out of the hole
+    for (let i = 0; i < 6; i++) { const u = (t * 0.15 + i / 6) % 1; g.fillStyle = `rgba(120,120,120,${0.25 * (1 - u)})`; g.beginPath(); g.arc(W * 0.5 + Math.sin(i * 2 + t) * 30, 210 - u * 220, 16 + u * 30, 0, PI * 2); g.fill(); }
   }
   function belowRiver(g, W, t) {
     vg(g, 0, 0, W, H, ['#04060c', '#0e1420', '#141c28']);
