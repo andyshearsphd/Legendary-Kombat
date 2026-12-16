@@ -298,17 +298,41 @@ const ROSTER = (() => {
   // MOTHMAN: Point Pleasant, West Virginia. Gray, ten-foot wingspan, glowing red eyes set right into the shoulders.
   // =====================================================================================
   const MM = '#4a4640', MML = '#6e6860', MMD = '#24221e';
+  // Dec 2026 redesign (our own, from Andy's direction): a tall, muscular gray figure standing upright, arms free with
+  // clawed hands, and great moth wings raised and spread behind him at all times, the red eyes glowing
+  function mothWings(g, d, J, st) {
+    const k = d.k, sh = J.sh, t = st.t || 0, beat = Math.sin(t * 2.2) * 0.04 + (st.move === 'proj' && st.mname === 'WINGBEAT GALE' ? Math.sin((st.mt || 0) * 30) * 0.25 : 0);
+    for (const far of [true, false]) {
+      const sd = far ? -1 : 1, base = [sh[0] - (far ? 6 : 0) * k, sh[1] + 4 * k];
+      g.save(); g.translate(base[0], base[1]); g.rotate((far ? -0.12 : 0.1) + beat * sd);
+      const W = 1.0;
+      // forewing: up and out past the head, a long rounded tip
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-16 * k * sd, -40 * k, -30 * k * sd, -86 * k, -46 * k * sd, -104 * k); g.quadraticCurveTo(-60 * k * sd, -110 * k, -62 * k * sd, -94 * k);
+      g.bezierCurveTo(-66 * k * sd, -60 * k, -58 * k * sd, -30 * k, -40 * k * sd, -12 * k);
+      // hindwing: rounded, lower, trailing down past the hip
+      g.bezierCurveTo(-58 * k * sd, 0, -60 * k * sd, 34 * k, -40 * k * sd, 52 * k); g.quadraticCurveTo(-20 * k * sd, 56 * k, -6 * k * sd, 22 * k); g.closePath();
+      const gr = g.createLinearGradient(0, -100 * k, 0, 50 * k); gr.addColorStop(0, far ? '#3a3632' : '#5a544c'); gr.addColorStop(0.6, far ? '#2a2622' : '#4a4640'); gr.addColorStop(1, far ? '#201e1a' : '#3a3630');
+      g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(20,18,16,0.7)'; g.lineWidth = 1.2; g.stroke();
+      // veins fanning out from the root, and a dusty mottling
+      g.strokeStyle = 'rgba(20,18,14,0.45)'; g.lineWidth = 0.9; for (const [x, y] of [[-30, -90], [-46, -96], [-56, -70], [-52, -36], [-50, 10], [-42, 40], [-24, 46]]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(x * 0.5 * k * sd, y * 0.4 * k, x * k * sd, y * k); g.stroke(); }
+      R.srand(far ? 61 : 62); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${R.rr() < 0.5 ? '200,190,170' : '20,18,14'},0.16)`; g.beginPath(); g.arc(-R.rr() * 54 * k * sd, -100 * k + R.rr() * 150 * k, 1.6 * k, 0, PI * 2); g.fill(); }
+      // a dark eyespot on each forewing
+      g.fillStyle = 'rgba(10,8,8,0.6)'; g.beginPath(); g.ellipse(-40 * k * sd, -70 * k, 6 * k, 8 * k, 0, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(140,30,20,0.6)'; g.beginPath(); g.ellipse(-40 * k * sd, -70 * k, 2.6 * k, 3.4 * k, 0, 0, PI * 2); g.fill();
+      g.restore();
+    }
+  }
   const mothman = {
-    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.14, wings: true, skull: 'human',
-    poseMod: (p, f, state) => LK.wingRest(p, f, state),   // wings held low like a cloak at rest, raised only to strike
+    id: 'mothman', name: 'MOTHMAN', short: 'MOTHMAN', him: 'HIM', k: 1.26, skull: 'human',
+    backWings: mothWings,
     bio: 'Shows up right before a disaster. Today the disaster is you.',
-    d: dims({ thigh: 30, shin: 30, torso: 36, neck: 1, upper: 26, fore: 28, hipW: 10, shW: 16, chest: 14, belly: 10, back: 11, thighR: 6, kneeR: 4, ankleR: 2.8, shR: 6, footL: 12 }),
-    col: { torso: MM, armU: MM, hand: MMD, legU: MMD, legL: MMD, foot: '#141210', neck: MM },
-    mat: { torso: 'fur', legU: 'fur', legL: 'skin', neck: 'fur' }, calf: 0.05,
+    d: dims({ thigh: 31, shin: 30, torso: 38, neck: 2, upper: 25, fore: 24, hipW: 11, shW: 20, chest: 18, belly: 12, back: 13, thighR: 8, kneeR: 5, ankleR: 3, shR: 7.6, elbowR: 4.6, wristR: 3.4, fist: 4, footL: 13 }),
+    col: { torso: MM, armU: MM, armL: MML, hand: MMD, legU: MM, legL: MMD, foot: '#141210', neck: MM },
+    mat: { torso: 'skin', armU: 'skin', armL: 'skin', legU: 'skin', legL: 'skin', neck: 'skin' }, bicep: 0.5, calf: 0.35,
     stats: { speed: 1.06, power: 1.0, weight: 0.95 },
-    // great moth wings: a dusty gray sail from shoulder to wrist and far past it, with eyespots
-    // the wing IS the arm (most witnesses saw no arms): the sail trails behind the strike, the near wing see-through
-    wing: trailMothWing(MM, MMD, '#8a2a1c'),
+    // a powerful chest and ridged abdomen, gray and leathery
+    torsoDetail(g, d, st, L) { g.strokeStyle = 'rgba(20,18,16,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(d.chest * 0.2, -L * 0.85); g.quadraticCurveTo(d.chest * 0.9, -L * 0.72, d.chest * 0.6, -L * 0.6); g.stroke();
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(d.chest * 0.1, -L * (0.48 - i * 0.12)); g.lineTo(d.chest * 0.55, -L * (0.47 - i * 0.12)); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.ellipse(d.chest * 0.45, -L * 0.72, d.chest * 0.35, L * 0.12, 0, 0, PI * 2); g.fill(); },
     head(g, st) {
       // hardly any head at all: a hunched dome sunk into the shoulders, with the two huge red eyes
       g.beginPath(); g.ellipse(2, -8, 11, 9, 0.1, 0, PI * 2); fillLit(g, MM, 3, -10, 12, 0.2, -0.65);
