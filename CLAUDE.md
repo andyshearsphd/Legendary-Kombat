@@ -28,7 +28,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 - Serve the repo (`python3 -m http.server`) and use Playwright Chromium at 844x390 (phone landscape). Watch for page errors.
 - `?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` jumps into a fight.
 - `window.MK_P1AI = 1` (computer plays you), `window.MK_NOAI = 1` (opponent stands still), `window.MK_SPEED = n` (fast forward). `MK.startFatality(MK.p1, MK.p2, '<id>')` plays one fatality.
-- Real-phone play can't be checked from here; say so. `?perf=1` shows the engine's speed meter.
+- Real-phone play can't be checked from here; say so. A link ending in `?perf=1` shows the engine's speed meter (only on that link, never remembered).
 
 ## Standing design decisions
 
