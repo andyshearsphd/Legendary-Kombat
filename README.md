@@ -117,4 +117,8 @@ Twelve traditional American folk tunes, all public domain, written into the engi
 - `voice/`: announcer clips, built by `tools/make_voice.py`. `icons/`: home screen icons, drawn by `tools/make_icon.py`.
 - `engine/`: pinned copy of the Kombat Engine. Don't edit it here.
 
+## Testing
+
+Open the game with `?lab=1` at the end of the address for the Playtest Lab: any fighter, foe and arena, and a button for every special, fatality, stage finisher, boss death and win pose. `?lab=1&p=mothman` opens on a fighter. It shows only on that link.
+
 Made in good fun, as a parody of the early-90s arcade fighters. No real witnesses are named.
