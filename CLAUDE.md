@@ -20,7 +20,7 @@ Andy Shears's Mortal Kombat homage with American cryptids and tall-tale legends:
 
 ## Every change
 
-- Bump the cache stamp on the script and css tags in `index.html` (`?v=` numbers) so phones fetch the new files.
+- Bump the cache stamp on the script and css tags in `index.html` (`?v=` numbers, all the same) so phones fetch the new files. It is also the version number on the title screen, so tell Andy the new one.
 - Run `node --check` on edited JS files.
 
 ## Testing

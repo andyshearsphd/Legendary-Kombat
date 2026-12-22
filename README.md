@@ -1,10 +1,12 @@
 # Legendary Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.24.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring America's cryptids and tall-tale legends. *SIGHTINGS CONFIRMED. SURVIVORS DENIED.* Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned copy in `engine/`, version in `engine/VERSION`), with this game's content in `js/`.
 
-The title screen is a night forest seen through a trail camera (timestamp and REC light in the corner, eyes blinking in the trees), with Bigfoot and Mothman squaring off. Left alone for 20 seconds it plays a CPU vs CPU demo fight. DIFFICULTY sets EASY, NORMAL or HARD, and ABOUT says what the game is and why it exists. The announcer talks like a late-night paranormal call-in show over a crackling radio: FINISH IT!, CONFIRMED SIGHTING (flawless), NEXT SIGHTING, DOPPELGANGER (mirror match) and PACK HUNT (endurance). The music is public-domain American folk.
+The title screen is a night forest seen through a trail camera (timestamp and REC light in the corner, eyes blinking in the trees), with Bigfoot and Mothman squaring off. Left alone for 20 seconds it plays a CPU vs CPU demo fight. DIFFICULTY sets EASY, NORMAL or HARD, the small number over ABOUT is the version you're playing, and ABOUT says what the game is and why it exists. The announcer talks like a late-night paranormal call-in show over a crackling radio: FINISH IT!, CONFIRMED SIGHTING (flawless), NEXT SIGHTING, DOPPELGANGER (mirror match) and PACK HUNT (endurance). The music is public-domain American folk.
 
 ## Progress
+
+**Saved climb (engine 1.29):** the ladder is saved after every win, so closing or reloading the game doesn't lose it. The title screen offers RESUME until you win the ladder or let the CONTINUE countdown run out. An error in one frame no longer freezes the game, and the music stops when you leave the page.
 
 **The full roster is built:** all 24 fighters, 2 bosses, 19 arenas (6 with stage-fatality pits), 41 fatalities plus the bosses' own, victory poses for everyone, and 12 public-domain folk tunes. The ladder (YOUR DESTINY: "20 FIGHTS TO THE RED RIVER") is 15 random opponents, a mirror match, two endurance rounds, the Cardiff Giant and Paul Bunyan.
 
